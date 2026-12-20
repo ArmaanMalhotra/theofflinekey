@@ -503,6 +503,11 @@ class StrategyManager: ObservableObject {
       return
     }
 
+    // The button is hidden for these profiles; refuse here too so no other caller can use it.
+    guard activeSession.blockedProfile.enableEmergencyUnblock else {
+      return
+    }
+
     // Stop the active session using the manual strategy, by passes any other strategy in view
     let manualStrategy = getStrategy(id: ManualBlockingStrategy.id, context: context)
     _ = manualStrategy.stopBlocking(
