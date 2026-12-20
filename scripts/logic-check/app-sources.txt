@@ -46,3 +46,4 @@ Foqos/Intents/PauseActiveSessionError.swift
 Foqos/Intents/BreakSessionError.swift
 Foqos/Intents/FoqosControlError.swift
 Foqos/Utils/BackgroundActionPolicy.swift
+Foqos/Utils/KeySheet.swift
