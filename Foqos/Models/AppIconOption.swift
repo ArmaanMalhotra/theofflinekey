@@ -11,9 +11,9 @@ enum AppIconOption: String, CaseIterable, Identifiable {
     switch self {
     case .defaultIcon: "Default"
     case .blue: "Blue"
-    case .cat: "Cat"
-    case .pop: "Pop"
-    case .original: "Original"
+    case .cat: "Forest"
+    case .pop: "Sunset"
+    case .original: "Light"
     }
   }
 

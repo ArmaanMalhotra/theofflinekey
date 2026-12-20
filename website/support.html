@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help Center · The Offline Key</title>
+  <meta name="description" content="Setup guides and answers for The Offline Key.">
+  <link rel="icon" href="/assets/app-icon-1024.png">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <nav>
+      <a class="brand" href="/"><img src="/assets/app-icon-1024.png" alt="">The Offline Key</a>
+      <a href="/support.html">Help</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="https://github.com/theofflinekey/theofflinekey">Source code</a>
+    </nav>
+  </header>
+  <main>
+
+    <h1>Help Center</h1>
+    <p>Setup guides and answers to common questions. Can't find what you need? <a href="https://github.com/theofflinekey/theofflinekey/issues">Ask on GitHub</a>.</p>
+
+    <h2>Getting started</h2>
+    <ol>
+      <li>Open The Offline Key and grant <strong>Screen Time access</strong> when asked. This lets the app block apps; it does not let anyone see your usage.</li>
+      <li>Tap <strong>Create profile</strong>, name it, and pick the apps, categories and websites to block.</li>
+      <li>Choose a <strong>blocking strategy</strong> (see below), then start the profile.</li>
+    </ol>
+
+    <h2>NFC tags</h2>
+    <p>Any NTAG213, NTAG215 or NTAG216 sticker works. You can also use some cards you already have, such as transit cards. In a profile you can write the profile's link onto a blank tag, or simply scan an existing tag to use its built-in ID.</p>
+    <p class="note">If a tag is configured as an <strong>approved unlock tag</strong>, only that tag can stop the profile. Scanning other tags, or opening the profile's link from elsewhere, will not stop it.</p>
+
+    <h2>QR codes and barcodes</h2>
+    <p>Each profile can show its own QR code. Print it, or scan any barcode you own (a book, a product box). Scan the same code again to stop.</p>
+
+    <h2>Blocking strategies</h2>
+    <table>
+      <tr><th>Strategy</th><th>How it works</th></tr>
+      <tr><td>NFC</td><td>Tap a tag to start; tap the same tag to stop.</td></tr>
+      <tr><td>QR code</td><td>Scan a code to start; scan the same code to stop.</td></tr>
+      <tr><td>Manual + NFC / QR</td><td>Start in the app; stop only with a tag or code.</td></tr>
+      <tr><td>Timer + NFC / QR</td><td>Blocks for a set time; a tag or code ends it early.</td></tr>
+      <tr><td>Pause timer</td><td>One scan pauses blocking briefly; a second scan during the pause stops it.</td></tr>
+      <tr><td>Temporary access</td><td>Keeps blocking but allows a few short opens; stop with a tag or code.</td></tr>
+      <tr><td>Manual / Timer</td><td>Start and stop with buttons, or let a timer end it.</td></tr>
+    </table>
+
+    <h2>Breaks, Hard Mode and emergency unblocks</h2>
+    <ul>
+      <li><strong>Breaks</strong> pause blocking for a set time and resume automatically.</li>
+      <li><strong>Hard Mode</strong> stops you ending a session for a minimum number of minutes.</li>
+      <li><strong>Emergency unblock</strong> ends a session without your tag. You get a limited number every four weeks.</li>
+    </ul>
+
+    <h2>Siri and Shortcuts</h2>
+    <p>Open the app once, then say things like "Start Work in Offline Key" or "Stop my session in Offline Key". In the Shortcuts app you can build an NFC automation: <em>Automation → New → NFC</em>, scan the tag, choose <em>Run Immediately</em>, and add the "Check if Offline Key Session is Active", "Start Offline Key Profile" and "Stop Offline Key Profile" actions inside an If block.</p>
+    <p class="note">Want sessions to stop <em>only</em> inside the app? Turn on <strong>Require The Offline Key to Stop</strong> in the profile. Shortcuts, widgets and Control Center can then no longer stop it.</p>
+
+    <h2>Troubleshooting</h2>
+    <ul>
+      <li><strong>Apps stay blocked after a session ends:</strong> open Settings in the app and use <em>Fix Stuck Blocking</em>.</li>
+      <li><strong>A schedule didn't start:</strong> iOS sometimes skips background schedules, especially if other blocking apps are installed. Open the app to resync, and avoid running several blockers at once.</li>
+      <li><strong>Timers end at midnight:</strong> this is a known limitation of Apple's timer system. Use a schedule for sessions that cross midnight.</li>
+      <li><strong>The NFC scanner won't read a tag:</strong> hold the top edge of the iPhone against the tag for a second. Phone cases with metal or magnets can interfere.</li>
+      <li><strong>I can't block Settings:</strong> see <a href="/blocking-native-apps.html">Blocking Safari &amp; Settings</a>.</li>
+    </ul>
+
+    <h2>Is it really free?</h2>
+    <p>Yes. The Offline Key has no subscription, ads, in-app purchases, analytics or account. It is open source under the MIT License, so anyone can check the code.</p>
+
+  </main>
+  <footer class="site">
+    The Offline Key is free and open source (MIT). It is an independent fork of
+    <a href="https://github.com/foqos-community/foqos">Foqos</a> by Ali Waseem and is not affiliated with Foqos.<br>
+    Questions or bugs? <a href="https://github.com/theofflinekey/theofflinekey/issues">Open an issue on GitHub</a>.
+  </footer>
+</body>
+</html>

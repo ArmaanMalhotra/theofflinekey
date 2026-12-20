@@ -1,4 +1,4 @@
-# Contributing to Foqos
+# Contributing to The Offline Key
 
 For setup help or troubleshooting, start with [SUPPORT.md](SUPPORT.md).
 
@@ -8,6 +8,8 @@ For setup help or troubleshooting, start with [SUPPORT.md](SUPPORT.md).
   instead of opening a duplicate.
 - For a substantial feature or refactor, describe the problem and proposed scope in an issue before
   investing in an implementation. Maintainer review time is limited, and proposals may be declined.
+- If a fix also applies to upstream [Foqos](https://github.com/foqos-community/foqos), consider
+  offering it there too, following that project's contribution rules.
 - Keep each contribution focused on one verified problem or agreed feature.
 
 ## Verify your contribution

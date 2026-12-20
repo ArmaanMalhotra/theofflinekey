@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Offline Key</title>
+  <meta name="description" content="The Offline Key">
+  <link rel="icon" href="/assets/app-icon-1024.png">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <nav>
+      <a class="brand" href="/"><img src="/assets/app-icon-1024.png" alt="">The Offline Key</a>
+      <a href="/support.html">Help</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="https://github.com/theofflinekey/theofflinekey">Source code</a>
+    </nav>
+  </header>
+  <main>
+
+    <section class="hero">
+      <img src="/assets/logo-sticker.png" alt="">
+      <h1 id="title">Page not found</h1>
+      <p class="tagline" id="message">This page doesn't exist.</p>
+      <a class="button" id="action" href="/">Go to the home page</a>
+    </section>
+    <script>
+      // NFC tags and QR codes hold links like /profile/<id>. If the app is installed, iOS opens it
+      // directly and this page never shows. If not, explain what the link is for.
+      if (location.pathname.startsWith("/profile/") || location.pathname.startsWith("/navigate/")) {
+        document.getElementById("title").textContent = "This is an Offline Key tag";
+        document.getElementById("message").textContent =
+          "Install The Offline Key on your iPhone, then scan this tag or code from inside the app.";
+        var a = document.getElementById("action");
+        a.textContent = "Get The Offline Key";
+        a.href = "https://apps.apple.com/app/the-offline-key/idYOUR_APP_ID";
+      }
+    </script>
+
+  </main>
+  <footer class="site">
+    The Offline Key is free and open source (MIT). It is an independent fork of
+    <a href="https://github.com/foqos-community/foqos">Foqos</a> by Ali Waseem and is not affiliated with Foqos.<br>
+    Questions or bugs? <a href="https://github.com/theofflinekey/theofflinekey/issues">Open an issue on GitHub</a>.
+  </footer>
+</body>
+</html>

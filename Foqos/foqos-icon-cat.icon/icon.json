@@ -1,31 +1,14 @@
 {
-  "fill-specializations" : [
-    {
-      "value" : {
-        "automatic-gradient" : "srgb:0.83742,0.83744,0.83743,1.00000"
-      }
-    },
-    {
-      "appearance" : "dark",
-      "value" : {
-        "automatic-gradient" : "srgb:0.00000,0.00000,0.00000,1.00000"
-      }
-    }
-  ],
+  "fill" : {
+    "solid" : "srgb:0.18039,0.49020,0.35686,1.00000"
+  },
   "groups" : [
     {
       "layers" : [
         {
           "glass" : false,
-          "image-name" : "SVG Image.svg",
-          "name" : "SVG Image",
-          "position" : {
-            "scale" : 0.95,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
+          "image-name" : "key.png",
+          "name" : "key"
         }
       ],
       "shadow" : {

@@ -10,14 +10,15 @@ struct HomeHeaderView: View {
     HStack(alignment: .center) {
       AppTitle(font: titleFont)
         .lineLimit(1)
+        .minimumScaleFactor(0.6)
       Spacer()
       HStack(spacing: 8) {
         RoundedButton(
-          showsSupportTitle ? "Support" : "",
+          showsSupportTitle ? "About" : "",
           action: onSupportTapped,
           imageName: "SupportStickerLogo"
         )
-        .accessibilityLabel("Support")
+        .accessibilityLabel("About")
         RoundedButton("", action: onSettingsTapped, iconName: "gear")
           .accessibilityLabel("Settings")
       }

@@ -221,6 +221,11 @@ class StrategyManager: ObservableObject {
             "profile: \(localActiveSession.blockedProfile.name) has disable background stops enabled, not stopping it"
           return
         }
+        guard localActiveSession.blockedProfile.allowsDeepLinkStop(withURL: url) else {
+          self.errorMessage =
+            "\(localActiveSession.blockedProfile.name) can only be stopped with one of its approved unlock tags or codes."
+          return
+        }
 
         _ =
           manualStrategy
@@ -344,7 +349,8 @@ class StrategyManager: ObservableObject {
     try context.save()
     let isNowActive = getActiveSession(context: context)?.blockedProfile.id == profileID
     guard isNowActive == isActive else {
-      throw FoqosControlError.actionFailed("Foqos could not update the profile. Try again.")
+      throw FoqosControlError.actionFailed(
+        "The Offline Key could not update the profile. Try again.")
     }
   }
 

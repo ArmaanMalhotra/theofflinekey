@@ -48,6 +48,16 @@ extension BlockedProfiles {
     }
   }
 
+  /// Checks whether a deep link (a QR code opened from the Camera, or an NFC tag read in the
+  /// background) may stop this profile. Without approved unlock items any profile link may stop
+  /// it, as before. With approved items, only a link that matches one of them may stop it, the
+  /// same rule enforced for in-app scans.
+  func allowsDeepLinkStop(withURL url: URL) -> Bool {
+    guard let items = physicalUnblockItems, !items.isEmpty else { return true }
+    let code = url.absoluteString
+    return canUnblock(withCode: code, type: .nfc) || canUnblock(withCode: code, type: .qrCode)
+  }
+
   func hasPhysicalUnblockItem(ofType type: PhysicalUnblockItem.PhysicalUnblockType) -> Bool {
     guard let items = physicalUnblockItems else { return false }
     return items.contains { $0.type == type }
@@ -290,7 +300,7 @@ extension BlockedProfiles {
   }
 
   static func getProfileDeepLink(_ profile: BlockedProfiles) -> String {
-    return "https://foqos.app/profile/" + profile.id.uuidString
+    return "https://theofflinekey.com/profile/" + profile.id.uuidString
   }
 
   static func getSnapshot(for profile: BlockedProfiles) -> SharedData.ProfileSnapshot {

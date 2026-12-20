@@ -60,7 +60,7 @@ struct SettingsView: View {
         AppIconPicker()
 
         Section("Help & Troubleshooting") {
-          Link(destination: URL(string: "https://www.foqos.app/support.html")!) {
+          Link(destination: OfflineKeyLinks.helpCenter) {
             HStack {
               VStack(alignment: .leading, spacing: 2) {
                 Text("Help Center")
@@ -75,9 +75,19 @@ struct SettingsView: View {
             }
           }
 
-          Link(destination: URL(string: "https://www.foqos.app/blocking-native-apps.html")!) {
+          Link(destination: URL(string: "https://theofflinekey.com/blocking-native-apps.html")!) {
             HStack {
               Text("Block Safari & Settings")
+                .foregroundColor(.primary)
+              Spacer()
+              Image(systemName: "arrow.up.right.square")
+                .foregroundColor(.secondary)
+            }
+          }
+
+          Link(destination: OfflineKeyLinks.privacyPolicy) {
+            HStack {
+              Text("Privacy Policy")
                 .foregroundColor(.primary)
               Spacer()
               Image(systemName: "arrow.up.right.square")

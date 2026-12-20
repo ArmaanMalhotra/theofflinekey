@@ -1,64 +1,79 @@
-import StoreKit
 import SwiftUI
 
-private let threadsURL = URL(string: "https://www.threads.com/@softwarecuddler")!
-private let twitterURL = URL(string: "https://x.com/softwarecuddler")!
-private let redditURL = URL(string: "https://www.reddit.com/user/waseema393/")!
-private let linkedinURL = URL(string: "https://www.linkedin.com/in/aliw")!
-
+/// The "About" sheet opened from the home screen header.
+///
+/// Upstream Foqos shows a tip jar here. The Offline Key is free with no in-app purchases,
+/// so this screen explains the project, credits Foqos, and links to help and privacy pages.
 struct SupportView: View {
+  /// Kept for call-site compatibility with the upstream tip jar; not used.
   let isAppInstallationBlocked: Bool
 
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.colorScheme) private var colorScheme
-  @Environment(\.scenePhase) private var scenePhase
-  @EnvironmentObject var donationManager: TipManager
   @EnvironmentObject var themeManager: ThemeManager
-
-  @State private var stampScale: CGFloat = 0.1
-  @State private var stampRotation: Double = 0
-  @State private var stampOpacity: Double = 0.0
-  @State private var selectedProductID: String?
-  @State private var celebrationStart: Date?
-  @State private var hasPendingCelebration = false
-  @State private var isShowingThankYou = false
-
-  private var selectedProduct: Product? {
-    donationManager.products.first { $0.id == selectedProductID } ?? donationManager.products.first
-  }
-
-  private var selectedTipEmoji: String {
-    switch selectedProduct?.id {
-    case "tip_developer_support_5": "🤑"
-    case "tip_developer_support_10": "😱"
-    default: "❤️"
-    }
-  }
 
   var body: some View {
     NavigationStack {
-      GeometryReader { geometry in
-        ScrollView {
-          supportContent
-            .frame(maxWidth: 600)
-            .frame(minHeight: max(0, geometry.size.height - 40))
-            .frame(maxWidth: .infinity)
-            .padding(20)
-        }
-        .opacity(isShowingThankYou ? 0 : 1)
-        .allowsHitTesting(!isShowingThankYou)
-        .accessibilityHidden(isShowingThankYou)
-        .overlay {
-          if isShowingThankYou {
-            TipThankYouView()
-              .id(celebrationStart)
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
-              .transition(.opacity)
+      ScrollView {
+        VStack(alignment: .leading, spacing: 24) {
+          Image("FoqosStickerLogo")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: 120, height: 120)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .accessibilityHidden(true)
+            .fadeInSlide(delay: 0.1)
+
+          VStack(alignment: .leading, spacing: 16) {
+            Text("Free forever. No account. No tracking.")
+              .font(.headline)
+
+            Text(
+              "The Offline Key puts a physical step between you and the apps that pull you in. Tap an NFC tag or scan a code to lock them, and tap it again to get them back."
+            )
+
+            Text(
+              "Everything stays on your iPhone. There are no ads, no analytics and no subscriptions, and the full source code is public, so anyone can check how it works."
+            )
           }
+          .font(.callout)
+          .foregroundColor(.secondary)
+          .fadeInSlide(delay: 0.2)
+
+          VStack(alignment: .leading, spacing: 12) {
+            aboutLink(
+              "Help Center", systemImage: "questionmark.circle", url: OfflineKeyLinks.helpCenter)
+            aboutLink(
+              "Privacy Policy", systemImage: "hand.raised", url: OfflineKeyLinks.privacyPolicy)
+            aboutLink(
+              "Source Code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right",
+              url: OfflineKeyLinks.sourceCode)
+          }
+          .fadeInSlide(delay: 0.3)
+
+          VStack(alignment: .leading, spacing: 8) {
+            Text("Built on Foqos")
+              .font(.subheadline)
+              .fontWeight(.semibold)
+
+            Text(
+              "The Offline Key is an independent fork of [Foqos](https://github.com/foqos-community/foqos), the open-source app blocker created by Ali Waseem and released under the MIT License. It isn't affiliated with or endorsed by Foqos."
+            )
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .tint(themeManager.themeColor)
+          }
+          .fadeInSlide(delay: 0.4)
+
+          Text("Version \(appVersion)")
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .frame(maxWidth: .infinity, alignment: .center)
         }
+        .frame(maxWidth: 600, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .padding(20)
       }
-      .navigationTitle("Support")
+      .navigationTitle("About")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
@@ -66,246 +81,34 @@ struct SupportView: View {
         }
       }
     }
-    .overlay {
-      if let celebrationStart, !reduceMotion {
-        TipConfettiView(startDate: celebrationStart)
-          .ignoresSafeArea()
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-    }
-    .onChange(of: donationManager.completedTipCount) {
-      hasPendingCelebration = true
-      celebrateIfReady()
-    }
-    .onChange(of: scenePhase) {
-      celebrateIfReady()
-    }
-    .sensoryFeedback(.success, trigger: donationManager.completedTipCount)
-    .task(id: celebrationStart) {
-      guard celebrationStart != nil else { return }
-      do {
-        try await Task.sleep(for: .seconds(4))
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-          isShowingThankYou = false
-        }
-        try await Task.sleep(for: .seconds(1))
-        celebrationStart = nil
-      } catch {
-        return
-      }
-    }
   }
 
-  private func celebrateIfReady() {
-    guard hasPendingCelebration, scenePhase == .active else { return }
-    hasPendingCelebration = false
-    celebrationStart = Date()
-    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-      isShowingThankYou = true
-    }
+  private var appVersion: String {
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–"
+    let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "–"
+    return "\(version) (\(build))"
   }
 
-  private var supportContent: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      Spacer()
-
-      Image("ThankYouStamp")
-        .resizable()
-        .aspectRatio(contentMode: .fit)
-        .frame(width: 140, height: 140)
-        .frame(maxWidth: .infinity, alignment: .center)
-        .scaleEffect(stampScale)
-        .rotationEffect(.degrees(stampRotation))
-        .opacity(stampOpacity)
-        .onAppear {
-          withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
-            stampScale = 1
-            stampRotation = 8
-            stampOpacity = 1
-          }
-        }
-        .padding(.bottom, 12)
-
-      Text("Thank you for being here ♥")
-        .fontWeight(.bold)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .font(.callout)
-        .foregroundColor(.secondary)
-        .fadeInSlide(delay: 0.3)
-
-      VStack(alignment: .leading, spacing: 16) {
-        Text(
-          "Foqos started as a small attempt to make focus feel easier and more intentional. Every person who uses it, shares it, reviews it, or supports it helps keep that idea alive."
-        )
-
-        Text(
-          "If this has helped you, consider leaving a review, telling a friend, or making a small donation."
-        )
+  private func aboutLink(_ title: String, systemImage: String, url: URL) -> some View {
+    Link(destination: url) {
+      HStack {
+        Label(title, systemImage: systemImage)
+        Spacer()
+        Image(systemName: "arrow.up.right")
+          .font(.footnote)
+          .foregroundColor(.secondary)
       }
-      .font(.callout)
-      .multilineTextAlignment(.leading)
-      .foregroundColor(.secondary)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .fadeInSlide(delay: 0.3)
-
-      VStack(alignment: .leading, spacing: 18) {
-        Text(
-          "For setup questions and common problems, start with the [Help Center](https://www.foqos.app/support.html). Follow along or share how Foqos fits into your day."
-        )
-        .font(.callout)
-        .multilineTextAlignment(.leading)
-        .foregroundColor(.secondary)
-        .tint(themeManager.themeColor)
-
-        HStack(alignment: .center, spacing: 20) {
-          Link(destination: threadsURL) {
-            Image("Threads")
-              .resizable()
-              .aspectRatio(contentMode: .fit)
-              .frame(width: 24, height: 24)
-          }
-
-          Link(destination: twitterURL) {
-            Image("Twitter")
-              .resizable()
-              .aspectRatio(contentMode: .fit)
-              .frame(width: 24, height: 24)
-          }
-          Link(destination: redditURL) {
-            Image("Reddit")
-              .resizable()
-              .aspectRatio(contentMode: .fit)
-              .frame(width: 24, height: 24)
-          }
-
-          Link(destination: linkedinURL) {
-            Image("Linkedin")
-              .resizable()
-              .aspectRatio(contentMode: .fit)
-              .frame(width: 24, height: 24)
-          }
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .fadeInSlide(delay: 0.4)
-
-      Spacer()
-
-      Group {
-        if isAppInstallationBlocked {
-          Text(
-            "Even the tip jar is in focus mode. Your profile blocks new app installs, so tips are paused too. Thanks for thinking of us! See you after your session."
-          )
-          .font(.callout)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-          .frame(maxWidth: .infinity)
-        } else {
-          tipSection
-            .task {
-              await donationManager.loadProducts()
-              for await _ in Storefront.updates {
-                await donationManager.loadProducts()
-              }
-            }
-        }
-      }
-      .fadeInSlide(delay: 0.6)
+      .padding(14)
+      .background(
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+          .fill(Color(.secondarySystemBackground))
+      )
     }
+    .tint(themeManager.themeColor)
   }
-
-  private var tipSection: some View {
-    VStack(spacing: 24) {
-      if donationManager.isLoadingProducts {
-        ProgressView("Loading tips…")
-          .padding()
-      } else if let error = donationManager.productLoadingError {
-        Text(error)
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-        Button("Try again") {
-          Task { await donationManager.loadProducts() }
-        }
-        .tint(themeManager.themeColor)
-      } else if !donationManager.products.isEmpty {
-        HStack(spacing: 0) {
-          ForEach(donationManager.products) { product in
-            Button {
-              selectedProductID = product.id
-            } label: {
-              Text(product.displayPrice)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background {
-                  if selectedProduct?.id == product.id {
-                    Capsule()
-                      .fill(colorScheme == .dark ? Color(.systemGray3) : .white)
-                  }
-                }
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(selectedProduct?.id == product.id ? .isSelected : [])
-          }
-        }
-        .padding(3)
-        .background(Color(.quaternarySystemFill), in: Capsule())
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Tip amount")
-        .disabled(donationManager.loadingTip)
-      }
-
-      ActionButton(
-        title: selectedProduct.map { "Tip \($0.displayPrice) \(selectedTipEmoji)" }
-          ?? "Leave a tip",
-        backgroundColor: themeManager.themeColor,
-        isLoading: donationManager.loadingTip,
-        isDisabled: selectedProduct == nil || donationManager.isLoadingProducts
-      ) {
-        guard let product = selectedProduct else { return }
-        Task { await donationManager.tip(product) }
-      }
-
-      if let error = donationManager.purchaseError {
-        Text(error)
-          .font(.subheadline)
-          .foregroundStyle(.red)
-          .multilineTextAlignment(.center)
-      }
-
-      if let message = donationManager.purchaseMessage {
-        Text(message)
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-      }
-
-    }
-    .frame(maxWidth: .infinity)
-  }
-
 }
 
-#Preview("Support") {
+#Preview {
   SupportView(isAppInstallationBlocked: false)
-    .environmentObject(TipManager())
-    .environmentObject(ThemeManager.shared)
-}
-
-#Preview("Dark") {
-  SupportView(isAppInstallationBlocked: false)
-    .environmentObject(TipManager())
-    .environmentObject(ThemeManager.shared)
-    .preferredColorScheme(.dark)
-}
-
-#Preview("App installs blocked") {
-  SupportView(isAppInstallationBlocked: true)
-    .environmentObject(TipManager())
     .environmentObject(ThemeManager.shared)
 }

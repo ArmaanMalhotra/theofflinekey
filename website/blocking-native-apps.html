@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blocking Safari & Settings · The Offline Key</title>
+  <meta name="description" content="What The Offline Key can and cannot block on iPhone.">
+  <link rel="icon" href="/assets/app-icon-1024.png">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <nav>
+      <a class="brand" href="/"><img src="/assets/app-icon-1024.png" alt="">The Offline Key</a>
+      <a href="/support.html">Help</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="https://github.com/theofflinekey/theofflinekey">Source code</a>
+    </nav>
+  </header>
+  <main>
+
+    <h1>Blocking Safari &amp; Settings</h1>
+    <p>Apple's Screen Time system lets apps block most apps and websites, but it has limits.</p>
+
+    <h2>Safari and websites</h2>
+    <ul>
+      <li>Add Safari in the app picker to block the whole browser, or keep Safari and add specific websites to the profile.</li>
+      <li>Website blocking works in Safari and in apps that use Apple's web views. Other browsers, such as Chrome, should be blocked as apps.</li>
+    </ul>
+
+    <h2>Settings and other system apps</h2>
+    <p>Apple does not allow third-party apps to block Settings, Phone or a few other system apps. That means a determined person can always turn off The Offline Key's Screen Time access in Settings.</p>
+    <p>To make that harder:</p>
+    <ol>
+      <li>Turn on <strong>Prevent App Deletion</strong> in your profile so the app can't be deleted during a session.</li>
+      <li>In iOS Settings → Screen Time, set a <strong>Screen Time passcode</strong> and ask a friend to type it so you don't know it. On iOS 26.4 and later, this passcode can be required before an app's Screen Time access is removed.</li>
+      <li>Block the App Store and Shortcuts during sessions if you use them to get around blocks.</li>
+    </ol>
+    <p class="note">No self-imposed blocker is impossible to bypass. The Offline Key works by adding friction, not by locking you out completely.</p>
+
+  </main>
+  <footer class="site">
+    The Offline Key is free and open source (MIT). It is an independent fork of
+    <a href="https://github.com/foqos-community/foqos">Foqos</a> by Ali Waseem and is not affiliated with Foqos.<br>
+    Questions or bugs? <a href="https://github.com/theofflinekey/theofflinekey/issues">Open an issue on GitHub</a>.
+  </footer>
+</body>
+</html>

@@ -15,14 +15,14 @@ readonly EXPORT_OPTIONS="$REPO_ROOT/Config/MacReleaseExportOptions.plist"
 readonly APPCAST_FILE="$REPO_ROOT/appcast-macos.xml"
 readonly INFO_PLIST="$REPO_ROOT/FoqosMac/Info.plist"
 readonly DMG_BACKGROUND="$REPO_ROOT/Config/DMG/background.png"
-readonly TEAM_ID="YR54789JNV"
+readonly TEAM_ID="YOUR_TEAM_ID"
 readonly DEVELOPER_ID_NAME="Developer ID Application: Ali Waseem ($TEAM_ID)"
 readonly RELEASE_BRANCH="main"
 
 VERSION="${VERSION:-}"
 BUILD_NUMBER="${BUILD_NUMBER:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-foqos-notary}"
-SPARKLE_KEY_ACCOUNT="${SPARKLE_KEY_ACCOUNT:-ambitionsoftware}"
+SPARKLE_KEY_ACCOUNT="${SPARKLE_KEY_ACCOUNT:-theofflinekey}"
 GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-awaseem/foqos}"
 RELEASE_NOTES_FILE="${RELEASE_NOTES_FILE:-}"
 
@@ -203,7 +203,7 @@ xcodebuild \
 [[ "$(plutil -extract CFBundleVersion raw "$APP_PATH/Contents/Info.plist")" == "$BUILD_NUMBER" ]] ||
   fail "Exported app build number does not match $BUILD_NUMBER."
 
-filter_info="$APP_PATH/Contents/Library/SystemExtensions/dev.ambitionsoftware.foqos.mac.filter.systemextension/Contents/Info.plist"
+filter_info="$APP_PATH/Contents/Library/SystemExtensions/com.theofflinekey.app.mac.filter.systemextension/Contents/Info.plist"
 [[ "$(plutil -extract CFBundleShortVersionString raw "$filter_info")" == "$VERSION" ]] ||
   fail "System extension marketing version does not match $VERSION."
 [[ "$(plutil -extract CFBundleVersion raw "$filter_info")" == "$BUILD_NUMBER" ]] ||

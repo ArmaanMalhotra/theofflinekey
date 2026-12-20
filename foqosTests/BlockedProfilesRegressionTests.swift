@@ -88,6 +88,40 @@ final class BlockedProfilesRegressionTests: ModelRegressionTestCase {
     XCTAssertFalse(profile.canUnblock(withCode: "abc123", type: .nfc))
   }
 
+  func testDeepLinkStopRequiresApprovedUnlockItemWhenConfigured() throws {
+    let profileURL = try XCTUnwrap(
+      URL(string: "https://theofflinekey.com/profile/52990B36-727A-40CA-9427-E26434984634"))
+
+    let openProfile = BlockedProfiles(name: "Open")
+    XCTAssertTrue(openProfile.allowsDeepLinkStop(withURL: profileURL))
+
+    let approvedTagProfile = BlockedProfiles(
+      name: "Strict",
+      physicalUnblockItems: [
+        PhysicalUnblockItem(name: "Desk", type: .nfc, codeValue: profileURL.absoluteString)
+      ])
+    XCTAssertTrue(approvedTagProfile.allowsDeepLinkStop(withURL: profileURL))
+
+    let otherURL = try XCTUnwrap(
+      URL(string: "https://theofflinekey.com/profile/0D2C2D0E-0000-4000-8000-000000000000"))
+    XCTAssertFalse(approvedTagProfile.allowsDeepLinkStop(withURL: otherURL))
+
+    let uidOnlyProfile = BlockedProfiles(
+      name: "UID",
+      physicalUnblockItems: [PhysicalUnblockItem(name: "Key", type: .nfc, codeValue: "04A1B2C3")])
+    XCTAssertFalse(uidOnlyProfile.allowsDeepLinkStop(withURL: profileURL))
+
+    let approvedQRProfile = BlockedProfiles(
+      name: "QR",
+      physicalUnblockItems: [
+        PhysicalUnblockItem(
+          name: "Office", type: .qrCode, codeValue: "HTTPS://THEOFFLINEKEY.COM/profile/office")
+      ])
+    XCTAssertTrue(
+      approvedQRProfile.allowsDeepLinkStop(
+        withURL: try XCTUnwrap(URL(string: "https://theofflinekey.com/profile/office"))))
+  }
+
   func testStopButtonVisibilityAtTimerBoundaryAndWithoutValidConfiguration() {
     let profile = BlockedProfiles(name: "Focus")
     XCTAssertTrue(profile.showStopButton(elapsedTime: 0))
@@ -340,7 +374,7 @@ final class BlockedProfilesRegressionTests: ModelRegressionTestCase {
     let profile = configuredProfile()
     XCTAssertEqual(
       BlockedProfiles.getProfileDeepLink(profile),
-      "https://foqos.app/profile/52990B36-727A-40CA-9427-E26434984634")
+      "https://theofflinekey.com/profile/52990B36-727A-40CA-9427-E26434984634")
     XCTAssertNil(profile.activeScheduleTimerActivity)
     XCTAssertTrue(profile.scheduleIsOutOfSync)
     profile.schedule?.days = []

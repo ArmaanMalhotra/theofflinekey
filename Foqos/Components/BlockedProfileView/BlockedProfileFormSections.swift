@@ -190,22 +190,8 @@ struct BlockedProfileDomainsFields: View {
       disabled: disabled
     )
 
-    ProfileFieldDivider(isVisible: showsSeparators)
-
-    CustomToggle(
-      title: "Sync to Mac",
-      description:
-        "Block the same selected domains on your Mac with the Foqos for Mac app.",
-      isOn: $draft.enableMacSync,
-      isDisabled: disabled,
-      learnMoreURL: URL(string: "https://www.foqos.app/mac.html")
-    )
-    .onChange(of: draft.enableMacSync) { _, newValue in
-      if newValue {
-        draft.enableAllowModeDomain = false
-        draft.enableAdultContentBlocking = false
-      }
-    }
+    // The Offline Key doesn't ship a Mac companion app yet, so the upstream "Sync to Mac" toggle
+    // is hidden. The sync code is kept so a Mac app can be added later.
 
     ProfileFieldDivider(isVisible: showsSeparators)
 
@@ -435,7 +421,7 @@ struct BlockedProfileStrictSafeguardsFields: View {
     CustomToggle(
       title: "Prevent App Deletion",
       description:
-        "Stop apps from being deleted during sessions, including Foqos.",
+        "Stop apps from being deleted during sessions, including The Offline Key.",
       isOn: $draft.enableStrictMode,
       isDisabled: disabled
     )
@@ -465,7 +451,7 @@ struct BlockedProfileSessionSafeguardsFields: View {
     ProfileFieldDivider(isVisible: showsSeparators)
 
     CustomToggle(
-      title: "Require Foqos to Stop",
+      title: "Require The Offline Key to Stop",
       description:
         "Prevent this profile from being stopped by Control Center, Shortcuts, NFC links, or QR links outside the app.",
       isOn: $draft.disableBackgroundStops,

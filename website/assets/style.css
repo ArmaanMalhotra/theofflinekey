@@ -1,0 +1,59 @@
+:root {
+  --navy: #14213d;
+  --gold: #fca311;
+  --cream: #f4f1e8;
+  --ink: #1d2433;
+  --muted: #5b6475;
+  --card: #ffffff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  line-height: 1.6;
+}
+a { color: #b26b00; }
+header.site {
+  background: var(--navy);
+  color: #fff;
+  padding: 18px 24px;
+}
+header.site nav {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+header.site a { color: #fff; text-decoration: none; }
+header.site .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; margin-right: auto; }
+header.site .brand img { width: 32px; height: 32px; border-radius: 8px; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 24px 64px; }
+.hero { text-align: center; padding: 40px 0 24px; }
+.hero img { width: 140px; height: 140px; border-radius: 32px; box-shadow: 0 12px 30px rgba(20, 33, 61, 0.25); }
+.hero h1 { font-size: 2.4rem; margin: 24px 0 8px; color: var(--navy); }
+.hero p.tagline { font-size: 1.25rem; color: var(--muted); margin: 0 auto; max-width: 560px; }
+.button {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 32px 0; }
+.card { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(20, 33, 61, 0.06); }
+.card h3 { margin-top: 0; color: var(--navy); }
+h1, h2, h3 { line-height: 1.25; }
+h2 { color: var(--navy); margin-top: 40px; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e7e3d8; vertical-align: top; }
+th { background: #ece7da; }
+code { background: #ece7da; padding: 1px 6px; border-radius: 6px; font-size: 0.92em; }
+.note { background: #fff6e0; border-left: 4px solid var(--gold); padding: 12px 16px; border-radius: 8px; }
+footer.site { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 24px; border-top: 1px solid #e2ddd0; }

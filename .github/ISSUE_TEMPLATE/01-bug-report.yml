@@ -4,10 +4,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Start with the [Help Center](https://www.foqos.app/support.html) and search [open and closed issues](https://github.com/awaseem/foqos/issues?q=is%3Aissue).
-        Foqos is maintained in spare time; individual setup support is not available. Support questions and duplicates may be closed with a link to an answer. A response or fix is not guaranteed.
-        Read [Ali's note on why support is changing](https://github.com/awaseem/foqos/blob/main/SUPPORT.md#why-support-is-changing).
-        Foqos supports iPhone and its Mac companion. Native iPad support is tracked in [#287](https://github.com/awaseem/foqos/issues/287).
+        Start with the [Help Center](https://theofflinekey.com/support.html) and search [open and closed issues](https://github.com/theofflinekey/theofflinekey/issues?q=is%3Aissue).
+        The Offline Key is a volunteer-run, open-source project. A response or fix is not guaranteed.
+        If the bug also happens in upstream [Foqos](https://github.com/foqos-community/foqos), say so.
   - type: checkboxes
     id: before-reporting
     attributes:
@@ -46,7 +45,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Foqos version
+      label: The Offline Key version
       description: Find the iPhone version in Settings → About. Include the Mac app version for Mac or sync problems.
     validations:
       required: true

@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["YOUR_TEAM_ID.com.theofflinekey.app"],
+        "components": [
+          { "/": "/profile/*", "comment": "NFC tags, QR codes and widgets that start or stop a profile" },
+          { "/": "/navigate/*", "comment": "Widgets that open a profile" }
+        ]
+      }
+    ]
+  }
+}
