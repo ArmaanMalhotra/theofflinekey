@@ -15,3 +15,4 @@ foqosTests/BackgroundActionPolicyTests.swift
 foqosTests/ScheduleTakeoverTests.swift
 foqosTests/OneShotIntervalTests.swift
 foqosTests/ResetSessionTests.swift
+foqosTests/SoftUnblockClockTests.swift
