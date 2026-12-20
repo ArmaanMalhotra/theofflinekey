@@ -1,4 +1,4 @@
-.PHONY: app-release build clean lint lint-fix mac-build mac-clean mac-dev mac-install mac-logs mac-release mac-reset mac-test test test-all check help
+.PHONY: app-release build clean lint lint-fix mac-build mac-clean mac-dev mac-install mac-logs mac-release mac-reset mac-test logic test test-all check help
 
 # Default target
 .DEFAULT_GOAL := help
@@ -92,6 +92,9 @@ lint-fix: ## Fix Swift formatting issues
 
 test: ## Run unit tests
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) -destination '$(TEST_DESTINATION)' test -only-testing:$(UNIT_TEST_TARGET)
+
+logic: ## Compile and test the session logic without Xcode (Command Line Tools only)
+	scripts/check-logic.sh
 
 test-all: ## Run all tests, including UI tests
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) -destination '$(TEST_DESTINATION)' test

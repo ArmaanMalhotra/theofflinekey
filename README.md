@@ -86,6 +86,8 @@ open foqos.xcodeproj                # select the "foqos" scheme and your iPhone,
 
 Makefile shortcuts: `make build`, `make test`, `make lint`, `make lint-fix`, `make help`.
 
+No Xcode yet? `scripts/check-logic.sh` (or `make logic`) compiles the session, timer, schedule and unlock logic with only the Command Line Tools and runs the matching unit tests. It can't check SwiftUI screens, Screen Time shields or NFC. See [scripts/logic-check/README.md](scripts/logic-check/README.md).
+
 ## Shipping
 
 - [docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md): step-by-step from zero to the App Store

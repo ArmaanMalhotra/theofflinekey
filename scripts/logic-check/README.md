@@ -45,3 +45,5 @@
 - Individual skipped methods and the reasons are in `skip.txt`.
 
 **Rule for new logic:** put decisions in plain Foundation code in a file that's in `app-sources.txt`, and keep the call sites in `StrategyManager`, views and extensions as thin as possible. Then the decision is COMPILED+TESTED and only the call site is NOT COMPILED.
+
+**Target membership matters.** The app uses Xcode synchronized folders: a new file under `Foqos/` belongs to the app target only. The DeviceActivity monitor and the widget compile just the files listed in their `membershipExceptions` in `foqos.xcodeproj/project.pbxproj` (for example `Models/Shared.swift`, `Models/Timers/*`, `Utils/AppBlockerUtil.swift`). If an extension needs the new logic, put it in a file that extension already compiles instead of a new file, and never reference strategy classes from files the widget compiles. This harness can't tell you about target membership, because it builds everything as one module.
