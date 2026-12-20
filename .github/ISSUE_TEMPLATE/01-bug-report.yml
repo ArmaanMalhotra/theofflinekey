@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Start with the [Help Center](https://theofflinekey.com/support.html) and search [open and closed issues](https://github.com/ArmaanMalhotra/theofflinekey/issues?q=is%3Aissue).
+        Start with the [draft help pages](https://github.com/ArmaanMalhotra/theofflinekey/blob/main/website/support.html) and search [open and closed issues](https://github.com/ArmaanMalhotra/theofflinekey/issues?q=is%3Aissue).
         The Offline Key is a volunteer-run, open-source project. A response or fix is not guaranteed.
         If the bug also happens in upstream [Foqos](https://github.com/foqos-community/foqos), say so.
   - type: checkboxes

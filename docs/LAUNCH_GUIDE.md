@@ -1,5 +1,7 @@
 # Launch guide: from this folder to the App Store
 
+> **Parked (2026-12-20).** This guide is kept for reference in case the project restarts. Nothing in it has been done yet. See the README for why.
+
 Written for a non-programmer. **You** = steps only a human can do. **Claude** = ask Claude Code to do it.
 Expect 1–3 weeks end to end. Most of that is waiting for Apple.
 

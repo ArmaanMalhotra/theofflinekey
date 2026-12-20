@@ -1,6 +1,8 @@
 # Getting help with The Offline Key
 
-Start with the [Help Center](https://theofflinekey.com/support.html). It covers setup, NFC tags,
+> **This project is parked and has never been released**, so there is nothing to support yet. See the [README](README.md).
+
+The [draft help pages](website/support.html) (not hosted yet) cover setup, NFC tags,
 QR codes, blocking strategies, Shortcuts and known limitations. Then search
 [open and closed issues](https://github.com/ArmaanMalhotra/theofflinekey/issues?q=is%3Aissue).
 

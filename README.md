@@ -8,13 +8,15 @@
   <strong>A physical key for your phone. Free, open-source iPhone app blocker unlocked by NFC tags and QR codes.</strong>
 </p>
 
-<p align="center">
-  <a href="https://theofflinekey.com">Website</a> |
-  <a href="https://theofflinekey.com/support.html">Help Center</a> |
-  <a href="https://theofflinekey.com/privacy.html">Privacy</a>
-</p>
-
 ---
+
+> [!WARNING]
+> **Parked: this project is not usable yet.** The code has never been compiled or run.
+> - **Why it stopped:** Apple's Screen Time permission (Family Controls) needs a paid Apple Developer account ($99/yr). Free accounts can't sign the app at all.
+> - **What would unblock it:** a paid account, a Mac with Xcode 26, and Apple's approval of Family Controls for each part of the app.
+> - **Want this today?** Use upstream [Foqos](https://github.com/foqos-community/foqos), which is on the App Store.
+> - **Domain:** `theofflinekey.com` appears in the code as the planned link domain, but it isn't registered. The draft website and help pages are in [`website/`](website/) and aren't hosted anywhere.
+> - **Worth keeping:** the security fix described in [Differences from upstream](#differences-from-upstream-foqos).
 
 The Offline Key uses Apple's Screen Time API to block the apps and websites you choose. You start and stop a session by tapping a cheap NFC sticker, scanning a QR code or barcode, or with a timer, schedule or button.
 
