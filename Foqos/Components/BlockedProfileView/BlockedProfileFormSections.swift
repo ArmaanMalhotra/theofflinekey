@@ -250,7 +250,8 @@ struct BlockedProfileStrictUnlocksFields: View {
   var body: some View {
     BlockedProfilePhysicalUnblockSelector(
       physicalUnblockItems: $draft.physicalUnblockItems,
-      disabled: disabled
+      disabled: disabled,
+      profileName: draft.name
     )
   }
 }
