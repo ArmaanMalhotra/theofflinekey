@@ -32,6 +32,8 @@ HOW TO TEST WITHOUT AN NFC TAG
 
 QR code test: choose the "QR Code/Barcode" strategy. Scanning any barcode or QR code (for example a product barcode) starts blocking, and scanning the same code again stops it. Each profile can also display its own QR code from its detail screen.
 
+BY DESIGN: if a profile has "approved unlock" tags or codes, Siri, Shortcuts, Control Center and the "Reset Session" button refuse to stop or pause it, with an explanatory message. Only scanning an approved tag or code (or a limited emergency unblock) ends it. To test the Shortcuts actions, use a profile without approved tags.
+
 NFC test: the NFC strategies work the same way with any NFC sticker (NTAG213/215). A demo video is linked here: [PASTE VIDEO LINK]
 
 Source code: https://github.com/ArmaanMalhotra/theofflinekey
