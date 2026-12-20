@@ -318,8 +318,9 @@ final class BlockedProfilesRegressionTests: ModelRegressionTestCase {
     expected.order = 10
     expected.createdAt = clone.createdAt
     expected.updatedAt = clone.updatedAt
-    // Preserved pre-refactor behavior: clones use the initializer default here.
-    expected.disableBackgroundStops = false
+    // The Offline Key: clones keep "disable background stops" (upstream reset it to false,
+    // so a copy of a strict profile could be stopped from Shortcuts). BYPASS_AUDIT.md L5.
+    XCTAssertTrue(clone.disableBackgroundStops)
     XCTAssertEqual(BlockedProfiles.getSnapshot(for: clone), expected)
     XCTAssertNil(SharedData.snapshot(for: clone.id.uuidString))
     XCTAssertNotNil(try BlockedProfiles.findProfile(byID: clone.id, in: freshContext()))
