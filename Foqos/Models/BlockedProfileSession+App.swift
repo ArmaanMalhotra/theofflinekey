@@ -140,7 +140,12 @@ extension BlockedProfileSession {
     let breakEndTime = date
 
     if blockedProfile.allowMultipleBreaks {
-      let completedDuration = activeBreakElapsedTime(at: breakEndTime)
+      var completedDuration: TimeInterval = 0
+      if isBreakActive, let breakStartTime {
+        completedDuration = SharedData.breakTimeToCharge(
+          start: breakStartTime, end: breakEndTime, alreadyUsed: usedBreakDurationInSeconds,
+          totalAllowance: totalBreakAllowanceInSeconds)
+      }
       let updatedUsedDuration = min(
         totalBreakAllowanceInSeconds,
         usedBreakDurationInSeconds + completedDuration

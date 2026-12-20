@@ -117,6 +117,39 @@ final class BlockedProfileSessionRegressionTests: ModelRegressionTestCase {
     XCTAssertEqual(session.usedBreakDurationInSeconds, 300)
   }
 
+  func testSettingTheClockBackDuringABreakUsesUpTheAllowance() {
+    let session = makeSession(multiple: true)
+    session.startBreak(at: referenceDate)
+    session.endBreak(at: referenceDate.addingTimeInterval(-3600))
+    XCTAssertEqual(session.usedBreakDurationInSeconds, 300)
+    XCTAssertEqual(SharedData.activeSharedSession?.usedBreakDurationInSeconds, 300)
+    XCTAssertFalse(session.isBreakAvailable)
+  }
+
+  func testSmallClockCorrectionDuringABreakChargesNothingExtra() {
+    XCTAssertEqual(
+      SharedData.breakTimeToCharge(
+        start: referenceDate, end: referenceDate.addingTimeInterval(-30), alreadyUsed: 60,
+        totalAllowance: 300), 0)
+    XCTAssertEqual(
+      SharedData.breakTimeToCharge(
+        start: referenceDate, end: referenceDate.addingTimeInterval(-61), alreadyUsed: 60,
+        totalAllowance: 300), 240)
+    XCTAssertEqual(
+      SharedData.breakTimeToCharge(
+        start: referenceDate, end: referenceDate.addingTimeInterval(90), alreadyUsed: 60,
+        totalAllowance: 300), 90)
+  }
+
+  func testExtensionEndingABreakAfterAClockRewindUsesUpTheAllowance() {
+    let session = makeSession(multiple: true)
+    session.startBreak(at: referenceDate)
+    SharedData.endBreak(
+      date: referenceDate.addingTimeInterval(-3600), allowMultipleBreaks: true,
+      totalAllowanceInSeconds: 300)
+    XCTAssertEqual(SharedData.activeSharedSession?.usedBreakDurationInSeconds, 300)
+  }
+
   func testBreaksRequireEnabledSettingAndCompatibleStrategy() {
     let session = makeSession(multiple: true)
     session.breakStartTime = referenceDate
