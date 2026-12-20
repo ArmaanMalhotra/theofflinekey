@@ -965,6 +965,14 @@ class StrategyManager: ObservableObject {
       return
     }
 
+    // isBlocking can be stale: a schedule may have started while Settings was open.
+    // Check the stored sessions (including ones the Screen Time extension started) again.
+    if getActiveSession(context: context) != nil {
+      loadActiveSession(context: context)
+      errorMessage = "A session is active, so blocking isn't stuck. Stop the session instead."
+      return
+    }
+
     print("Resetting blocking state...")
 
     // Clean up ghost schedules
