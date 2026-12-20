@@ -257,7 +257,7 @@ privacy = f"""
       <li><strong>Profiles and settings</strong>: names, chosen strategies, timers, schedules and website lists.</li>
       <li><strong>Session history</strong>: when sessions and breaks started and ended, used for your streaks and insights.</li>
       <li><strong>App selections</strong>: Apple's Screen Time system gives the app anonymous tokens for the apps you choose. The app cannot see which apps they are, and the tokens only work on your device.</li>
-      <li><strong>Tags and codes</strong>: the ID or link of NFC tags and the text of QR codes or barcodes you register, so the app can recognise them.</li>
+      <li><strong>Tags and codes</strong>: the ID or link of NFC tags and the text of QR codes or barcodes you register, so the app can recognize them.</li>
     </ul>
     <p>This data is stored in the app's private storage on your iPhone and is shared only with the app's own widgets and extensions. Deleting the app deletes it.</p>
 

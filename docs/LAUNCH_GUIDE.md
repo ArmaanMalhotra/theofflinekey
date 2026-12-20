@@ -11,7 +11,7 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
 ## Stage 1: Set up the Mac (≈ 1–2 hours, mostly downloading)
 
 1. **You: free up disk space.** Xcode plus the iPhone simulator needs about **30 GB** free. This Mac had about 23 GB free on 2026-12-19 and only about **8 GB** on 2026-12-21. Check System Settings → General → Storage.
-2. **You: install Xcode 26** from the Mac App Store (free). Open it once, accept the licence, and let it install the iOS components.
+2. **You: install Xcode 26** from the Mac App Store (free). Open it once, accept the license, and let it install the iOS components.
 3. **You:** in Terminal (or type `! sudo xcode-select -s /Applications/Xcode.app` in Claude Code), point the command-line tools at Xcode.
 4. **Claude:** "Build The Offline Key and run the unit tests." The commands are:
    ```bash
@@ -103,4 +103,4 @@ Apple's account activation can take 24–48 hours after payment. Once the accoun
 
 Upstream Foqos fixes Screen Time bugs regularly. To pull them in, ask Claude: "Merge the latest upstream Foqos changes." It runs `git fetch upstream && git merge upstream/main`, fixes any conflicts, and keeps our renamed text.
 
-Note: from version 2.6 the App Store version of Foqos is run by a different company (AI Tools Apps SRL). The GitHub repository was still MIT-licensed and maintained by Ali Waseem as of December 2026. If it changes licence or stops updating, The Offline Key keeps working from its own copy.
+Note: from version 2.6 the App Store version of Foqos is run by a different company (AI Tools Apps SRL). The GitHub repository was still MIT-licensed and maintained by Ali Waseem as of December 2026. If it changes license or stops updating, The Offline Key keeps working from its own copy.

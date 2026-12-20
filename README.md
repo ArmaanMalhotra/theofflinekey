@@ -39,7 +39,7 @@ There is no account, no tracking, no ads and no subscription. Everything stays o
 - Hard Mode, Prevent App Deletion, Prevent New App Installs, limited emergency unblocks
 - Session history, streaks and insights
 - Live Activities, widgets, Control Center controls, Siri and Shortcuts
-- Five app icon colours
+- Five app icon colors
 - Local-first privacy, with no analytics or network requests
 
 ## Blocking strategies
