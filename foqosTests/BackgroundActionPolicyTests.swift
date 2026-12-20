@@ -44,4 +44,30 @@ final class BackgroundActionPolicyTests: XCTestCase {
       PauseActiveSessionError.backgroundStopsDisabled(profileName: "Work").errorDescription,
       "Work can't be paused from Shortcuts, Siri or Control Center.")
   }
+
+  func testTimedShortcutStartIsRefusedForStrategiesWithTheirOwnSettings() {
+    for id in [
+      NFCSoftUnblockBlockingStrategy.id, QRSoftUnblockBlockingStrategy.id,
+      NFCPauseTimerBlockingStrategy.id, QRPauseTimerBlockingStrategy.id,
+    ] {
+      XCTAssertNotNil(BackgroundActionPolicy.timedStartRefusal(strategyId: id, profileName: "W"))
+    }
+    for id in [NFCTimerBlockingStrategy.id, ManualBlockingStrategy.id, NFCBlockingStrategy.id] {
+      XCTAssertNil(BackgroundActionPolicy.timedStartRefusal(strategyId: id, profileName: "W"))
+    }
+    XCTAssertNil(BackgroundActionPolicy.timedStartRefusal(strategyId: nil, profileName: "W"))
+  }
+
+  func testTimedShortcutStartKeepsTheHiddenStopButton() {
+    let hidden = StrategyTimerData.toData(
+      from: StrategyTimerData(durationInMinutes: 90, hideStopButton: true))
+    let started = StrategyTimerData.forShortcutStart(durationInMinutes: 30, existing: hidden)
+    XCTAssertEqual(started.durationInMinutes, 30)
+    XCTAssertTrue(started.hideStopButton)
+    XCTAssertFalse(
+      StrategyTimerData.forShortcutStart(durationInMinutes: 30, existing: nil).hideStopButton)
+    XCTAssertFalse(
+      StrategyTimerData.forShortcutStart(durationInMinutes: 30, existing: Data("x".utf8))
+        .hideStopButton)
+  }
 }

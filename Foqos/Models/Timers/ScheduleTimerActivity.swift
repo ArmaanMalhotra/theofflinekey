@@ -123,6 +123,15 @@ class ScheduleTimerActivity: TimerActivity {
       return
     }
 
+    // A session the user started by hand (not by this schedule) keeps running past the
+    // schedule's end if its profile is protected; it must be stopped the protected way.
+    if activeSession.tag != profileId && !Self.scheduledStartMayReplace(existingProfile: profile) {
+      log.info(
+        "Stop schedule timer activity for \(profileId), session was started by hand on a protected profile, leaving it running"
+      )
+      return
+    }
+
     BlockingSessionLifecycleRegistry.sessionDidEnd(
       BlockingSessionLifecycleContext(
         profile: profile,

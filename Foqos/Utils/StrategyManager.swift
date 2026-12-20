@@ -293,8 +293,16 @@ class StrategyManager: ObservableObject {
           return
         }
 
+        if let refusal = BackgroundActionPolicy.timedStartRefusal(
+          strategyId: profile.blockingStrategyId, profileName: profile.name)
+        {
+          self.errorMessage = refusal
+          return
+        }
+
         if let strategyTimerData = StrategyTimerData.toData(
-          from: StrategyTimerData(durationInMinutes: duration, hideStopButton: false)
+          from: StrategyTimerData.forShortcutStart(
+            durationInMinutes: duration, existing: profile.strategyData)
         ) {
           profile.strategyData = strategyTimerData
           profile.updatedAt = Date()

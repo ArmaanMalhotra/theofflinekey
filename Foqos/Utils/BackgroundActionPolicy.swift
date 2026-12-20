@@ -23,6 +23,19 @@ enum BackgroundActionPolicy {
     return nil
   }
 
+  /// A Shortcut start with a duration saves timer settings over the profile's strategy settings.
+  /// Temporary-access and pause strategies keep their own settings there (allowed unblocks,
+  /// pause length), so a timed start would silently replace them with looser defaults.
+  static func timedStartRefusal(strategyId: String?, profileName: String) -> String? {
+    let ownSettings = [
+      NFCSoftUnblockBlockingStrategy.id, QRSoftUnblockBlockingStrategy.id,
+      NFCPauseTimerBlockingStrategy.id, QRPauseTimerBlockingStrategy.id,
+    ]
+    guard let strategyId, ownSettings.contains(strategyId) else { return nil }
+    return
+      "\(profileName) has its own timing settings, so it can't be started with a duration. Start it without one."
+  }
+
   static func stopMessage(for refusal: Refusal, profileName: String) -> String {
     switch refusal {
     case .backgroundStopsDisabled:

@@ -30,6 +30,14 @@ struct StrategyTimerData: Codable {
     }
   }
 
+  /// Timer settings for a Shortcut start with a chosen duration. Keeps the profile's "hide stop
+  /// button" choice when it already has timer settings (upstream always turned it off).
+  static func forShortcutStart(durationInMinutes: Int, existing: Data?) -> StrategyTimerData {
+    let current = existing.flatMap { try? JSONDecoder().decode(StrategyTimerData.self, from: $0) }
+    return StrategyTimerData(
+      durationInMinutes: durationInMinutes, hideStopButton: current?.hideStopButton ?? false)
+  }
+
   static func toData(from data: StrategyTimerData) -> Data? {
     return try? JSONEncoder().encode(data)
   }
