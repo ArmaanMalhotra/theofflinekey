@@ -41,7 +41,7 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
     - On the first device build, Xcode's automatic signing registers the five iPhone bundle IDs (`com.theofflinekey.app` plus `.DeviceMonitor`, `.ShieldAction`, `.ShieldConfig` and `.Widget`), the App Group `group.com.theofflinekey.app` and the associated domain. If it shows a red signing error on a target, open that target's **Signing & Capabilities** tab, make sure your team is selected, and press "Try Again".
     - Family Controls works on your own phone in **development** builds without Apple's approval. Approval is only needed for TestFlight and the App Store.
     - The Mac targets (`Foqos Mac`, `FoqosFilter`) aren't part of the iPhone scheme. Leave them alone; they're dormant in this fork.
-15. **You: test everything on the phone** using [PHONE_TEST_CHECKLIST.md](PHONE_TEST_CHECKLIST.md). The basics are: grant Screen Time access, create a profile, write an NFC tag, tap to block, tap to unblock, then a QR code, a timer and a widget. The checklist also covers the anti-bypass fixes from the overnight run. Tell Claude about anything odd.
+15. **You: test everything on the phone** using [PHONE_TEST_CHECKLIST.md](PHONE_TEST_CHECKLIST.md). The basics are: grant Screen Time access, create a profile, write an NFC tag, tap to block, tap to unblock, then a QR code, a timer and a widget. The checklist also covers the anti-bypass fixes and new features (printed key sheet, "I'm stuck" link) from the overnight run. Tell Claude about anything odd.
 
 ## Stage 4: Website and Apple permissions (start the same day as Stage 3)
 
