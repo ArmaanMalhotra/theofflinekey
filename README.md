@@ -5,6 +5,10 @@
 <h1 align="center">The Offline Key</h1>
 
 <p align="center">
+  <a href="https://github.com/ArmaanMalhotra/theofflinekey/actions/workflows/build-and-test.yml"><img src="https://github.com/ArmaanMalhotra/theofflinekey/actions/workflows/build-and-test.yml/badge.svg" alt="Build and test"></a>
+</p>
+
+<p align="center">
   <strong>A physical key for your phone. Free, open-source iPhone app blocker unlocked by NFC tags and QR codes.</strong>
 </p>
 
