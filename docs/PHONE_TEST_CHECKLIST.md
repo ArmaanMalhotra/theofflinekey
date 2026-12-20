@@ -29,7 +29,7 @@ You'll need:
 - [ ] **A11.** **Settings → About** shows the new About screen. Settings → Privacy Policy opens the website.
 
 ## B. Anti-bypass fixes from the overnight run
-For B1–B7, give the profile **approved unlock tags**: edit profile → Strict Unlocks → add tag 1.
+For B1–B7, give the profile **approved unlock tags**: edit profile → **Physical Unlocks** section (called "Strict Unlocks" in the strategy descriptions) → add tag 1.
 
 - [ ] **B1. Shortcuts can't stop it (H1).**
   - Start the profile. Run the "Stop" shortcut, say "Stop my session in The Offline Key" to Siri, and try the Control Center control.
@@ -83,6 +83,6 @@ For B1–B7, give the profile **approved unlock tags**: edit profile → Strict 
 
 ## C. Things nobody can promise (platform behaviour)
 These depend on iOS itself. Note what you see.
-- [ ] **C1.** Turn on "Prevent app deletion" in a profile and start it. Try to delete The Offline Key from the Home Screen. Expected: iOS won't allow it.
+- [ ] **C1.** Turn on "Prevent App Deletion" in a profile and start it. Try to delete The Offline Key from the Home Screen. Expected: iOS won't allow it.
 - [ ] **C2.** Settings → Screen Time → turn off Screen Time access for The Offline Key during a session. Does the block end? From iOS 26.4, if a Screen Time passcode is set, iOS asks for it. This is why the help pages suggest a friend sets that passcode.
 - [ ] **C3.** Change the time zone during a scheduled session. Does Screen Time end it early or late?
