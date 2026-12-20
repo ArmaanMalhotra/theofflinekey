@@ -81,6 +81,15 @@ For B1–B7, give the profile **approved unlock tags**: edit profile → **Physi
 - [ ] **B12. 🌙 Break or pause just after midnight (M5).** Take a 5-minute break between 00:00 and 00:10. Expected: it starts and ends normally.
 - [ ] **B13. Emergency setting (M2).** On a profile with emergency unblocks turned off, there's no Emergency button.
 
+## D. New features from the overnight run
+- [ ] **D1. Printed key sheet.**
+  1. Make a "Manual + QR" profile. In Physical Unlocks → QR/Barcode, tap **Set** and choose **Print a New Key**.
+  2. Expected: "Printed key 1" appears in the list, and a sheet opens with **Print or Share Key Sheet**.
+  3. Share it to Files or print it. Expected: one page with four identical QR cards that show the profile name.
+  4. Save the profile, start it, and scan a card from paper. Expected: the session stops.
+  5. Start again and scan a different QR code or barcode. Expected: refused.
+  6. Also try with an empty profile name. Expected: the sheet says "This profile".
+
 ## C. Things nobody can promise (platform behaviour)
 These depend on iOS itself. Note what you see.
 - [ ] **C1.** Turn on "Prevent App Deletion" in a profile and start it. Try to delete The Offline Key from the Home Screen. Expected: iOS won't allow it.
