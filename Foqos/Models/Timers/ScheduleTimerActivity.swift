@@ -62,6 +62,13 @@ class ScheduleTimerActivity: TimerActivity {
           "Start schedule timer activity for \(profileId), existing session profile matches device activity profile, continuing active session"
         )
         return
+      } else if !Self.scheduledStartMayReplace(
+        existingProfile: SharedData.snapshot(for: existingSession.blockedProfileId.uuidString))
+      {
+        log.info(
+          "Start schedule timer activity for \(profileId), existing session belongs to a protected profile, leaving it running"
+        )
+        return
       } else {
         log.info(
           "Start schedule timer activity for \(profileId), existing session profile does not match device activity profile, ending active session"
@@ -81,6 +88,20 @@ class ScheduleTimerActivity: TimerActivity {
 
     // Start restrictions
     appBlocker.activateRestrictions(for: profile)
+  }
+
+  /// Whether another profile's schedule may end the session that's running now and take over.
+  ///
+  /// It may only replace a session that could already be stopped from Shortcuts or Control
+  /// Center. Otherwise a harmless scheduled profile could be used to escape a profile that needs
+  /// an approved tag, has background stops turned off, or uses Hard Mode. A session whose profile
+  /// no longer exists may be replaced.
+  static func scheduledStartMayReplace(existingProfile: SharedData.ProfileSnapshot?) -> Bool {
+    guard let existingProfile else { return true }
+    if existingProfile.disableBackgroundStops == true { return false }
+    if let items = existingProfile.physicalUnblockItems, !items.isEmpty { return false }
+    if existingProfile.enableHardMode == true { return false }
+    return true
   }
 
   func stop(for profile: SharedData.ProfileSnapshot) {

@@ -54,6 +54,8 @@ enum SharedData {
 
     var disableBackgroundStops: Bool?
     var enableEmergencyUnblock: Bool?
+    // Read by the Screen Time extension so a schedule can't replace a Hard Mode session.
+    var enableHardMode: Bool? = nil
   }
 
   struct CompletedBreak: Codable, Equatable {
