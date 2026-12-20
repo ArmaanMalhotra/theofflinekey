@@ -89,6 +89,7 @@ For B1–B7, give the profile **approved unlock tags**: edit profile → **Physi
   4. Save the profile, start it, and scan a card from paper. Expected: the session stops.
   5. Start again and scan a different QR code or barcode. Expected: refused.
   6. Also try with an empty profile name. Expected: the sheet says "This profile".
+- [ ] **D2. "I'm stuck" link.** During a session, open Emergency. Expected: a "Lost your key? See other ways out" link that opens the help page at the "I'm stuck" section. It also shows when no emergency unblocks are left.
 
 ## C. Things nobody can promise (platform behaviour)
 These depend on iOS itself. Note what you see.

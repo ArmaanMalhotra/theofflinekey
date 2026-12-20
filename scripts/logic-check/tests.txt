@@ -17,3 +17,4 @@ foqosTests/OneShotIntervalTests.swift
 foqosTests/ResetSessionTests.swift
 foqosTests/SoftUnblockClockTests.swift
 foqosTests/KeySheetTests.swift
+foqosTests/OfflineKeyLinksTests.swift

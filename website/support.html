@@ -60,6 +60,17 @@
     <p>Open the app once, then say things like "Start Work in Offline Key" or "Stop my session in Offline Key". In the Shortcuts app you can build an NFC automation: <em>Automation → New → NFC</em>, scan the tag, choose <em>Run Immediately</em>, and add the "Check if Offline Key Session is Active", "Start Offline Key Profile" and "Stop Offline Key Profile" actions inside an If block.</p>
     <p class="note">Want sessions to stop <em>only</em> inside the app? Turn on <strong>Require The Offline Key to Stop</strong> in the profile. Shortcuts, widgets and Control Center can then no longer stop it.</p>
 
+    <h2 id="stuck">I'm stuck</h2>
+    <p><strong>Lost your key, or can't stop a session?</strong> Try these in order.</p>
+    <ol>
+      <li><strong>Use a spare key.</strong> Any tag or code listed under the profile's <em>Physical Unlocks</em> works: another card from your printed key sheet, a copy a friend holds, or a second sticker. Without approved items, NFC and QR profiles stop with the same tag or code that started them.</li>
+      <li><strong>Wait it out.</strong> Timer and schedule sessions end on their own. The session screen shows when.</li>
+      <li><strong>Emergency unblock.</strong> On the session screen, tap <em>Emergency</em>. You get three every four weeks. It's hidden on profiles where you turned emergency unblocks off.</li>
+      <li><strong>Last resort, outside the app.</strong> iOS lets you remove an app's Screen Time access in iOS Settings → Screen Time. If a Screen Time passcode is set, iOS may ask for it first (this is why a friend should agree how to give it back in a real emergency). What happens to the blocks after that is up to iOS, so check that your apps open again.</li>
+    </ol>
+    <p><strong>Apps are blocked but no session is running:</strong> open Settings in the app and tap <em>Fix Stuck Blocking</em>. It only appears when no session is active, and it keeps your profiles and history.</p>
+    <p><strong>A timer finished but the session is still running:</strong> open the app. If the session screen shows <em>Reset Session</em>, tap it to end the session. It isn't offered on profiles with approved unlock items (one of those keys always stops the session) or while Hard Mode still has time to run.</p>
+
     <h2>Troubleshooting</h2>
     <ul>
       <li><strong>Apps stay blocked after a session ends:</strong> open Settings in the app and use <em>Fix Stuck Blocking</em>.</li>
