@@ -235,15 +235,24 @@ class DeviceActivityCenterUtil {
   private static func getTimeIntervalStartAndEnd(from durationInSeconds: TimeInterval) -> (
     intervalStart: DateComponents, intervalEnd: DateComponents
   ) {
-    let intervalStart = DateComponents(hour: 0, minute: 0, second: 0)
+    oneShotInterval(durationInSeconds: durationInSeconds)
+  }
 
-    let now = Date()
-    let safeDuration = max(1, durationInSeconds)
-    let endDate = min(
-      now.addingTimeInterval(safeDuration),
-      Calendar.current.startOfDay(for: now).addingTimeInterval((24 * 60 * 60) - 1)
+  /// The Screen Time interval for a timer, break or pause that starts now.
+  ///
+  /// Uses full dates, so one that crosses midnight ends at the right time. Upstream clamped the
+  /// end to 23:59:59 today, which cut an 8-hour timer started at 20:00 short at midnight. The
+  /// start is in the past, so the interval begins straight away. It's also kept at least 16
+  /// minutes before the end, because Screen Time rejects intervals shorter than 15 minutes.
+  static func oneShotInterval(
+    durationInSeconds: TimeInterval, now: Date = Date(), calendar: Calendar = .current
+  ) -> (intervalStart: DateComponents, intervalEnd: DateComponents) {
+    let components: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+    let endDate = now.addingTimeInterval(max(1, durationInSeconds))
+    let startDate = min(calendar.startOfDay(for: now), endDate.addingTimeInterval(-16 * 60))
+    return (
+      intervalStart: calendar.dateComponents(components, from: startDate),
+      intervalEnd: calendar.dateComponents(components, from: endDate)
     )
-    let intervalEnd = Calendar.current.dateComponents([.hour, .minute, .second], from: endDate)
-    return (intervalStart: intervalStart, intervalEnd: intervalEnd)
   }
 }

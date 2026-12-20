@@ -13,3 +13,4 @@ foqosTests/ProfileLockTests.swift
 # foqosTests/BlockedProfileDraftTests.swift  (BlockedProfileDraft needs SwiftUI strategy objects)
 foqosTests/BackgroundActionPolicyTests.swift
 foqosTests/ScheduleTakeoverTests.swift
+foqosTests/OneShotIntervalTests.swift
