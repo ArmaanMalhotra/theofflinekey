@@ -1,0 +1,5 @@
+# Test files from foqosTests/ run by scripts/check-logic.sh, unchanged.
+foqosTests/ScheduledSessionDeadlineTests.swift
+foqosTests/SessionTimeCalculatorTests.swift
+# foqosTests/SessionTimerConsistencyTests.swift  (needs ProfileWidgetEntry + LiveActivityManager)
+foqosTests/WeeklySessionAggregatorTests.swift

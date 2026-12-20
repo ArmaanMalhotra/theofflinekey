@@ -1,0 +1,2 @@
+# Individual tests (Class.method) that can't run on the stand-ins, with the reason.
+ScheduledSessionDeadlineTests.testGivenLateScheduleStart_WhenCalculatingDeadline_ThenUseConfiguredEnd  # needs LiveActivityManager (ActivityKit)
