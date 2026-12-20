@@ -29,7 +29,16 @@ extension BlockedProfileSession {
     return isStopLockedByHardMode(at: date)
   }
 
+  /// Reset Session is a recovery button that stops the session without a key. A profile with
+  /// approved unlock tags or codes never needs it, because scanning one of them always stops the
+  /// session. Allowing it would let someone stop the session by moving the clock forward or
+  /// changing time zone until the countdown "expires".
+  var resetNeedsApprovedKey: Bool {
+    !(blockedProfile.physicalUnblockItems ?? []).isEmpty
+  }
+
   func canResetExpiredCountdown(at date: Date = Date()) -> Bool {
+    guard !resetNeedsApprovedKey else { return false }
     guard SessionTimeCalculator.isCountdownExpired(for: self, at: date) else { return false }
     guard isStopLockedByHardMode(at: date) else { return true }
     // Recover an overdue session end, but do not let an overdue break or pause bypass the lock.

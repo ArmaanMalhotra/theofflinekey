@@ -129,6 +129,12 @@ class StrategyManager: ObservableObject {
       return
     }
 
+    guard !expiredSession.resetNeedsApprovedKey else {
+      errorMessage = BackgroundActionPolicy.stopMessage(
+        for: .approvedKeyRequired, profileName: expiredSession.blockedProfile.name)
+      return
+    }
+
     guard expiredSession.canResetExpiredCountdown() else {
       _ = canStopDuringHardMode(expiredSession)
       return

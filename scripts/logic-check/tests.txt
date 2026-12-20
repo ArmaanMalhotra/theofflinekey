@@ -14,3 +14,4 @@ foqosTests/ProfileLockTests.swift
 foqosTests/BackgroundActionPolicyTests.swift
 foqosTests/ScheduleTakeoverTests.swift
 foqosTests/OneShotIntervalTests.swift
+foqosTests/ResetSessionTests.swift
