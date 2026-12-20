@@ -3,22 +3,22 @@
 // Only the members the compiled logic and tests need are here. Keep IDs identical to the real files.
 import Foundation
 
-enum ManualBlockingStrategy { static var id: String = "ManualBlockingStrategy" }
-enum NFCBlockingStrategy { static var id: String = "NFCBlockingStrategy" }
-enum NFCManualBlockingStrategy { static var id: String = "NFCManualBlockingStrategy" }
-enum NFCTimerBlockingStrategy { static var id: String = "NFCTimerBlockingStrategy" }
-enum NFCPauseTimerBlockingStrategy { static var id: String = "NFCPauseTimerBlockingStrategy" }
-enum NFCSoftUnblockBlockingStrategy {
+final class ManualBlockingStrategy { static var id: String = "ManualBlockingStrategy" }
+final class NFCBlockingStrategy { static var id: String = "NFCBlockingStrategy" }
+final class NFCManualBlockingStrategy { static var id: String = "NFCManualBlockingStrategy" }
+final class NFCTimerBlockingStrategy { static var id: String = "NFCTimerBlockingStrategy" }
+final class NFCPauseTimerBlockingStrategy { static var id: String = "NFCPauseTimerBlockingStrategy" }
+final class NFCSoftUnblockBlockingStrategy {
   static var id: String = SoftUnblockSessionLifecycleHandler.nfcStrategyId
 }
-enum QRCodeBlockingStrategy { static var id: String = "QRCodeBlockingStrategy" }
-enum QRManualBlockingStrategy { static var id: String = "QRManualBlockingStrategy" }
-enum QRTimerBlockingStrategy { static var id: String = "QRTimerBlockingStrategy" }
-enum QRPauseTimerBlockingStrategy { static var id: String = "QRPauseTimerBlockingStrategy" }
-enum QRSoftUnblockBlockingStrategy {
+final class QRCodeBlockingStrategy { static var id: String = "QRCodeBlockingStrategy" }
+final class QRManualBlockingStrategy { static var id: String = "QRManualBlockingStrategy" }
+final class QRTimerBlockingStrategy { static var id: String = "QRTimerBlockingStrategy" }
+final class QRPauseTimerBlockingStrategy { static var id: String = "QRPauseTimerBlockingStrategy" }
+final class QRSoftUnblockBlockingStrategy {
   static var id: String = SoftUnblockSessionLifecycleHandler.qrStrategyId
 }
-enum ShortcutTimerBlockingStrategy { static var id: String = "ShortcutTimerBlockingStrategy" }
+final class ShortcutTimerBlockingStrategy { static var id: String = "ShortcutTimerBlockingStrategy" }
 
 /// Behaviour flags of each strategy, copied from the real strategy files
 /// (defaults come from the `BlockingStrategy` protocol extension).

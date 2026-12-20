@@ -78,15 +78,27 @@ while read -r f; do
   test_files+=("$out")
 done < <(read_list "$LC/tests.txt")
 
-# Generate a runner that calls every `func test...()` in the listed files.
+# Remove skipped test methods from the copies, so code they need doesn't have to compile.
 skips="$(read_list "$LC/skip.txt" | tr '\n' ' ')"
+removed=0
+for entry in $skips; do
+  method="${entry#*.}"
+  for f in "${test_files[@]}"; do
+    if /usr/bin/grep -qE "^  (@MainActor )?func $method\(" "$f"; then
+      M="$method" perl -0pi -e 's/\n  (?:\@MainActor )?func \Q$ENV{M}\E\(.*?\n  \}\n/\n/s' "$f"
+      removed=$((removed + 1))
+    fi
+  done
+done
+
+# Generate a runner that calls every `func test...()` in the listed files.
 runner="$BUILD/tests/_Runner.swift"
 {
   echo 'import Foundation'
   echo 'import XCTest'
   echo '@main enum LogicCheckRunner {'
   echo '  @MainActor static func main() async {'
-  echo '    var passed = 0, failed = 0, skipped = 0'
+  echo "    var passed = 0, failed = 0, skipped = $removed"
   echo '    func record(_ name: String, _ before: Int) {'
   echo '      if xctFailures.count == before { passed += 1 } else { failed += 1; print("FAIL \(name)") }'
   echo '    }'

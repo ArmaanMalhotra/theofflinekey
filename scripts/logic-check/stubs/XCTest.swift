@@ -5,8 +5,8 @@
 public var xctFailures: [String] = []
 public var xctCurrentTest = ""
 
-open class XCTestCase {
-  public required init() {}
+@MainActor open class XCTestCase {
+  public required nonisolated init() {}
   open func setUp() {}
   open func tearDown() {}
   open func setUpWithError() throws { setUp() }

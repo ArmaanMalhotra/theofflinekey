@@ -30,6 +30,7 @@ Foqos/Utils/OfflineKeyLinks.swift
 Foqos/Utils/DateFormatters.swift
 Foqos/Utils/FocusMessages.swift
 Foqos/Utils/DashboardActivityUtil.swift
+Foqos/Utils/DataExporter.swift
 FoqosWidget/Models/WidgetProfileInfo.swift
 Foqos/Models/DashboardProfileActivity.swift
 Foqos/Utils/ProfileLockUtil.swift

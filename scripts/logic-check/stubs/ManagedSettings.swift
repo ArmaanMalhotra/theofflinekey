@@ -1,10 +1,10 @@
 // Stand-in for Apple's ManagedSettings framework, used only by scripts/check-logic.sh.
-// Tokens are opaque on iOS; here they wrap a string so logic can be tested on a Mac.
+// Tokens are opaque on iOS and encode as {"data": <base64>}; these match that shape.
 import Foundation
 
-public struct ApplicationToken: Hashable, Codable { public let raw: String; public init(_ raw: String) { self.raw = raw } }
-public struct ActivityCategoryToken: Hashable, Codable { public let raw: String; public init(_ raw: String) { self.raw = raw } }
-public struct WebDomainToken: Hashable, Codable { public let raw: String; public init(_ raw: String) { self.raw = raw } }
+public struct ApplicationToken: Hashable, Codable { public let data: Data; public init(_ raw: String) { self.data = Data(raw.utf8) } }
+public struct ActivityCategoryToken: Hashable, Codable { public let data: Data; public init(_ raw: String) { self.data = Data(raw.utf8) } }
+public struct WebDomainToken: Hashable, Codable { public let data: Data; public init(_ raw: String) { self.data = Data(raw.utf8) } }
 
 public struct Application: Hashable, Codable {
   public var token: ApplicationToken?

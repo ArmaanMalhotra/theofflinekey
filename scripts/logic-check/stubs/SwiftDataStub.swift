@@ -9,6 +9,11 @@ import Foundation
 
 public protocol PersistentModel: AnyObject {}
 
+var deletedModels = Set<ObjectIdentifier>()
+extension PersistentModel {
+  public var isDeleted: Bool { deletedModels.contains(ObjectIdentifier(self)) }
+}
+
 public struct Predicate<T> {
   public let evaluate: (T) -> Bool
   public init(_ evaluate: @escaping (T) -> Bool) { self.evaluate = evaluate }
@@ -84,6 +89,7 @@ public final class ModelContext {
     let id = ObjectIdentifier(model)
     container.objects[id] = nil
     container.order.removeAll { $0 == id }
+    deletedModels.insert(id)
     hasChanges = true
   }
 
