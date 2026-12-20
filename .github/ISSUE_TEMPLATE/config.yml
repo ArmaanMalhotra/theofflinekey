@@ -4,5 +4,5 @@ contact_links:
     url: https://theofflinekey.com/support.html
     about: Search existing answers and known limitations before reporting a problem.
   - name: Search open and closed issues
-    url: https://github.com/theofflinekey/theofflinekey/issues?q=is%3Aissue
+    url: https://github.com/ArmaanMalhotra/theofflinekey/issues?q=is%3Aissue
     about: Find previous answers, bug reports, and feature decisions.

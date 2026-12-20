@@ -22,7 +22,7 @@ MAC_BUNDLE_IDENTIFIER := com.theofflinekey.app.mac
 BUILD_NUMBER ?= $(shell git rev-list --count HEAD)
 NOTARY_PROFILE ?= foqos-notary
 SPARKLE_KEY_ACCOUNT ?= theofflinekey
-GITHUB_REPOSITORY ?= YOUR_GITHUB_USER/theofflinekey
+GITHUB_REPOSITORY ?= ArmaanMalhotra/theofflinekey
 RELEASE_NOTES_FILE ?=
 LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 

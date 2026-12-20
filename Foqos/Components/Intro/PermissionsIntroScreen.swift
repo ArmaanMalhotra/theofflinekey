@@ -71,7 +71,7 @@ struct PermissionsIntroScreen: View {
         .lineSpacing(4)
 
         Text(
-          "Your trust matters. The Offline Key is [100% open source](https://github.com/theofflinekey/theofflinekey), so you can see exactly how it works. No account required. No tracking."
+          "Your trust matters. The Offline Key is [100% open source](https://github.com/ArmaanMalhotra/theofflinekey), so you can see exactly how it works. No account required. No tracking."
         )
         .font(.system(size: 16))
         .foregroundColor(.secondary)

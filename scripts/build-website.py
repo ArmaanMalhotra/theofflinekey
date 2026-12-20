@@ -1,6 +1,6 @@
 import sys, pathlib
 out = pathlib.Path(sys.argv[1])
-GITHUB = "https://github.com/theofflinekey/theofflinekey"
+GITHUB = "https://github.com/ArmaanMalhotra/theofflinekey"
 APPSTORE = "https://apps.apple.com/app/the-offline-key/idYOUR_APP_ID"
 
 def page(title, body, desc):

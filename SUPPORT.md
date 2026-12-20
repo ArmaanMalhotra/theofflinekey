@@ -2,7 +2,7 @@
 
 Start with the [Help Center](https://theofflinekey.com/support.html). It covers setup, NFC tags,
 QR codes, blocking strategies, Shortcuts and known limitations. Then search
-[open and closed issues](https://github.com/theofflinekey/theofflinekey/issues?q=is%3Aissue).
+[open and closed issues](https://github.com/ArmaanMalhotra/theofflinekey/issues?q=is%3Aissue).
 
 If you've found a bug, open an issue with the bug-report form. Include your iOS version, the app
 version (Settings → About) and the steps that cause the problem.

@@ -72,7 +72,7 @@ Internal type, folder and target names (`Foqos/`, `FoqosWidget`, `StrategyManage
 ## Building
 
 ```bash
-git clone https://github.com/theofflinekey/theofflinekey.git
+git clone https://github.com/ArmaanMalhotra/theofflinekey.git
 cd theofflinekey
 scripts/set-team-id.sh YOURTEAMID   # your 10-character Apple Team ID
 open foqos.xcodeproj                # select the "foqos" scheme and your iPhone, then Run

@@ -23,7 +23,7 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
 5. **You: enroll in the Apple Developer Program** as an **Individual** ($99/yr) at https://developer.apple.com/programs/enroll/. Identity checks can take a day or two. A free account will not work.
 6. **You: buy the domain `theofflinekey.com`** (~$12/yr, e.g. Cloudflare or Namecheap).
    - If it's taken, choose another and tell Claude. It must be changed in a few places *before* launch. NFC tags users write later contain this domain forever.
-7. **You: create a GitHub organisation called `theofflinekey`** (free, https://github.com/organizations/plan), or tell Claude your preferred GitHub location. The app and website link to `github.com/theofflinekey/theofflinekey`.
+7. **Done: GitHub repository.** The code lives at https://github.com/ArmaanMalhotra/theofflinekey, and the app and website link there.
 8. **You: buy NFC stickers.** Ten or more NTAG213 or NTAG215 cost about $5–15 on Amazon.
 9. **You: sanity-check the name.** Search the App Store and https://tmsearch.uspto.gov for "The Offline Key" to make sure nobody is already using it.
 
@@ -38,7 +38,7 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
 
 ## Stage 4: Website and Apple permissions (start the same day as Stage 3)
 
-16. **Claude:** "Push the repo to GitHub and publish the website with GitHub Pages." Claude needs you to run `! gh auth login` once.
+16. **Claude:** "Publish the website with GitHub Pages." (The repo is already on GitHub and the `gh` tool is logged in.)
     - GitHub Pages: repo Settings → Pages → deploy from the `website/` folder, or have Claude set up a small deploy workflow. Custom domain: `theofflinekey.com`.
     - At your domain registrar, point DNS at GitHub Pages (Claude will give you the exact records) and tick "Enforce HTTPS".
     - Check `https://theofflinekey.com/.well-known/apple-app-site-association` loads. NFC tags and QR codes need it to open the app.
@@ -66,7 +66,7 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
 |---|---|---|
 | Team ID (`DEVELOPMENT_TEAM = ""`, `YOUR_TEAM_ID`) | Xcode project, `website/.well-known/apple-app-site-association` | `scripts/set-team-id.sh` (step 12) |
 | App Store link (`idYOUR_APP_ID`) | `scripts/build-website.py` → `website/*.html` | Claude, after step 18 |
-| GitHub location `github.com/theofflinekey/theofflinekey` | app About screen, website, docs | Correct if you choose a different GitHub name |
+| GitHub location `github.com/ArmaanMalhotra/theofflinekey` | app About screen, website, docs | Done. Update all links if the repo moves |
 | Domain `theofflinekey.com` | app, entitlements, website `CNAME` | Correct if you choose a different domain (before launch) |
 | Demo video link | `appstore/REVIEW_NOTES.md` | You (step 19) |
 

@@ -34,5 +34,5 @@ QR code test: choose the "QR Code/Barcode" strategy. Scanning any barcode or QR 
 
 NFC test: the NFC strategies work the same way with any NFC sticker (NTAG213/215). A demo video is linked here: [PASTE VIDEO LINK]
 
-Source code: https://github.com/theofflinekey/theofflinekey
+Source code: https://github.com/ArmaanMalhotra/theofflinekey
 ```

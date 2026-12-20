@@ -9,6 +9,6 @@ enum OfflineKeyLinks {
   static let website = URL(string: "https://theofflinekey.com")!
   static let helpCenter = URL(string: "https://theofflinekey.com/support.html")!
   static let privacyPolicy = URL(string: "https://theofflinekey.com/privacy.html")!
-  static let sourceCode = URL(string: "https://github.com/theofflinekey/theofflinekey")!
+  static let sourceCode = URL(string: "https://github.com/ArmaanMalhotra/theofflinekey")!
   static let upstreamFoqos = URL(string: "https://github.com/foqos-community/foqos")!
 }

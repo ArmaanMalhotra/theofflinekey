@@ -29,7 +29,7 @@ We use FamilyControls with AuthorizationCenter.requestAuthorization(for: .indivi
 
 The app has no account, no server, no analytics and no network requests. No usage data or app selections ever leave the device. It is not used for employee monitoring, device management or parental surveillance.
 
-Source code: https://github.com/theofflinekey/theofflinekey
+Source code: https://github.com/ArmaanMalhotra/theofflinekey
 ```
 
 **For extension requests, add one line:**
