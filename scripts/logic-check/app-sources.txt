@@ -45,3 +45,4 @@ Foqos/Models/Strategies/Data/StrategyPauseTimerData.swift
 Foqos/Intents/PauseActiveSessionError.swift
 Foqos/Intents/BreakSessionError.swift
 Foqos/Intents/FoqosControlError.swift
+Foqos/Utils/BackgroundActionPolicy.swift

@@ -61,6 +61,32 @@ final class FoqosControlTests: ModelRegressionTestCase {
     XCTAssertTrue(session.isBreakActive)
   }
 
+  func testApprovedUnlockItemsRefuseShortcutAndControlStops() throws {
+    let session = try makeSession()
+    session.blockedProfile.physicalUnblockItems = [
+      PhysicalUnblockItem(name: "Desk", type: .nfc, codeValue: "desk-tag")
+    ]
+    try context.save()
+
+    manager.stopSessionFromBackground(session.blockedProfile.id, context: context)
+    XCTAssertNil(session.endTime)
+    XCTAssertEqual(
+      manager.errorMessage,
+      BackgroundActionPolicy.stopMessage(
+        for: .approvedKeyRequired, profileName: session.blockedProfile.name))
+
+    XCTAssertThrowsError(
+      try manager.setProfileActiveFromControl(
+        false, profileID: session.blockedProfile.id, context: context
+      )
+    ) { error in
+      guard case .actionFailed = error as? FoqosControlError else {
+        return XCTFail("Expected actionFailed, got \(error)")
+      }
+    }
+    XCTAssertNil(session.endTime)
+  }
+
   func testDeletedProfileReturnsAnError() {
     XCTAssertThrowsError(
       try manager.setProfileActiveFromControl(true, profileID: UUID(), context: context)

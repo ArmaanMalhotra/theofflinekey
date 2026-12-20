@@ -399,6 +399,19 @@ class StrategyManager: ObservableObject {
       throw PauseActiveSessionError.breakActive(profileName: profileName)
     }
 
+    // A pause lifts every shield, so it gets the same protection as a stop.
+    switch BackgroundActionPolicy.refusal(
+      disableBackgroundStops: profile.disableBackgroundStops,
+      approvedItems: profile.physicalUnblockItems)
+    {
+    case .backgroundStopsDisabled:
+      throw PauseActiveSessionError.backgroundStopsDisabled(profileName: profileName)
+    case .approvedKeyRequired:
+      throw PauseActiveSessionError.approvedKeyRequired(profileName: profileName)
+    case nil:
+      break
+    }
+
     do {
       try schedulePause(profile)
     } catch {
@@ -452,6 +465,15 @@ class StrategyManager: ObservableObject {
         )
         self.errorMessage =
           "profile: \(profile.name) has disable background stops enabled, not stopping it"
+        return
+      }
+
+      if BackgroundActionPolicy.refusal(
+        disableBackgroundStops: false, approvedItems: profile.physicalUnblockItems)
+        == .approvedKeyRequired
+      {
+        self.errorMessage = BackgroundActionPolicy.stopMessage(
+          for: .approvedKeyRequired, profileName: profile.name)
         return
       }
 

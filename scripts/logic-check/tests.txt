@@ -11,3 +11,4 @@ foqosTests/SoftUnblockTests.swift
 foqosTests/BreakHistoryExportTests.swift
 foqosTests/ProfileLockTests.swift
 # foqosTests/BlockedProfileDraftTests.swift  (BlockedProfileDraft needs SwiftUI strategy objects)
+foqosTests/BackgroundActionPolicyTests.swift
