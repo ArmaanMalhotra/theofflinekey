@@ -55,7 +55,7 @@ FREE, PRIVATE AND OPEN SOURCE
 
 MANY WAYS TO LOCK AND UNLOCK
 • NFC tags: tap to start, tap the same tag to stop
-• QR codes and barcodes: print one or use any barcode you own
+• QR codes and barcodes: print a ready-made key sheet from the app, or use any barcode you own
 • Timers: block for a set time, even overnight, with an optional tag to end early
 • Schedules: block automatically every day
 • Pause and temporary access: allow a short, limited break without ending your session

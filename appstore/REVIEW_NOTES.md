@@ -30,7 +30,7 @@ HOW TO TEST WITHOUT AN NFC TAG
 4. Start the profile. Open the selected app: it shows the blocking shield.
 5. Return to The Offline Key and stop the profile. The app opens normally again.
 
-QR code test: choose the "QR Code/Barcode" strategy. Scanning any barcode or QR code (for example a product barcode) starts blocking, and scanning the same code again stops it. Each profile can also display its own QR code from its detail screen.
+QR code test: choose the "QR Code/Barcode" strategy. Scanning any barcode or QR code (for example a product barcode) starts blocking, and scanning the same code again stops it. Each profile can also display its own QR code from its detail screen. In a profile's Physical Unlocks section, QR/Barcode → "Print a New Key" makes a random code and a one-page PDF key sheet. The PDF is written to the app's temporary folder and shared only through the standard iOS share sheet; nothing is uploaded.
 
 BY DESIGN: if a profile has "approved unlock" tags or codes, Siri, Shortcuts, Control Center and the "Reset Session" button refuse to stop or pause it, with an explanatory message. Only scanning an approved tag or code (or a limited emergency unblock) ends it. To test the Shortcuts actions, use a profile without approved tags.
 
