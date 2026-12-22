@@ -1,28 +1,16 @@
-<p align="center">
-  <img src="./website/assets/app-icon-1024.png" width="200" style="border-radius: 40px;" alt="The Offline Key app icon">
-</p>
+# The Offline Key
 
-<h1 align="center">The Offline Key</h1>
+<img align="right" src="website/assets/app-icon-1024.png" width="84" alt="The Offline Key icon">
 
-<p align="center">
-  <strong>A physical key for your phone. Free, open-source iPhone app blocker unlocked by NFC tags and QR codes.</strong>
-</p>
+An archived iOS experiment in using physical NFC tags and QR codes to control focus sessions. This is an independent fork of [Foqos](https://github.com/foqos-community/foqos) by Ali Waseem, used under the MIT licence.
 
----
+**Prototype status** · This fork has never been compiled or verified on an iPhone. There is no release or hosted demo. For a working app, see [upstream Foqos](https://github.com/foqos-community/foqos).
 
-> [!WARNING]
-> **Parked: this project is not usable yet.** The code has never been compiled or run.
-> - **Why it stopped:** Apple's Screen Time permission (Family Controls) needs a paid Apple Developer account ($99/yr). Free accounts can't sign the app at all.
-> - **What would unblock it:** a paid account, a Mac with Xcode 26, and Apple's approval of Family Controls for each part of the app.
-> - **Want this today?** Use upstream [Foqos](https://github.com/foqos-community/foqos), which is on the App Store.
-> - **Domain:** `theofflinekey.com` appears in the code as the planned link domain, but it isn't registered. The draft website and help pages are in [`website/`](website/) and aren't hosted anywhere.
-> - **Worth keeping:** the security fix described in [Differences from upstream](#differences-from-upstream-foqos).
+## What changed in this fork
 
-The Offline Key uses Apple's Screen Time API to block the apps and websites you choose. You start and stop a session by tapping a cheap NFC sticker, scanning a QR code or barcode, or with a timer, schedule or button.
+The main change concerns **approved unlock tags**. When a profile restricts which items can end a session, a deep link must also match an approved item. See the [strategy manager](Foqos/Utils/StrategyManager.swift), [full change list](#differences-from-upstream-foqos) and [device test plan](docs/LAUNCH_GUIDE.md).
 
-There is no account, no tracking, no ads and no subscription. Everything stays on your iPhone.
-
-> **Built on Foqos.** The Offline Key is an independent fork of [Foqos](https://github.com/foqos-community/foqos) by Ali Waseem, used under the MIT License. It is not affiliated with or endorsed by Foqos. Thank you, Ali, for building Foqos and making it open source.
+The remaining work includes signing, Family Controls provisioning and tests on real hardware. The domain in the source is a placeholder. The sections below describe intended behaviour.
 
 ## Features
 
@@ -82,11 +70,11 @@ open foqos.xcodeproj                # select the "foqos" scheme and your iPhone,
 
 Makefile shortcuts: `make build`, `make test`, `make lint`, `make lint-fix`, `make help`.
 
-## Shipping
+## Release planning
 
-- [docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md): step-by-step from zero to the App Store
+- [docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md): signing, device verification and distribution checklist
 - [appstore/](appstore/): listing text, privacy answers, review notes, Family Controls request text, screenshot guide
-- [website/](website/): the GitHub Pages site (home, help, privacy, `apple-app-site-association`)
+- [website/](website/): unpublished website source (home, help, privacy, `apple-app-site-association`)
 - `scripts/render-icons.swift`: regenerates all icon artwork
 - `scripts/build-website.py`: regenerates the website pages
 
@@ -101,7 +89,7 @@ To trigger profiles from NFC through the Shortcuts app:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+This repository is archived. [CONTRIBUTING.md](CONTRIBUTING.md) and the [development guide](AGENTS.md) remain available for forks.
 
 ## License
 

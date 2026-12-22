@@ -21,6 +21,6 @@ The Simulator can't show real Screen Time blocking or NFC. Take those shots on a
 4. **The Live Activity** on the Lock Screen during a session. Caption: *See your focus time at a glance.*
 5. **The About screen** or session insights. Caption: *Free forever. No account. No tracking.*
 
-Captions are optional. To add them, use any free mock-up tool, or ask Claude to generate captioned frames from your raw screenshots.
+Use short captions only where they clarify an interaction.
 
 Don't show other companies' logos, and don't mention Brick or Foqos in screenshots.
