@@ -24,7 +24,7 @@ test("one tap starts a session, with nothing to set up", async ({ page }) => {
   await page.clock.runFor("20:01");
   await expect(page.getByRole("dialog", { name: "Session finished" })).toContainText("25 min");
   await button(page, "Done").click();
-  await expect(page.getByText("25 min of 1 h today")).toBeVisible();
+  await expect(page.getByText("25 of 60 min")).toBeVisible();
 });
 
 test("a session survives a reload, and finishes even while the page is closed", async ({ page }) => {
@@ -118,7 +118,7 @@ test("making a key card shows it once and checks it by typing the code", async (
 });
 
 test("profiles can be made, edited and deleted", async ({ page }) => {
-  await button(page, "New").click();
+  await button(page, "New profile").click();
   await page.getByLabel("Name").fill("Guitar");
   await page.getByLabel("Length in minutes").fill("20");
   await page.getByText("Websites to block on a computer").click();
@@ -156,6 +156,13 @@ test("starting and stopping never need a scroll, even on small or sideways phone
     const tabs = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
     const box = (await start.boundingBox())!;
     expect(box.y + box.height, `Start at ${width}x${height}`).toBeLessThanOrEqual(width >= 800 ? height : tabs.y);
+    if (height >= 664) {
+      for (const part of [button(page, "With a key"), page.getByText("This page can't block other apps")]) {
+        const seen = (await part.boundingBox())!;
+        expect(seen.y + seen.height, `first screen at ${width}x${height}`).toBeLessThanOrEqual(width >= 800 ? height : tabs.y);
+      }
+      if (width >= 800) await expect(button(page, "New profile")).toBeInViewport({ ratio: 1 });
+    }
     await start.click();
     await expect(button(page, "End early")).toBeInViewport({ ratio: 1 });
     await button(page, "End early").click();
