@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4173 --strictPort",
+    "build": "tsc --noEmit && vite build && cd ../extension && zip -qrX ../web/dist/offline-key-blocker.zip . -x '.*'",
+    "preview": "vite preview --host 127.0.0.1 --port 4719 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test"
