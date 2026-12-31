@@ -61,7 +61,7 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
     if (startsItself(made, chosen) && blockerStarts.value) {
       return (
         <Dialog key="made" title="Planned" onClose={onClose}>
-          <p>{when} Its websites are blocked on time in this browser, even with this page closed. To end it early, open this page.</p>
+          <p>{when} Its websites are blocked on time in this browser, even with this page closed. Open this page during it to count it in Insights, or to end it early.</p>
           <button class="button" onClick={onClose}>Done</button>
           <details>
             <summary>Get a calendar reminder too</summary>
