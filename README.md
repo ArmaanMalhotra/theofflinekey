@@ -53,7 +53,7 @@ npx playwright install chromium webkit
 npm run build && npm run e2e   # browser tests, including the camera, the real extension and accessibility
 ```
 
-The session rules are plain functions in [`web/src/core`](web/src/core), with no browser code, so every timer, break, lock and streak can be tested directly. See [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+The session rules are plain functions in [`web/src/core`](web/src/core), with no browser code, so every timer, break, lock and streak can be tested directly. The camera, sound and Home Screen need a real phone: there's a [five-minute phone test](docs/PHONE_TEST.md) in plain English. See [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
