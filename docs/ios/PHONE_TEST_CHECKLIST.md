@@ -28,7 +28,7 @@ You'll need:
 - [ ] **A10.** **Emergency unblock:** "Emergency" on the active session ends it, and the counter drops by one.
 - [ ] **A11.** **Settings → About** shows the new About screen. Settings → Privacy Policy opens the website.
 
-## B. Anti-bypass fixes from the overnight run
+## B. Anti-bypass fixes
 For B1–B7, give the profile **approved unlock tags**: edit profile → **Physical Unlocks** section (called "Strict Unlocks" in the strategy descriptions) → add tag 1.
 
 - [ ] **B1. Shortcuts can't stop it (H1).**
@@ -81,7 +81,7 @@ For B1–B7, give the profile **approved unlock tags**: edit profile → **Physi
 - [ ] **B12. 🌙 Break or pause just after midnight (M5).** Take a 5-minute break between 00:00 and 00:10. Expected: it starts and ends normally.
 - [ ] **B13. Emergency setting (M2).** On a profile with emergency unblocks turned off, there's no Emergency button.
 
-## D. New features from the overnight run
+## D. New features
 - [ ] **D1. Printed key sheet.**
   1. Make a "Manual + QR" profile. In Physical Unlocks → QR/Barcode, tap **Set** and choose **Print a New Key**.
   2. Expected: "Printed key 1" appears in the list, and a sheet opens with **Print or Share Key Sheet**.
