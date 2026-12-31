@@ -98,6 +98,7 @@ function Summary() {
           {streak > 0 && <li><Icon name="streak" size={20} />{streak === 1 ? "Day one of a new streak" : `${streak} days in a row`}</li>}
           {milestones.map((m) => <li key={m.name}><Icon name="star" size={20} />Milestone: {milestoneText(m.name, m.step)}</li>)}
           {record.timesLeft > 0 && <li><Icon name="phone" size={20} />You left {record.timesLeft === 1 ? "once" : `${record.timesLeft} times`}</li>}
+          {record.stayed > 0 && <li><Icon name="check" size={20} />You went to stop {record.stayed === 1 ? "once" : `${record.stayed} times`}, and stayed</li>}
           {record.outcome === "emergency" && <li><a href="#/keys" onClick={close}>Lost your key? Replace it</a></li>}
           {record.outcome === "key" && <li><Icon name="key" size={20} />You walked to your key to stop</li>}
         </ul>

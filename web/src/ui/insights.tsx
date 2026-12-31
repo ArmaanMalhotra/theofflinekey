@@ -57,7 +57,8 @@ export function Insights() {
       <section class="facts">
         <p>{plural(totals.sessions, "session")}, {duration(totals.focusMs)} in all.
           {hour !== null && ` You focus most in sessions that start around ${new Date(2026, 0, 1, hour).toLocaleTimeString(undefined, { hour: "numeric" })}.`}
-          {totals.timesLeft > 0 && ` You drifted off ${plural(totals.timesLeft, "time")}.`}</p>
+          {totals.timesLeft > 0 && ` You drifted off ${plural(totals.timesLeft, "time")}.`}
+          {totals.stayed > 0 && ` You went to stop and stayed ${plural(totals.stayed, "time")}.`}</p>
         {profiles.length > 1 && (
           <table>
             <thead><tr><th>Profile</th><th>Sessions</th><th>Focus time</th></tr></thead>

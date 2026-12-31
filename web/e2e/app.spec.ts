@@ -157,9 +157,20 @@ test("the wait lock makes ending take thirty seconds", async ({ page }) => {
   await button(page, "End early").click();
   await button(page, "Start the wait").click();
   await expect(button(page, "End session")).toHaveCount(0);
-  await page.clock.runFor("00:31");
+  // The puzzle is there to pass the time, and finishing it changes nothing.
+  const puzzle = page.locator(".puzzle");
+  await puzzle.getByRole("button", { name: "5", exact: true }).click();
+  await expect(page.getByText("While you wait, tap 1 to 9 in order.")).toBeVisible();
+  for (let n = 1; n <= 9; n++) await puzzle.getByRole("button", { name: String(n), exact: true }).click();
+  await expect(page.getByText("All found. Still want to stop?")).toBeVisible();
+  await expect(button(page, "End session")).toHaveCount(0);
+  await button(page, "I'll keep going").click();
+  await button(page, "End early").click();
+  await button(page, "Start the wait").click();
+  await expect(page.getByText("While you wait, tap 1 to 12 in order.")).toBeVisible();
+  await page.clock.runFor("01:01");
   await button(page, "End session").click();
-  await expect(page.getByRole("dialog", { name: "Session ended" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Session ended" })).toContainText("You went to stop once, and stayed");
 });
 
 test("a key link adds the key, starts a session and ends it", async ({ page }) => {

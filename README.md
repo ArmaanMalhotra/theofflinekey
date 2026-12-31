@@ -13,7 +13,7 @@
 
 - **One tap to start.** The link opens on a ready-to-go 25-minute session.
 - **A real key, from what you have.** Scan the barcode on a book or cereal box, write a code on paper, print a card, or set up an NFC tag. No printer needed.
-- **Three strengths.** End any time, end after a wait that grows each time you ask, or end only with your key.
+- **Three strengths.** End any time, end after a wait that grows each time you ask, or end only with your key. A small puzzle fills the wait, and your summary counts the times you stayed.
 - **A way out.** Three emergency unlocks every four weeks, each after a one-minute wait.
 - **Rounds and breaks.** Run 4 × 25 minutes with breaks that start by themselves, or take one break allowance whenever you like.
 - **Planned times.** Pick days and a time, and your own calendar reminds you with a link straight to Start. On a computer with the website blocker, a session can start by itself, even with the page closed.

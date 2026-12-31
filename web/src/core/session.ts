@@ -161,6 +161,8 @@ function finish(state: AppState, outcome: Outcome, endedAt: number): AppState {
     breakMs,
     distractedMs,
     timesLeft: session.aways.filter((a) => a.reason !== "offline").length,
+    // Ending early uses up the last one.
+    stayed: Math.max(0, session.stopRequests - (outcome === "completed" || outcome === "limit" ? 0 : 1)),
     outcome,
   };
   return { ...state, session: null, history: [...state.history, record], summaryId: record.id };

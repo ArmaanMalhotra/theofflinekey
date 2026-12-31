@@ -81,6 +81,7 @@ export interface Totals {
   /** Share of timed sessions that ran to the end, or null with none. */
   finishedShare: number | null;
   timesLeft: number;
+  stayed: number;
 }
 
 export function totals(history: SessionRecord[]): Totals {
@@ -90,6 +91,7 @@ export function totals(history: SessionRecord[]): Totals {
     sessions: history.length,
     finishedShare: timed.length ? timed.filter((r) => r.outcome === "completed").length / timed.length : null,
     timesLeft: history.reduce((sum, r) => sum + r.timesLeft, 0),
+    stayed: history.reduce((sum, r) => sum + r.stayed, 0),
   };
 }
 
