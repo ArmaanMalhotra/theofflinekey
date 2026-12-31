@@ -13,7 +13,7 @@ The fork had already fixed one hole before this audit: a `https://theofflinekey.
 
 ## High
 
-### H1. The Shortcuts/Siri stop actions and the Control Center control ignore approved unlock items. Status: **FIXED** (rule tested; call site not compiled)
+### H1. The Shortcuts/Siri stop actions and the Control Center control ignore approved unlock items. Status: **FIXED** (rule tested; the call site compiles but needs a phone to confirm)
 - **Path:**
   - `StrategyManager.stopSessionFromBackground` (StrategyManager.swift ~414-467) checks only three things: that the profile matches, `disableBackgroundStops`, and Hard Mode.
   - It's called from `StopProfileIntent`, from `StopActiveSessionIntent` (an App Shortcut phrase), and from `ProfileControlIntent` via `setProfileActiveFromControl` (the Control Center toggle).
@@ -27,7 +27,7 @@ The fork had already fixed one hole before this audit: a `https://theofflinekey.
   2. Run the "Stop" shortcut. Expected: it fails with "…can only be stopped with one of its approved unlock tags or codes".
   3. Try the Control Center control. Expected: the same refusal.
 
-### H2. The "Pause Session" shortcut gives unlimited pauses with no tag. Status: **FIXED** (rule tested; call site not compiled)
+### H2. The "Pause Session" shortcut gives unlimited pauses with no tag. Status: **FIXED** (rule tested; the call site compiles but needs a phone to confirm)
 - **Path:**
   - `StrategyManager.pauseActiveSessionFromBackground` (~375-412) checks only three things: that the strategy has a pause mode, that the session isn't already paused, and that no break is running.
   - It ignores `disableBackgroundStops` and approved items.
@@ -82,7 +82,7 @@ The fork had already fixed one hole before this audit: a `https://theofflinekey.
   - Or set the clock back a day *before* starting, so `startTime` is in the past and Hard Mode never applies.
 - **Mitigation idea:** keep a stored "latest date seen" and use `max(startTime, latestSeen)`. Forward jumps can't be fully stopped offline.
 
-### M2. Emergency unblock limits. Status: **PARTIAL**. The profile setting is now enforced (not compiled). Forward clock jumps refilling the allowance stay OPEN. Rewinds don't refill anything.
+### M2. Emergency unblock limits. Status: **PARTIAL**. The profile setting is now enforced (compiles, needs a phone to confirm). Forward clock jumps refilling the allowance stay OPEN. Rewinds don't refill anything.
 - **Path:**
   - The count refills to 3 once `Date() - lastReset >= interval` (StrategyManager ~508-526). One forward clock jump gives 3 more.
   - The counter lives in standard UserDefaults, so reinstalling resets it. That only works when app deletion isn't blocked.
@@ -114,7 +114,7 @@ The fork had already fixed one hole before this audit: a `https://theofflinekey.
 - **Exploit:** set the clock back during a break, then end the break. Nothing is used up.
 - **Fix:** if the clock is earlier than the break start, charge the full remaining allowance.
 
-### M7. Stale "is a session active?" checks. Status: **PARTIAL**. "Fix Stuck Blocking" re-checks (not compiled). The profile editor is still OPEN.
+### M7. Stale "is a session active?" checks. Status: **PARTIAL**. "Fix Stuck Blocking" re-checks (compiles, needs a phone to confirm). The profile editor is still OPEN.
 - **Path:**
   - The profile editor and "Fix Stuck Blocking" read `strategyManager.activeSession`, which only refreshes on appear and on return to the foreground.
   - A schedule that starts while the screen is open isn't seen.

@@ -20,8 +20,8 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
    xcodebuild -project foqos.xcodeproj -scheme foqos -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
    make test
    ```
-   This is the first real compile of the renamed app. Claude fixes anything that fails.
-   - Before Xcode exists, `scripts/check-logic.sh` compiles and tests the core logic with just the Command Line Tools (about 120 tests, 5 seconds). Passing it does **not** mean the app builds. Expect Xcode to find a few problems in code that couldn't be compiled without it. Those files are listed in `scripts/logic-check/README.md`.
+   GitHub already does this on every change to the app, so it should pass.
+   - Before Xcode exists, `scripts/check-logic.sh` compiles and tests the core logic with just the Command Line Tools (about 120 tests, 5 seconds). Passing it does **not** mean the app builds.
 
 ## Stage 2: Accounts, name and domain (≈ 1–3 days, start immediately)
 
@@ -79,7 +79,7 @@ Apple's account activation can take 24–48 hours after payment. Once the accoun
    - Install Xcode if it isn't already (Stage 1).
    - Sign in under Xcode → Settings → Accounts.
    - Copy your Team ID and tell Claude: "Set my Team ID to XXXXXXXXXX".
-2. **Claude:** build, run `make test` and `make lint`, and fix whatever Xcode finds. Expect a handful of compile errors in files that couldn't be compiled before (see `scripts/logic-check/README.md`).
+2. **Claude:** build, run `make test` and `make lint`, and fix anything that comes up with signing turned on. (Unsigned builds already pass on GitHub.)
 3. **Install on your iPhone** (Stage 3, step 14) and work through [PHONE_TEST_CHECKLIST.md](PHONE_TEST_CHECKLIST.md). Budget 1–2 hours, plus the checks that run overnight: midnight timer, schedules.
 4. **Same day:** request Family Controls Distribution for the three bundle IDs (step 17). Do this as soon as step 3 has registered the IDs. It's the long pole.
 5. **Same day:**
