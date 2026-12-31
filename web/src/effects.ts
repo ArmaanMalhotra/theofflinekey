@@ -14,6 +14,7 @@ export function runEffects() {
     const current = session.value;
     const { settings } = app.value;
     const ended = previous !== null && current === null;
+    const startedTogether = previous === null && current?.id.startsWith("together-");
     const breakOver = previous?.currentBreak && current && !current.currentBreak;
     if (ended) {
       const record = app.value.history.at(-1);
@@ -23,6 +24,7 @@ export function runEffects() {
         if (settings.notify) void notify("Session finished", `${record.profileName} is done. Nice work.`);
       }
     }
+    if (startedTogether && settings.chime) chime();
     if (breakOver) {
       if (settings.chime) chime();
       if (settings.notify) void notify("Break's over", current.rounds > 1 ? `${current.profileName}, round ${roundNumber(current)} of ${current.rounds}.` : `Back to ${current.profileName}.`);
@@ -32,7 +34,7 @@ export function runEffects() {
       if (settings.notify) void notify(`Round ${roundNumber(current)} done`, "Take your break.");
     }
     previous = current;
-    keepAwake(current !== null && !current.currentBreak);
+    keepAwake(app.value.waiting !== null || (current !== null && !current.currentBreak));
     playSound(current && !current.currentBreak ? settings.sound : "off");
   });
 

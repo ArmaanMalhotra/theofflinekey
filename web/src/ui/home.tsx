@@ -12,6 +12,7 @@ import { Icon, Mark } from "./icons";
 import { PlanDialog, whenText } from "./plans";
 import { WeekChip } from "./progress";
 import { ProfilePicker } from "./profile-picker";
+import { TogetherDialog, Waiting } from "./share";
 import { go } from "./route";
 import { AddKeyDialog, KeyScanDialog } from "./key-dialogs";
 
@@ -40,6 +41,7 @@ export function Home() {
   const next = upcoming(state, now.value);
   const [planning, setPlanning] = useState(false);
   const [intention, setIntention] = useState("");
+  const [together, setTogether] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [startsOpen] = useState(moreOpen);
   const [scanning, setScanning] = useState(false);
@@ -49,6 +51,8 @@ export function Home() {
   const today = lastDays(state.history, 1, now.value)[0]!.ms;
   const goal = state.settings.goalMinutes * MINUTE;
   const streak = currentStreak(state.history, now.value);
+
+  if (state.waiting) return <Waiting waiting={state.waiting} />;
 
   const start = () => {
     setNeedsKey(!launch(chosen, { minutes, intention }));
@@ -126,6 +130,7 @@ export function Home() {
             placeholder="What are you working on? (optional)" aria-label="What are you working on? Optional" />
           <div class="under-start">
             {!next && <button class="link" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />Plan a time</button>}
+            <button class="link" onClick={() => setTogether(true)}><Icon name="people" size={18} />Start together</button>
             {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Scan to start</button>}
           </div>
         </div>
@@ -134,6 +139,7 @@ export function Home() {
       {choosing && <ProfilePicker onClose={() => { setChoosing(false); override.value = null; setNeedsKey(false); }} />}
       {makingKey && <AddKeyDialog onClose={() => setMakingKey(false)} starting={{ minutes, intention }} />}
       {planning && <PlanDialog onClose={() => setPlanning(false)} />}
+      {together && <TogetherDialog minutes={minutes} onClose={() => setTogether(false)} />}
       {scanning && <KeyScanDialog onClose={() => setScanning(false)} />}
     </main>
   );

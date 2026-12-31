@@ -4,6 +4,7 @@ import { duration } from "./core/format";
 import { newMilestones } from "./core/progress";
 import { currentStreak } from "./core/stats";
 import { runEffects } from "./effects";
+import { handleSharedLink } from "./incoming";
 import { handleKeyLink } from "./keyturn";
 import { handleStartLink } from "./planlink";
 import { app, now, outdated, saveFailed, session, toast, update } from "./store";
@@ -20,6 +21,7 @@ import { About, Blocker } from "./ui/pages";
 import { PlanPrompt } from "./ui/plans";
 import { milestoneText, ShareDialog } from "./ui/progress";
 import { page } from "./ui/route";
+import { IncomingDialog } from "./ui/share";
 import { Settings } from "./ui/settings";
 
 const views = { focus: Home, insights: Insights, keys: Keys, settings: Settings, about: About, blocker: Blocker };
@@ -60,6 +62,7 @@ function App() {
           <View />
           <Summary />
           <NewKeyDialog />
+          <IncomingDialog />
           {app.value.summaryId === null && <PlanPrompt />}
         </div>
       )}
@@ -109,6 +112,7 @@ runEffects();
 const readLink = () => {
   void handleKeyLink();
   handleStartLink();
+  handleSharedLink();
 };
 readLink();
 window.addEventListener("hashchange", readLink);
