@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript, no types
 import * as rules from "../../extension/rules.js";
 import { initialState } from "../src/core/defaults";
-import { endBreak, endsAt, startBreak, startSession } from "../src/core/session";
+import { endBreak, endsAt, reconcile, startBreak, startSession } from "../src/core/session";
 import type { AppState } from "../src/core/types";
 
 const t0 = 1_800_000_000_000;
@@ -30,6 +30,23 @@ describe("extension rules", () => {
     expect(rules.nextChange(session, t0 + 10 * min)).toBe(t0 + 30 * min);
     expect(rules.isBlocking(session, t0 + 30 * min)).toBe(false);
     expect(rules.nextChange(session, t0 + 30 * min)).toBeNull();
+  });
+
+  it("follows rounds without hearing from the app again", () => {
+    const start = initialState();
+    const state = startSession(start, { ...start.profiles[0]!, minutes: 25, rounds: 3, breakMinutes: 5, sites: ["x.com"] }, { now: t0, id: "s", watch: false }).state;
+    // Whatever the app knew when its tab was closed, the plan is the same as the app's own.
+    for (const known of [0, 26, 31, 57]) {
+      const session = read(reconcile(state, t0 + known * min));
+      for (let m = 0.5; m < 100; m++) {
+        const live = reconcile(state, t0 + m * min).session;
+        expect(rules.isBlocking(session, t0 + m * min), `minute ${m}, known at ${known}`).toBe(live !== null && live.currentBreak === null);
+      }
+      expect(rules.breakEndsAt(session, t0 + 27 * min)).toBe(t0 + 30 * min);
+      expect(rules.nextChange(session, t0 + 27 * min)).toBe(t0 + 30 * min);
+    }
+    const early = read(endBreak(reconcile(state, t0 + 26 * min), t0 + 27 * min));
+    expect(early.endsAt).toBe(t0 + 82 * min);
   });
 
   it("matches subdomains but not lookalikes", () => {

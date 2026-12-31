@@ -1,4 +1,4 @@
-import type { AppState, Outcome, Profile, Session, SessionRecord, Span } from "./types";
+import type { AppState, Away, Outcome, Profile, Session, SessionRecord, Span } from "./types";
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -27,24 +27,35 @@ export function breakUsedMs(session: Session, now: number): number {
   return total(session.breaks) + current;
 }
 
+/** Break time still to be used. With several rounds, breaks come by themselves instead. */
 export const breakLeftMs = (session: Session, now: number) =>
-  Math.max(0, session.breakAllowanceMs - breakUsedMs(session, now));
+  session.rounds > 1 ? 0 : Math.max(0, session.breakAllowanceMs - breakUsedMs(session, now));
 
-/** When the timer runs out. Breaks push it back. null for open-ended sessions. */
+/** The round being worked on, or just finished if on the break after it. Starts at 1. */
+export const roundNumber = (session: Session) =>
+  session.rounds > 1 ? Math.min(session.rounds, session.breaks.length + 1) : 1;
+
+/** When the current round runs out. Breaks push it back. null for open-ended sessions. */
 export function endsAt(session: Session, now: number): number | null {
   if (session.minutes === null) return null;
-  return session.startedAt + session.minutes * MINUTE + breakUsedMs(session, now);
+  return session.startedAt + roundNumber(session) * session.minutes * MINUTE + breakUsedMs(session, now);
 }
 
 /** Time spent in the session, not counting breaks. */
 export const elapsedMs = (session: Session, now: number) =>
   Math.max(0, now - session.startedAt - breakUsedMs(session, now));
 
+/** Time left in the current round. */
 export function remainingMs(session: Session, now: number): number | null {
   if (session.minutes === null) return null;
-  const planned = session.minutes * MINUTE;
-  return Math.min(planned, Math.max(0, planned - elapsedMs(session, now)));
+  const round = session.minutes * MINUTE;
+  return Math.min(round, Math.max(0, roundNumber(session) * round - elapsedMs(session, now)));
 }
+
+const maxTotalMinutes = 24 * 60;
+/** Rounds only make sense with a timer, and a session is never planned for more than a day. */
+export const possibleRounds = (rounds: number, minutes: number | null) =>
+  minutes === null ? 1 : Math.max(1, Math.min(rounds, Math.floor(maxTotalMinutes / minutes)));
 
 export type StartError = "busy" | "needs-key-or-timer";
 
@@ -76,6 +87,7 @@ export function startSession(
     sites: profile.sites,
     startedAt: options.now,
     minutes,
+    rounds: possibleRounds(profile.rounds, minutes),
     breakAllowanceMs: profile.breakMinutes * MINUTE,
     breaks: [],
     currentBreak: null,
@@ -95,13 +107,18 @@ export function reconcile(state: AppState, now: number): AppState {
   if (!session) return state;
   let changed = false;
 
-  if (session.currentBreak && now >= session.currentBreak.end) {
-    session = { ...session, breaks: [...session.breaks, session.currentBreak], currentBreak: null };
-    changed = true;
-  }
-  if (!session.currentBreak) {
+  // The app may have been closed for several rounds, so keep going until it has caught up.
+  for (;;) {
+    if (session.currentBreak) {
+      if (now < session.currentBreak.end) break;
+      session = { ...session, breaks: [...session.breaks, session.currentBreak], currentBreak: null };
+      changed = true;
+    }
     const end = endsAt(session, now);
-    if (end !== null && now >= end) return finish({ ...state, session }, "completed", end);
+    if (end === null || now < end) break;
+    if (roundNumber(session) === session.rounds) return finish({ ...state, session }, "completed", end);
+    session = { ...session, currentBreak: { start: end, end: end + session.breakAllowanceMs } };
+    changed = true;
   }
   const limit = session.startedAt + maxOpenMs + breakUsedMs(session, now);
   if (session.minutes === null && now >= limit) return finish({ ...state, session }, "limit", limit);
@@ -137,7 +154,7 @@ function finish(state: AppState, outcome: Outcome, endedAt: number): AppState {
     intention: session.intention,
     startedAt: session.startedAt,
     endedAt,
-    plannedMinutes: session.minutes,
+    plannedMinutes: session.minutes === null ? null : session.minutes * session.rounds,
     focusMs: Math.max(0, span - breakMs - distractedMs),
     breakMs,
     distractedMs,
@@ -240,11 +257,16 @@ export function leave(state: AppState, now: number): AppState {
 
 function closeAway(session: Session, now: number): Session {
   if (session.hiddenSince === null) return session;
-  const lastBreakEnd = session.breaks.at(-1)?.end ?? 0;
-  const start = Math.max(session.hiddenSince, lastBreakEnd);
-  const away = { start, end: now, reason: null };
-  const counts = !session.currentBreak && now - start >= awayGraceMs;
-  return { ...session, hiddenSince: null, aways: counts ? [...session.aways, away] : session.aways };
+  // Being away during a break is fine, so take the breaks out of the trip.
+  const aways: Away[] = [];
+  let from = session.hiddenSince;
+  const breaks = session.currentBreak ? [...session.breaks, session.currentBreak] : session.breaks;
+  for (const rest of [...breaks, { start: now, end: now }]) {
+    if (rest.end < from) continue;
+    if (Math.min(rest.start, now) - from >= awayGraceMs) aways.push({ start: from, end: Math.min(rest.start, now), reason: null });
+    from = Math.max(from, rest.end);
+  }
+  return { ...session, hiddenSince: null, aways: [...session.aways, ...aways] };
 }
 
 export function comeBack(state: AppState, now: number): AppState {

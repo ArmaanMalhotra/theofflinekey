@@ -1,4 +1,4 @@
-import { appUrl, isBlocking } from "./rules.js";
+import { appUrl, breakEndsAt, isBlocking } from "./rules.js";
 
 const byId = (id) => document.getElementById(id);
 const everywhere = { origins: ["*://*/*"] };
@@ -15,9 +15,9 @@ async function show() {
     byId("text").textContent = blockedPage
       ? `Your ${session.name} session is running${until}.${session.message ? ` ${session.message}` : ""}`
       : `${session.name} is running.`;
-  } else if (running && session.breakEndsAt !== null) {
+  } else if (running && breakEndsAt(session, now) !== null) {
     byId("title").textContent = "You're on a break";
-    byId("text").textContent = `Websites are open until ${time(session.breakEndsAt)}.`;
+    byId("text").textContent = `Websites are open until ${time(breakEndsAt(session, now))}.`;
   } else if (running) {
     byId("title").textContent = "Nothing to block";
     byId("text").textContent = `${session.name} has no websites on its list. Edit the profile to add some.`;

@@ -1,6 +1,7 @@
 import { effect } from "@preact/signals";
 import { clock } from "./core/format";
-import { elapsedMs, leave, remainingMs } from "./core/session";
+import { duePlan } from "./core/plans";
+import { elapsedMs, leave, remainingMs, roundNumber } from "./core/session";
 import { chime, playSound } from "./platform/sound";
 import { exitFullscreen, keepAwake, notify } from "./platform/device";
 import { app, now, session, tick, update } from "./store";
@@ -23,11 +24,27 @@ export function runEffects() {
     }
     if (breakOver) {
       if (settings.chime) chime();
-      if (settings.notify) void notify("Break's over", `Back to ${current.profileName}.`);
+      if (settings.notify) void notify("Break's over", current.rounds > 1 ? `${current.profileName}, round ${roundNumber(current)} of ${current.rounds}.` : `Back to ${current.profileName}.`);
+    }
+    if (current && current.rounds > 1 && current.currentBreak && !previous?.currentBreak) {
+      if (settings.chime) chime();
+      if (settings.notify) void notify(`Round ${roundNumber(current)} done`, "Take your break.");
     }
     previous = current;
     keepAwake(current !== null && !current.currentBreak);
     playSound(current && !current.currentBreak ? settings.sound : "off");
+  });
+
+  let asked = "";
+  effect(() => {
+    const due = duePlan(app.value, now.value);
+    const id = due ? due.plan.id + due.at : "";
+    if (due && id !== asked) {
+      const { settings } = app.peek();
+      if (settings.chime) chime();
+      if (settings.notify) void notify(`Time for ${due.profile.name}`, "Open The Offline Key to start.");
+    }
+    asked = id;
   });
 
   effect(() => {

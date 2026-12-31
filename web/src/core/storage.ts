@@ -1,10 +1,12 @@
 import { defaultSettings, initialState } from "./defaults";
 import { toDomain } from "./sites";
+import { possibleRounds } from "./session";
 import { iconNames } from "./types";
-import type { AppState, IconName, KeyItem, LockLevel, Profile, Session, SessionRecord, Settings } from "./types";
+import type { AppState, IconName, KeyItem, LockLevel, Plan, Profile, Session, SessionRecord, Settings } from "./types";
 
 export const storageKey = "offlinekey.state";
 const damagedKey = "offlinekey.damaged";
+export const maxRounds = 12;
 
 type Raw = Record<string, unknown>;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -22,6 +24,7 @@ function readProfile(p: Raw): Profile | null {
   if (!text(p.id) || !text(p.name)) return null;
   return {
     id: text(p.id), name: text(p.name, "", 40), icon: icon(p.icon), minutes: minutesOrNull(p.minutes),
+    rounds: Math.min(maxRounds, Math.max(1, Math.round(number(p.rounds, 1)))),
     lock: oneOf(p.lock, locks, "easy"), breakMinutes: Math.min(120, Math.max(0, number(p.breakMinutes))),
     message: text(p.message, "", 140),
     sites: Array.isArray(p.sites) ? p.sites.flatMap((s) => (typeof s === "string" ? toDomain(s) ?? [] : [])) : [],
@@ -51,6 +54,12 @@ function readKeyItem(k: Raw): KeyItem | null {
   };
 }
 
+function readPlan(p: Raw): Plan | null {
+  const days = Array.isArray(p.days) ? [...new Set(p.days.filter((d) => [0, 1, 2, 3, 4, 5, 6].includes(d as number)))] as number[] : [];
+  if (!text(p.id) || !text(p.profileId) || !days.length || !/^([01]\d|2[0-3]):[0-5]\d$/.test(text(p.time))) return null;
+  return { id: text(p.id), profileId: text(p.profileId), days: days.sort(), time: text(p.time), answeredAt: number(p.answeredAt) };
+}
+
 const span = (v: unknown) =>
   isObject(v) && typeof v.start === "number" && typeof v.end === "number" ? { start: v.start, end: v.end } : null;
 const timeOrNull = (v: unknown) => (typeof v === "number" ? v : null);
@@ -62,7 +71,7 @@ function readSession(v: unknown): Session | null {
   return {
     id: text(v.id), profileId: profile.id, profileName: profile.name, icon: profile.icon, message: profile.message,
     intention: text(v.intention, "", 140), lock: profile.lock, sites: profile.sites, startedAt: v.startedAt,
-    minutes: profile.minutes, breakAllowanceMs: Math.max(0, number(v.breakAllowanceMs)),
+    minutes: profile.minutes, rounds: possibleRounds(profile.rounds, profile.minutes), breakAllowanceMs: Math.max(0, number(v.breakAllowanceMs)),
     breaks: list(v.breaks).flatMap((b) => span(b) ?? []), currentBreak: span(v.currentBreak),
     watch: v.watch === true, hiddenSince: timeOrNull(v.hiddenSince),
     aways: list(v.aways).flatMap((a) => {
@@ -109,6 +118,7 @@ export function parseState(json: string): AppState | null {
     profiles: profiles.length ? profiles : fresh.profiles,
     selectedProfileId: text(raw.selectedProfileId),
     keys: unique(list(raw.keys).map(readKeyItem)),
+    plans: unique(list(raw.plans).map(readPlan)),
     session: readSession(raw.session),
     history,
     emergencies: Array.isArray(raw.emergencies) ? raw.emergencies.filter((t) => typeof t === "number") : [],
@@ -140,6 +150,7 @@ export function mergeBackup(state: AppState, backup: AppState): AppState {
     ...state,
     profiles: unique([...state.profiles, ...backup.profiles]),
     keys: state.session ? state.keys : [...new Map([...backup.keys, ...state.keys].map((k) => [k.hash, k])).values()],
+    plans: unique([...state.plans, ...backup.plans]),
     history: unique([...state.history, ...backup.history]).sort((a, b) => a.startedAt - b.startedAt),
     emergencies: [...new Set([...state.emergencies, ...backup.emergencies])],
   };

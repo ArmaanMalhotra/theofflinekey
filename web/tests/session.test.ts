@@ -81,6 +81,52 @@ describe("breaks", () => {
   });
 });
 
+describe("rounds", () => {
+  const rounds = (n = 4) => begin({ minutes: 25, rounds: n, breakMinutes: 5 });
+
+  it("rests between rounds by itself, and the last round ends the session", () => {
+    let state = s.reconcile(rounds(), t0 + 25 * min);
+    expect(state.session!.currentBreak).toEqual({ start: t0 + 25 * min, end: t0 + 30 * min });
+    expect(s.roundNumber(state.session!)).toBe(1);
+    state = s.reconcile(state, t0 + 30 * min);
+    expect(state.session!.currentBreak).toBeNull();
+    expect(s.roundNumber(state.session!)).toBe(2);
+    expect(s.remainingMs(state.session!, t0 + 31 * min)).toBe(24 * min);
+    expect(s.reconcile(state, t0 + 115 * min - 1).session).not.toBeNull();
+    expect(s.reconcile(state, t0 + 115 * min).history[0]).toMatchObject({
+      endedAt: t0 + 115 * min, focusMs: 100 * min, breakMs: 15 * min, plannedMinutes: 100, outcome: "completed",
+    });
+  });
+
+  it("gives the same answer however often it's checked", () => {
+    let stepped = rounds();
+    for (let t = t0; t < t0 + 58 * min; t += 7_000) stepped = s.reconcile(stepped, t);
+    stepped = s.reconcile(stepped, t0 + 58 * min);
+    expect(stepped).toEqual(s.reconcile(rounds(), t0 + 58 * min));
+  });
+
+  it("lets a break be cut short, and offers no other breaks", () => {
+    let state = s.reconcile(rounds(2), t0 + 26 * min);
+    state = s.endBreak(state, t0 + 27 * min);
+    expect(s.endsAt(state.session!, t0 + 28 * min)).toBe(t0 + 52 * min);
+    expect(s.startBreak(state, t0 + 28 * min)).toBe(state);
+    expect(s.reconcile(state, t0 + 60 * min).history[0]).toMatchObject({ endedAt: t0 + 52 * min, focusMs: 50 * min });
+  });
+
+  it("works with no break at all, no timer, and silly numbers", () => {
+    expect(s.reconcile(begin({ minutes: 10, rounds: 3, breakMinutes: 0 }), t0 + 30 * min).history[0]!.focusMs).toBe(30 * min);
+    expect(begin({ minutes: null, rounds: 4 }).session!.rounds).toBe(1);
+    expect(begin({ minutes: 1000, rounds: 12 }).session!.rounds).toBe(1);
+  });
+
+  it("only asks about time away during focus", () => {
+    const state = s.reconcile(s.leave(rounds(), t0 + 20 * min), t0 + 33 * min);
+    expect(s.comeBack(state, t0 + 33 * min).session!.aways).toEqual([
+      { start: t0 + 20 * min, end: t0 + 25 * min, reason: null }, { start: t0 + 30 * min, end: t0 + 33 * min, reason: null },
+    ]);
+  });
+});
+
 describe("ending early", () => {
   it("easy ends at once", () => {
     expect(s.stopSession(begin(), t0 + 2 * min).history[0]!.outcome).toBe("ended");
