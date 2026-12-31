@@ -128,5 +128,7 @@ export interface AppState {
   emergencies: number[];
   /** The finished session whose summary hasn't been dismissed. */
   summaryId: string | null;
+  /** The Monday ("2026-01-05") of the last week that was reviewed. */
+  reviewedWeek: string;
   settings: Settings;
 }

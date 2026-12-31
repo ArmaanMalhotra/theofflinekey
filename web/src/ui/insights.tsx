@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import { duration, plural } from "../core/format";
+import { weekStart } from "../core/progress";
 import { MINUTE } from "../core/session";
 import * as stats from "../core/stats";
 import type { Outcome, SessionRecord } from "../core/types";
@@ -7,6 +8,7 @@ import { download } from "../platform/device";
 import { app, now, update } from "../store";
 import { HeatMap, WeekChart } from "./charts";
 import { Icon } from "./icons";
+import { Milestones, WeekDialog } from "./progress";
 import { go } from "./route";
 
 const outcomes: Record<Outcome, string> = {
@@ -16,6 +18,7 @@ const outcomes: Record<Outcome, string> = {
 export function Insights() {
   const { history, settings } = app.value;
   const [shown, setShown] = useState(10);
+  const [reviewing, setReviewing] = useState(false);
   if (history.length === 0) {
     return (
       <main>
@@ -45,8 +48,11 @@ export function Insights() {
         <Tile label="Streak" value={plural(stats.currentStreak(history, t), "day")} note={`Best: ${stats.bestStreak(history)}`} />
         <Tile label="Timers finished" value={totals.finishedShare === null ? "None yet" : `${Math.round(totals.finishedShare * 100)}%`} />
       </div>
-      <WeekChart days={week} goalMs={goal} />
+      <WeekChart days={week} goalMs={goal} title="Focus time, last 7 days" />
+      <button class="button quiet" onClick={() => setReviewing(true)}><Icon name="chart" size={20} />Week by week</button>
       <HeatMap days={stats.lastDays(history, 84, t)} goalMs={goal} />
+
+      <Milestones />
 
       <section class="facts">
         <p>{plural(totals.sessions, "session")}, {duration(totals.focusMs)} in all.
@@ -65,6 +71,7 @@ export function Insights() {
       {history.length > shown && <button class="link center" onClick={() => setShown(shown + 30)}>Show more</button>}
       <button class="button quiet" onClick={exportCsv}>Download as a spreadsheet (CSV)</button>
       <p class="muted">A day counts towards your streak after {stats.streakMinutes} minutes of focus. Time you marked as distracted isn't counted.</p>
+      {reviewing && <WeekDialog start={weekStart(t)} onClose={() => setReviewing(false)} />}
     </main>
   );
 }

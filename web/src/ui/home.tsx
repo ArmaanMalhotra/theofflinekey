@@ -10,6 +10,7 @@ import { blockerVersion } from "../platform/device";
 import { app, isTouch, now, profile, update } from "../store";
 import { Icon, Mark } from "./icons";
 import { PlanDialog, whenText } from "./plans";
+import { WeekChip } from "./progress";
 import { ProfileEditor } from "./profile-editor";
 import { go } from "./route";
 import { AddKeyDialog, KeyScanDialog } from "./key-dialogs";
@@ -57,11 +58,14 @@ export function Home() {
       <h1 class="visually-hidden">Start a focus session</h1>
       <div class="home-top">
         <span class="brand"><Mark size={36} /><span>The Offline Key<small>A focus timer you lock with a real key</small></span></span>
-        {streak > 0 && (
-          <button class="chip" onClick={() => go("insights")} aria-label={`${streak} day streak. See insights`}>
-            <Icon name="streak" size={18} />{streak}
-          </button>
-        )}
+        <span class="chips">
+          <WeekChip />
+          {streak > 0 && (
+            <button class="chip" onClick={() => go("insights")} aria-label={`${streak} day streak. See insights`}>
+              <Icon name="streak" size={18} />{streak}
+            </button>
+          )}
+        </span>
       </div>
 
       <div class="profiles" role="group" aria-label="Profile">

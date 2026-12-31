@@ -35,6 +35,7 @@ export function initialState(): AppState {
     history: [],
     emergencies: [],
     summaryId: null,
+    reviewedWeek: "",
     settings: { ...defaultSettings },
   };
 }

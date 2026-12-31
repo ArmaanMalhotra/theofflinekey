@@ -120,7 +120,11 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 .home { justify-items: stretch; gap: 12px; padding-top: 16px; }
 .home-top { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; line-height: 1.25; }
+.brand svg { flex: none; }
 .brand small { display: block; font-weight: 400; }
+/* With last week on offer there is less room for the name. */
+@media (max-width: 479px) { .home-top:has(.week-chip) .brand small { display: none; } }
+@media (max-width: 359px) { .home-top:has(.chip) .brand small, .home-top:has(.week-chip) .brand span { display: none; } }
 .profiles { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px; scrollbar-width: none; }
 .profile {
   display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 46px; padding: 8px 16px 8px 12px;
@@ -325,6 +329,22 @@ i.l3 { background: var(--h3) !important; } i.l4 { background: var(--h4) !importa
 table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 th, td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 th:not(:first-child), td:not(:first-child) { text-align: right; }
+
+.chips { display: flex; gap: 6px; }
+.chips .chip { white-space: nowrap; }
+.milestones h2 { margin: 0 0 10px; }
+.milestones ul { list-style: none; display: grid; gap: 14px; }
+.milestones li { display: flex; gap: 12px; align-items: center; }
+.milestones li > span { flex: 1; display: grid; gap: 4px; }
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--h3); }
+progress::-moz-progress-bar { background: var(--h3); }
+.week-review { text-align: center; }
+.week-review strong { font-size: 2.5rem; line-height: 1.1; }
+.dialog .chart { background: var(--bg); }
+.week-facts { padding-left: 22px; display: grid; gap: 4px; }
+.picture { width: min(100%, 44dvh); margin: 0 auto; border-radius: 16px; display: block; }
 
 .toasts { position: fixed; inset: auto 16px calc(96px + env(safe-area-inset-bottom)); z-index: 30; display: grid; justify-items: center; pointer-events: none; }
 .toast { background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 600; box-shadow: 0 6px 24px rgb(0 0 0 / .25); }
