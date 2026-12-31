@@ -5,6 +5,7 @@ import type { Session, SoundName } from "../core/types";
 import { canFullscreen, enterFullscreen } from "../platform/device";
 import { keyNames } from "../keyturn";
 import { app, now, update } from "../store";
+import { olderTabOpen } from "../sw-client";
 import { Dial } from "./home";
 import { Icon } from "./icons";
 import { KeyScanDialog } from "./key-dialogs";
@@ -64,6 +65,7 @@ export function LockView({ session }: { session: Session }) {
         {!onBreak && session.lock === "key" && (
           <p class="message key-line"><Icon name="key" size={18} />{hasKeys ? keyNames() : "Ends when the timer does"}</p>
         )}
+        <OlderTabNotice />
       </div>
 
       {unexplained.length > 0 && !onBreak && panel === "none" ? (
@@ -97,6 +99,9 @@ export function LockView({ session }: { session: Session }) {
     </main>
   );
 }
+
+export const OlderTabNotice = () => olderTabOpen.value
+  ? <p class="notice" role="alert">An older version of this app is open in another tab. Please close that tab. Your data here is safe.</p> : null;
 
 function EndPanel({ session, t, onBack }: { session: Session; t: number; onBack: () => void }) {
   const status = s.stopStatus(session, t);

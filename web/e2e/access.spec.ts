@@ -64,5 +64,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await button(page, "Keep going").click();
     await button(page, /^Break/).click();
     await check(page, "break");
+    await page.evaluate(() => localStorage.setItem("offlinekey.state", JSON.stringify({ profiles: [], history: [], format: 999 })));
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Reload to carry on" })).toBeVisible();
+    await page.waitForLoadState();
+    await check(page, "newer version elsewhere");
   });
 }

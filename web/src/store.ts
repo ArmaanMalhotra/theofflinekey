@@ -1,6 +1,6 @@
 import { computed, signal } from "@preact/signals";
 import { comeBack, reconcile, startSession } from "./core/session";
-import { load, save, storageKey } from "./core/storage";
+import { read, save, storageKey } from "./core/storage";
 import type { AppState, Profile } from "./core/types";
 
 function openStorage(): Storage {
@@ -23,7 +23,19 @@ function openStorage(): Storage {
 }
 
 const storage = openStorage();
-export const app = signal<AppState>(load(storage));
+const first = read(storage);
+export const app = signal<AppState>(first.state);
+/** A newer version has saved data this one doesn't fully understand. From here on this tab only reads. */
+export const outdated = signal(first.from === "newer");
+/** When an older version last wrote. The fields it dropped have been put back. */
+export const olderTabAt = signal(first.from === "repaired" ? Date.now() : 0);
+
+function current(): AppState {
+  const saved = read(storage);
+  if (saved.from === "newer") outdated.value = true;
+  if (saved.from === "repaired") olderTabAt.value = Date.now();
+  return saved.state;
+}
 export const now = signal(Date.now());
 export const saveFailed = signal(storage !== globalThis.localStorage);
 export const session = computed(() => app.value.session);
@@ -43,11 +55,15 @@ export function say(text: string, tone: Toast["tone"] = "plain") {
   toastTimer = window.setTimeout(() => (toast.value = null), 5000);
 }
 
-/** Reads the latest saved state first, so two open tabs never overwrite each other. */
+/**
+ * Reads the latest saved state first, so two open tabs never overwrite each other.
+ * Writes nothing if a newer version has been here.
+ */
 export function update(change: (state: AppState, now: number) => AppState) {
   const t = Date.now();
   now.value = t;
-  const before = saveFailed.value ? app.value : load(storage);
+  const before = saveFailed.value ? app.value : current();
+  if (outdated.value) return void (app.value = before);
   const next = change(reconcile(before, t), t);
   if (next !== before) {
     try {
@@ -65,17 +81,33 @@ export function update(change: (state: AppState, now: number) => AppState) {
 export function tick() {
   const t = Date.now();
   now.value = t;
-  const current = app.value;
-  if (!current.session) return;
+  const { session: running } = app.value;
+  if (!running || outdated.value) return;
   const visible = document.visibilityState === "visible";
-  if (reconcile(current, t) !== current || (visible && current.session.hiddenSince !== null)) {
+  if (reconcile(app.value, t) !== app.value || (visible && running.hiddenSince !== null)) {
     update((state, at) => (visible ? comeBack(state, at) : state));
   }
 }
 
 window.addEventListener("storage", (event) => {
-  if (event.key === storageKey || event.key === null) app.value = load(storage);
+  if (event.key === storageKey || event.key === null) app.value = current();
 });
+// A page brought back by the Back button missed whatever other tabs did meanwhile.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && !saveFailed.value) app.value = current();
+});
+
+let repairedAt = 0;
+let repairTimer = 0;
+/** Saves the repaired state, so everything that reads it sees it whole. Not often, in case the older tab writes straight back. */
+export function saveRepair() {
+  const wait = repairedAt + 10_000 - Date.now();
+  clearTimeout(repairTimer);
+  if (wait > 0) return void (repairTimer = window.setTimeout(saveRepair, wait));
+  if (outdated.value || read(storage).from !== "repaired") return;
+  repairedAt = Date.now();
+  update((state) => ({ ...state }));
+}
 
 export const isTouch = () => matchMedia("(pointer: coarse)").matches;
 

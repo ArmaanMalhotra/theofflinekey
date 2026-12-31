@@ -15,6 +15,7 @@ const looking = (video: string) => ({
 
 export default defineConfig({
   testDir: "e2e",
+  globalSetup: "./e2e/old-build.ts",
   outputDir: "test-results/out",
   fullyParallel: true,
   workers: 2,
@@ -25,8 +26,8 @@ export default defineConfig({
   webServer: { command: "npm run preview", url: "http://127.0.0.1:4719/", reuseExistingServer: !process.env.CI },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "app.spec.ts" },
-    { name: "iphone", use: { ...devices["iPhone 14"] }, testMatch: "app.spec.ts" },
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: ["app.spec.ts", "offline.spec.ts"] },
+    { name: "iphone", use: { ...devices["iPhone 14"] }, testMatch: ["app.spec.ts", "versions.spec.ts"] },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: ["app.spec.ts", "offline.spec.ts", "versions.spec.ts"] },
     { name: "access", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "access.spec.ts" },
     { name: "extension", testMatch: "extension.spec.ts", timeout: 45_000 },
     { name: "camera", testMatch: "camera.spec.ts", use: looking(card) },

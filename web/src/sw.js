@@ -14,8 +14,20 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+/** Tabs from before versions were tracked can't answer. They'd go on dropping newer data, so load them afresh. */
+const answered = new Set();
+async function reloadOldTabs() {
+  answered.clear();
+  const tabs = await self.clients.matchAll({ type: "window" });
+  for (const tab of tabs) tab.postMessage("who");
+  await new Promise((done) => setTimeout(done, 1500));
+  await Promise.all(tabs.filter((tab) => !answered.has(tab.id)).map((tab) => tab.navigate(tab.url).catch(() => {})));
+}
+
 self.addEventListener("message", (event) => {
   if (event.data === "update") self.skipWaiting();
+  if (event.data === "current") answered.add(event.source?.id);
+  if (event.data === "reload old tabs") event.waitUntil(reloadOldTabs());
 });
 
 self.addEventListener("fetch", (event) => {

@@ -106,13 +106,21 @@ const unique = <T extends { id: string }>(items: (T | null)[]): T[] => {
 
 /** Reads saved or imported data, keeping every part that makes sense. null if it isn't ours. */
 export function parseState(json: string): AppState | null {
-  let raw: unknown;
+  const raw = parseRaw(json);
+  return raw && readState(raw);
+}
+
+function parseRaw(json: string | null): Raw | null {
+  if (json === null) return null;
   try {
-    raw = JSON.parse(json);
+    const raw: unknown = JSON.parse(json);
+    return isObject(raw) && Array.isArray(raw.profiles) && Array.isArray(raw.history) ? raw : null;
   } catch {
     return null;
   }
-  if (!isObject(raw) || !Array.isArray(raw.profiles) || !Array.isArray(raw.history)) return null;
+}
+
+function readState(raw: Raw): AppState {
   const fresh = initialState();
   const profiles = unique(list(raw.profiles).map(readProfile));
   const history = unique(list(raw.history).map(readRecord)).sort((a, b) => a.startedAt - b.startedAt);
@@ -133,17 +141,72 @@ export function parseState(json: string): AppState | null {
   return state;
 }
 
-export function load(storage: Storage): AppState {
-  const json = storage.getItem(storageKey);
-  if (json === null) return initialState();
-  const state = parseState(json);
-  if (state) return state;
-  // Never throw away what we can't read: set it aside so it can be recovered.
-  storage.setItem(damagedKey, json);
-  return initialState();
+// Tabs on different versions
+
+/**
+ * Goes up whenever the saved data gains or changes a field (`tests/versions.test.ts` checks).
+ * A tab that finds a higher number than its own is out of date: it must not write.
+ */
+export const dataFormat = 3;
+/** The last state this version wrote, without its history. Versions before 3 drop fields they don't know. */
+export const keptKey = "offlinekey.kept";
+
+/** Puts back what an older tab left out: whatever is missing from an item both sides have. */
+function fill(raw: Raw, kept: Raw): Raw {
+  const whole = { ...raw };
+  for (const [key, value] of Object.entries(kept)) {
+    const now = raw[key];
+    if (!(key in raw)) whole[key] = value;
+    else if (Array.isArray(now) && Array.isArray(value)) {
+      const byId = new Map(list(value).map((item) => [item.id, item]));
+      whole[key] = now.map((item: unknown) => {
+        const match = isObject(item) && item.id !== undefined ? byId.get(item.id) : undefined;
+        return match ? fill(item as Raw, match) : item;
+      });
+    } else if (isObject(now) && isObject(value) && now.id === value.id) whole[key] = fill(now, value);
+  }
+  // A key without a place was written by a version that also didn't know paper keys.
+  if ("hash" in raw && !("place" in raw)) whole.kind = kept.kind;
+  return whole;
 }
 
-export const save = (storage: Storage, state: AppState) => storage.setItem(storageKey, JSON.stringify(state));
+function repair(raw: Raw, kept: Raw): Raw {
+  const whole = fill(raw, kept);
+  const session = kept.session;
+  if (isObject(session) && number(session.rounds, 1) > 1 && raw.session === null) {
+    // Versions without rounds end a session after its first one.
+    const early = (r: Raw) => r.id === session.id && r.outcome === "completed" && r.plannedMinutes === session.minutes;
+    const history = list(raw.history);
+    if (history.some(early)) return { ...whole, session, summaryId: null, history: history.filter((r) => !early(r)) };
+  }
+  return whole;
+}
+
+export interface Saved {
+  state: AppState;
+  /** "repaired": an older tab wrote last. "newer": a newer one did, so this tab has to be reloaded. */
+  from: "this" | "repaired" | "newer";
+}
+
+export function read(storage: Storage): Saved {
+  const json = storage.getItem(storageKey);
+  if (json === null) return { state: initialState(), from: "this" };
+  const raw = parseRaw(json);
+  if (!raw) {
+    // Never throw away what we can't read: set it aside so it can be recovered.
+    storage.setItem(damagedKey, json);
+    return { state: initialState(), from: "this" };
+  }
+  const format = number(raw.format);
+  if (format > dataFormat) return { state: readState(raw), from: "newer" };
+  const kept = parseRaw(storage.getItem(keptKey));
+  return kept && number(kept.format) > format ? { state: readState(repair(raw, kept)), from: "repaired" } : { state: readState(raw), from: "this" };
+}
+
+export function save(storage: Storage, state: AppState) {
+  storage.setItem(storageKey, JSON.stringify({ ...state, format: dataFormat }));
+  storage.setItem(keptKey, JSON.stringify({ ...state, history: [], format: dataFormat }));
+}
 
 /**
  * Merges a backup into this device: adds what's missing, changes nothing that's already here.
