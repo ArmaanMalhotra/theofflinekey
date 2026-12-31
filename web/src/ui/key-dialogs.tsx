@@ -4,6 +4,7 @@ import { formatCode, hashKey, keyHashes, keyLink, makeCode } from "../core/keys"
 import type { KeyItem } from "../core/types";
 import { keyNames, newKey, turnKey } from "../keyturn";
 import { appUrl, download, isIOS, isInstalled } from "../platform/device";
+import { copy } from "../clipboard";
 import { hasNfc, writeTag } from "../platform/nfc";
 import { app, begin, profile, say, update } from "../store";
 import { Dialog } from "./dialog";
@@ -240,16 +241,6 @@ function TagSetup({ link, onDone }: { link: string; onDone: () => void }) {
       {!hasNfc() && <button class="button" onClick={onDone}>I've written it</button>}
     </div>
   );
-}
-
-async function copy(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    say("Couldn't copy. Select the text and copy it by hand.", "bad");
-    return false;
-  }
 }
 
 export const IosNote = () => (

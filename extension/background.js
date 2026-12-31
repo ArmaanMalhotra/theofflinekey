@@ -1,7 +1,7 @@
-import { appUrl, isBlockedUrl, isBlocking, networkRules, nextChange, readSession } from "./rules.js";
+import { appUrl, isBlockedUrl, isBlocking, keepOpened, networkRules, nextChange, openSite, readSession, usable } from "./rules.js";
 
 const everywhere = { origins: ["*://*/*"] };
-const load = async () => (await chrome.storage.local.get("session")).session ?? null;
+const load = async () => usable((await chrome.storage.local.get("session")).session);
 
 /** Makes the browser match the session. Always works from saved state, so it's safe to call any time. */
 async function apply() {
@@ -10,7 +10,7 @@ async function apply() {
   ]);
   const now = Date.now();
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: old.map((r) => r.id), addRules: networkRules(session, now, hasAccess),
+    removeRuleIds: old.map((r) => r.id), addRules: networkRules(session, now, hasAccess, chrome.runtime.getURL("blocked.html")),
   });
   const next = nextChange(session, now);
   if (next === null) await chrome.alarms.clear("next");
@@ -25,7 +25,8 @@ async function apply() {
 
 // One change at a time, in order. Overlapping rule updates would fail on repeated ids.
 let queue = Promise.resolve();
-const refresh = () => (queue = queue.then(apply).catch((error) => console.error("Offline Key:", error)));
+const inOrder = (job) => (queue = queue.then(job).catch((error) => console.error("Offline Key:", error)));
+const refresh = () => inOrder(apply);
 
 /** Covers a tab that was already open. Nothing in it is closed or lost. */
 async function coverTab(tab, session) {
@@ -59,10 +60,26 @@ function setCover(on, name) {
   document.documentElement.append(host);
 }
 
-chrome.runtime.onMessage.addListener((message, sender) => {
-  if (message?.type !== "state" || sender.id !== chrome.runtime.id || !sender.url?.startsWith(appUrl)) return;
-  const session = typeof message.json === "string" ? readSession(message.json) : null;
-  void chrome.storage.local.set({ session }).then(refresh);
+chrome.runtime.onMessage.addListener((message, sender, answer) => {
+  if (sender.id !== chrome.runtime.id) return;
+  if (message?.type === "state" && sender.url?.startsWith(appUrl)) {
+    void inOrder(async () => {
+      const session = typeof message.json === "string" ? readSession(message.json) : null;
+      await chrome.storage.local.set({ session: keepOpened(session, await load()) });
+      await apply();
+    });
+  }
+  if (message?.type === "open" && sender.url?.startsWith(chrome.runtime.getURL(""))) {
+    void inOrder(async () => {
+      const session = openSite(await load(), message.site, message.reason, Date.now());
+      if (session) {
+        await chrome.storage.local.set({ session });
+        await apply();
+      }
+      answer(session !== null);
+    });
+    return true;
+  }
 });
 chrome.alarms.onAlarm.addListener(() => void refresh());
 chrome.runtime.onStartup.addListener(() => void refresh());
@@ -72,7 +89,10 @@ chrome.permissions.onRemoved.addListener(() => void refresh());
 chrome.tabs.onUpdated.addListener((_id, change, tab) => {
   if (change.url || change.status === "complete") void load().then((session) => coverTab(tab, session));
 });
-chrome.runtime.onInstalled.addListener(({ reason }) => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   void refresh();
+  // Connects the app's open tabs straight away, so nobody has to reload them.
+  const tabs = await chrome.tabs.query({ url: `${appUrl}*` });
+  await Promise.all(tabs.map((tab) => chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["app-page.js"] }).catch(() => {})));
   if (reason === "install") void chrome.tabs.create({ url: chrome.runtime.getURL("panel.html?welcome") });
 });

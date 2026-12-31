@@ -6,7 +6,7 @@ import { upcoming } from "../core/plans";
 import { currentStreak, lastDays } from "../core/stats";
 import type { LockLevel, Profile } from "../core/types";
 import { launch } from "../launch";
-import { blockerVersion } from "../platform/device";
+import { blockerOutdated, blockerVersion } from "../platform/device";
 import { app, isTouch, now, profile, update } from "../store";
 import { Icon, Mark } from "./icons";
 import { PlanDialog, whenText } from "./plans";
@@ -132,7 +132,8 @@ export function Home() {
 
 /** The limit, said where nobody can miss it. */
 function Limits() {
-  if (blockerVersion.value) return <p class="limits">Website blocker connected. Your list is blocked in this browser during a session.</p>;
+  if (blockerOutdated.value) return <p class="limits">Your website blocker is out of date. <a href="#/blocker">Update it</a></p>;
+  if (blockerVersion.value) return <p class="limits">Website blocker connected. {profile.value.siteMode === "allow" ? "Only your allowed sites open" : "Your list is blocked"} in this browser during a session.</p>;
   return (
     <p class="limits">
       This page can't block other apps.{" "}

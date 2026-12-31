@@ -7,10 +7,22 @@
   <link rel="stylesheet" href="pages.css">
 </head>
 <body class="blocked">
+<main>
   <img src="icons/128.png" width="88" height="88" alt="">
   <h1 id="title"></h1>
   <p id="text"></p>
-  <a id="open" class="button">Open The Offline Key</a>
+  <a id="back" class="button" hidden>Go to the site</a>
+  <a id="open" class="button quiet">Open The Offline Key</a>
+  <details id="open-site" hidden>
+    <summary>I need a site for a moment</summary>
+    <form id="open-form">
+      <label id="site-row">Website <select id="site"></select></label>
+      <label>What for? <input id="reason" minlength="3" maxlength="140" required autocomplete="off"></label>
+      <button id="open-button" class="button quiet"></button>
+    </form>
+  </details>
+  <p id="open-note" class="note" hidden></p>
+</main>
   <script type="module" src="pages.js"></script>
 </body>
 </html>

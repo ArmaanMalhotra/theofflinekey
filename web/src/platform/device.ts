@@ -1,4 +1,4 @@
-import { signal } from "@preact/signals";
+import { computed, signal } from "@preact/signals";
 
 export const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -81,6 +81,13 @@ export async function notify(title: string, body: string) {
 
 /** The extension marks the page with its version when it's running. */
 export const blockerVersion = signal<string | null>(document.documentElement.dataset.offlineKeyBlocker ?? null);
+/** The first version that understands rounds and allowed-only lists. */
+const neededBlocker = [1, 1];
+export const blockerOutdated = computed(() => {
+  if (blockerVersion.value === null) return false;
+  const [major = 0, minor = 0] = blockerVersion.value.split(".").map(Number);
+  return major < neededBlocker[0]! || (major === neededBlocker[0] && minor < neededBlocker[1]!);
+});
 new MutationObserver(() => {
   blockerVersion.value = document.documentElement.dataset.offlineKeyBlocker ?? null;
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-offline-key-blocker"] });

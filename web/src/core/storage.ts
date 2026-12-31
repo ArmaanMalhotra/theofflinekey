@@ -20,6 +20,9 @@ const minutesOrNull = (v: unknown) =>
 const icon = (v: unknown): IconName => oneOf(v, iconNames, "key");
 const locks: readonly LockLevel[] = ["easy", "wait", "key"];
 
+const domains = (v: unknown) =>
+  Array.isArray(v) ? v.flatMap((s) => (typeof s === "string" ? toDomain(s) ?? [] : [])) : [];
+
 function readProfile(p: Raw): Profile | null {
   if (!text(p.id) || !text(p.name)) return null;
   return {
@@ -27,7 +30,7 @@ function readProfile(p: Raw): Profile | null {
     rounds: Math.min(maxRounds, Math.max(1, Math.round(number(p.rounds, 1)))),
     lock: oneOf(p.lock, locks, "easy"), breakMinutes: Math.min(120, Math.max(0, number(p.breakMinutes))),
     message: text(p.message, "", 140),
-    sites: Array.isArray(p.sites) ? p.sites.flatMap((s) => (typeof s === "string" ? toDomain(s) ?? [] : [])) : [],
+    siteMode: oneOf(p.siteMode, ["block", "allow"] as const, "block"), sites: domains(p.sites), allowed: domains(p.allowed),
   };
 }
 
@@ -70,7 +73,7 @@ function readSession(v: unknown): Session | null {
   if (!profile) return null;
   return {
     id: text(v.id), profileId: profile.id, profileName: profile.name, icon: profile.icon, message: profile.message,
-    intention: text(v.intention, "", 140), lock: profile.lock, sites: profile.sites, startedAt: v.startedAt,
+    intention: text(v.intention, "", 140), lock: profile.lock, siteMode: profile.siteMode, sites: profile.sites, allowed: profile.allowed, startedAt: v.startedAt,
     minutes: profile.minutes, rounds: possibleRounds(profile.rounds, profile.minutes), breakAllowanceMs: Math.max(0, number(v.breakAllowanceMs)),
     breaks: list(v.breaks).flatMap((b) => span(b) ?? []), currentBreak: span(v.currentBreak),
     watch: v.watch === true, hiddenSince: timeOrNull(v.hiddenSince),
