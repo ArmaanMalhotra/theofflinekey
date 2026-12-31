@@ -20,10 +20,10 @@ test("a code you already own can become a key", async ({ page }) => {
   await page.goto("/#/keys");
   await page.getByRole("button", { name: "Make a key" }).click();
   await page.getByRole("button", { name: /Scan something at home/ }).click();
+  await page.getByText("Name it or note where it is").click();
   await page.getByLabel("What is it?").fill("Router");
   await page.getByRole("button", { name: "By the front door" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Not yet" }).click();
+  await page.getByRole("button", { name: "Not now" }).click();
   await expect(page.locator(".list")).toContainText("Router");
 });
 
@@ -38,5 +38,5 @@ test("a refused camera explains itself and still lets you type", async ({ page }
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await page.getByLabel("Key code").fill("9 780201 379624");
   await page.getByRole("button", { name: "Use" }).click();
-  await expect(page.getByText("It works, and it's saved")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Your key is ready" })).toBeVisible();
 });

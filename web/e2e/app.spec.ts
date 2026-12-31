@@ -190,16 +190,15 @@ test("making a key card shows it once and checks it by typing the code", async (
   await expect(page.locator(".key-card").first()).toBeVisible();
   await expect(page.locator("#app")).toBeHidden();
   await page.emulateMedia({ media: null });
-  await button(page, "Next: check it works").click();
+  await button(page, "I have the card").click();
   await page.getByLabel("Key code").fill("AAAA-BBBB-CCCC");
   await button(page, "Use").click();
   await expect(page.getByText("That's a different code")).toBeVisible();
   await page.getByLabel("Key code").fill(code.toLowerCase());
   await button(page, "Use").click();
-  await expect(page.getByText("It works, and it's saved")).toBeVisible();
+  await page.getByText("Name it or note where it is").click();
   await button(page, "Upstairs").click();
-  await button(page, "Next").click();
-  await button(page, "Not yet").click();
+  await button(page, "Not now").click();
   await expect(page.locator(".list li")).toHaveCount(1);
   await expect(page.locator(".list")).toContainText("Upstairs");
 });
@@ -211,24 +210,105 @@ test("a newcomer with one device and no printer locks a session and unlocks it",
   await button(page, "I've written it down").click();
   await expect(page.getByText(code.slice(0, 4))).toHaveCount(0);
   await page.getByLabel("Key code").fill("0000-0000-0000");
-  await button(page, "Check it").click();
   await expect(page.getByText("That doesn't match")).toBeVisible();
   await page.getByLabel("Key code").fill(code);
-  await button(page, "Check it").click();
-  await button(page, "Kitchen").click();
-  await button(page, "Next").click();
-  await button(page, "Lock Focus with it").click();
-  await expect(button(page, "With a key")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Start Focus").click();
-  await expect(page.getByText("Paper key (Kitchen)")).toBeVisible();
+  await expect(page.getByText("Come back and press Start.")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Start Focus" }).click();
+  await expect(page.getByText("Paper key (Another room)")).toBeVisible();
   await page.clock.runFor("03:00");
   await button(page, "Unlock with key").click();
   await page.getByLabel("Key code").fill("9780201379624");
   await button(page, "Use").click();
-  await expect(page.getByText("This session opens with Paper key (Kitchen)")).toBeVisible();
+  await expect(page.getByText("This session opens with Paper key (Another room)")).toBeVisible();
   await page.getByLabel("Key code").fill(code.toLowerCase());
   await button(page, "Use").click();
   await expect(page.getByRole("dialog", { name: "Session ended" })).toBeVisible();
+});
+
+test("making a key from the Focus page picks it, keeps what was set up, and can be renamed later", async ({ page }) => {
+  await button(page, "45 minutes").click();
+  await page.getByLabel(/What are you working on/).fill("Essay");
+  await button(page, "With a key").click();
+  await button(page, /Scan something at home/).click();
+  await page.getByLabel("Key code").fill("9780201379624");
+  await button(page, "Use").click();
+  await button(page, "Not now").click();
+  await expect(page.getByRole("button", { name: "With a key", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/#/keys");
+  await button(page, "Edit My barcode").click();
+  await page.getByLabel("What is it?").fill("Atlas");
+  await button(page, "By the front door").click();
+  await button(page, "Done").click();
+  await expect(page.locator(".list")).toContainText("Atlas");
+  await expect(page.locator(".list")).toContainText("By the front door");
+  await button(page, "Edit Atlas").click();
+  await button(page, "Remove this key").click();
+  await button(page, "Remove Atlas").click();
+  await expect(page.locator(".list li")).toHaveCount(0);
+});
+
+/** Counts real taps on controls, from the Focus page to a running session. Typing isn't a tap. */
+async function countTaps(page: Page, steps: () => Promise<void>) {
+  await page.evaluate(() => {
+    const w = window as { taps?: number };
+    w.taps = 0;
+    addEventListener("click", (e) => { if (e.isTrusted) w.taps!++; }, true);
+  });
+  await steps();
+  await expect(page.locator(".lock")).toBeVisible();
+  return page.evaluate(() => (window as { taps?: number }).taps);
+}
+const startInDialog = (page: Page) => page.getByRole("dialog").getByRole("button", { name: "Start Focus" }).click();
+
+test("a paper key takes four taps", async ({ page }) => {
+  expect(await countTaps(page, async () => {
+    await button(page, "With a key").click();
+    await button(page, /Write it on paper/).click();
+    const code = (await page.locator(".big-code").innerText()).replace(/\s/g, "");
+    await button(page, "I've written it down").click();
+    await expect(page.getByLabel("Key code")).toBeFocused();
+    await page.keyboard.type(code);
+    await startInDialog(page);
+  })).toBe(4);
+});
+
+test("a printed card takes four taps", async ({ page }) => {
+  await page.evaluate(() => { window.print = () => void setTimeout(() => dispatchEvent(new Event("afterprint")), 100); });
+  expect(await countTaps(page, async () => {
+    await button(page, "With a key").click();
+    await button(page, /Print a key card/).click();
+    const code = await page.locator(".key-preview code").innerText();
+    await button(page, "Print").click();
+    // A camera would read it here. Typing stands in for that, without its extra tap.
+    await page.getByLabel("Key code").focus();
+    await page.keyboard.type(code);
+    await page.locator(".scanner form").evaluate((form: HTMLFormElement) => form.requestSubmit());
+    await startInDialog(page);
+  })).toBe(4);
+});
+
+test("an NFC tag takes three taps where the browser can write one, and five where it can't", async ({ page }) => {
+  expect(await countTaps(page, async () => {
+    await button(page, "With a key").click();
+    await button(page, /Set up an NFC tag/).click();
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.resolve(); });
+    await button(page, "Copy").click();
+    await button(page, "I've written it").click();
+    await startInDialog(page);
+  })).toBe(5);
+  await page.addInitScript(() => {
+    (window as { NDEFReader?: unknown }).NDEFReader = class extends EventTarget {
+      scan() { return Promise.resolve(); }
+      write() { return new Promise<void>((done) => setTimeout(done, 200)); }
+    };
+  });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  expect(await countTaps(page, async () => {
+    await button(page, "With a key").click();
+    await button(page, /Set up an NFC tag/).click();
+    await startInDialog(page);
+  })).toBe(3);
 });
 
 test("a lost key leads to the emergency unlock", async ({ page }) => {

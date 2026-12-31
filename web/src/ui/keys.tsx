@@ -1,22 +1,18 @@
 import { useState } from "preact/hooks";
 import { emergenciesLeft } from "../core/session";
 import { isIOS, isInstalled } from "../platform/device";
-import { app, now, say, update } from "../store";
+import { app, now } from "../store";
 import { Icon } from "./icons";
-import { AddKeyDialog, IosNote, KeyScanDialog } from "./key-dialogs";
+import { AddKeyDialog, EditKeyDialog, IosNote, KeyScanDialog } from "./key-dialogs";
 
 const kinds = { card: "Printed card", tag: "NFC tag", code: "Something at home", paper: "Written down" };
 
 export function Keys() {
   const [adding, setAdding] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const { keys } = app.value;
-  const remove = (id: string) => {
-    update((state) => ({ ...state, keys: state.keys.filter((k) => k.id !== id) }));
-    setRemoving(null);
-    say("Key removed.");
-  };
+  const edited = keys.find((k) => k.id === editing);
   return (
     <main>
       <h1>Keys</h1>
@@ -26,10 +22,8 @@ export function Keys() {
           {keys.map((k) => (
             <li key={k.id}>
               <Icon name="key" />
-              <span><strong>{k.name}</strong><small>{k.place || kinds[k.kind]}</small></span>
-              {removing === k.id
-                ? <button class="button danger small" onClick={() => remove(k.id)}>Remove</button>
-                : <button class="round" aria-label={`Remove ${k.name}`} onClick={() => setRemoving(k.id)}><Icon name="trash" size={20} /></button>}
+              <span><strong>{k.name}</strong><small>{[kinds[k.kind], k.place].filter(Boolean).join(", ")}</small></span>
+              <button class="round" aria-label={`Edit ${k.name}`} onClick={() => setEditing(k.id)}><Icon name="edit" size={20} /></button>
             </li>
           ))}
         </ul>
@@ -45,9 +39,10 @@ export function Keys() {
         <li>To end early, go to your key and tap <strong>Unlock with key</strong>. A printed card or tag also works straight from your phone's camera or a tap.</li>
       </ol>
       <h2>If you lose it</h2>
-      <p>Use an emergency unlock: tap <strong>Unlock with key</strong>, then <strong>I can't get to my key</strong>. Afterwards, remove the lost key here and make a new one.</p>
+      <p>Use an emergency unlock: tap <strong>Unlock with key</strong>, then <strong>I can't get to my key</strong>. Afterwards, open the lost key here, remove it, and make a new one.</p>
       <p>You have {emergenciesLeft(app.value, now.value)} of 3 emergency unlocks right now. Each comes back four weeks after you use it. Timers always end on their own, and sessions with no timer stop after 12 hours.</p>
       {testing && <KeyScanDialog test onClose={() => setTesting(false)} />}
+      {edited && <EditKeyDialog item={edited} onClose={() => setEditing(null)} />}
       {adding && <AddKeyDialog onClose={() => setAdding(false)} />}
     </main>
   );
