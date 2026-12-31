@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -47,6 +48,49 @@ test("breaks pause the timer and share one allowance", async ({ page }) => {
   await button(page, "Back to it").click();
   await expect(button(page, /^24:0|^23:5/)).toBeVisible();
   await expect(button(page, /Break \((3:0|2:5)/)).toBeVisible();
+});
+
+test("Study runs in rounds, with breaks that start by themselves", async ({ page }) => {
+  await button(page, "Study").click();
+  await expect(page.getByText("min × 4 rounds")).toBeVisible();
+  await button(page, "Start Study").click();
+  await expect(page.getByText("Round 1 of 4")).toBeVisible();
+  await page.clock.runFor("25:01");
+  await expect(page.getByText("Round 1 of 4 done")).toBeVisible();
+  await button(page, "Start round 2 now").click();
+  await expect(button(page, /^25:00|^24:5/)).toBeVisible();
+  await page.clock.fastForward("30:01");
+  await expect(page.getByText("Round 3 of 4")).toBeVisible();
+  await page.clock.fastForward("01:00:00");
+  await expect(page.getByRole("dialog", { name: "Session finished" })).toContainText("1 h 40 min");
+});
+
+test("a planned time goes in a calendar, and asks to start when it comes", async ({ page }) => {
+  await button(page, "Study").click();
+  await button(page, "Plan a time").click();
+  await page.getByLabel("Time", { exact: true }).fill("09:30");
+  await button(page, "Save").click();
+  await expect(page.getByText(/Study, weekdays at 0?9:30/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Google Calendar" })).toHaveAttribute("href", /dates=20260106T093000/);
+  const [file] = await Promise.all([page.waitForEvent("download"), button(page, /^Apple, Outlook/).click()]);
+  expect(readFileSync(await file.path(), "utf8")).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
+  await button(page, "Done").click();
+  await expect(button(page, /Study, today 0?9:30/)).toBeVisible();
+  await page.clock.runFor("30:01");
+  await expect(page.getByRole("dialog", { name: "Time for Study" })).toBeVisible();
+  await button(page, "Not now").click();
+  await page.reload();
+  await expect(button(page, "Start Study")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/#start=study");
+  await page.getByRole("dialog", { name: "Time for Study" }).getByRole("button", { name: "Start Study" }).click();
+  await expect(page.getByText("Round 1 of 4")).toBeVisible();
+});
+
+test("a reminder for a profile that isn't here says so", async ({ page }) => {
+  await page.goto("/#start=%E0%A4%A");
+  await expect(page.getByText("That reminder's profile isn't in this browser")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("the wait lock makes ending take thirty seconds", async ({ page }) => {

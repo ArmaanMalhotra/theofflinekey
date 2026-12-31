@@ -85,6 +85,14 @@ new MutationObserver(() => {
   blockerVersion.value = document.documentElement.dataset.offlineKeyBlocker ?? null;
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-offline-key-blocker"] });
 
+/** Downloads a file, or offers the share sheet inside an installed iPhone app, where downloads don't reliably open. */
+export async function saveOrShare(name: string, content: Blob) {
+  const file = new File([content], name, { type: content.type });
+  if (isIOS && isInstalled() && navigator.canShare?.({ files: [file] })) {
+    await navigator.share({ files: [file] }).catch(() => {});
+  } else download(name, content);
+}
+
 export function download(name: string, content: Blob) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(content);

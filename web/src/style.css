@@ -98,7 +98,8 @@ main > * { min-width: 0; }
 .round:hover { background: var(--wash); }
 .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 14px; border: 0; border-radius: 99px; background: var(--wash); font-weight: 700; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pair > label { align-content: end; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+:is(.pair, .trio) > label { align-content: end; }
 .stack { display: grid; gap: 14px; }
 .row {
   display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left; text-decoration: none;
@@ -170,6 +171,11 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 .lock .dial { width: min(320px, 78vw, 46dvh); }
 .lock .dial .fill { transition: stroke-dasharray .5s linear; }
 .lock h1 { overflow-wrap: anywhere; text-wrap: balance; font-size: 1.5rem; }
+.rounds { display: grid; justify-items: center; gap: 8px; font-weight: 600; }
+.rounds span { display: flex; gap: 8px; }
+.rounds i { width: 28px; height: 6px; border-radius: 3px; background: var(--line); }
+.rounds .done { background: var(--gold); }
+.rounds .now { background: var(--control); }
 .lock .message { color: var(--muted); }
 .time { border: 0; background: none; padding: 0 8px; border-radius: 16px; font-size: clamp(2rem, min(15vw, 11dvh), 4.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .lock-actions, .panel { width: 100%; max-width: 420px; display: grid; gap: 10px; }
@@ -244,6 +250,11 @@ details[open] summary { margin-bottom: 8px; }
 .card-box { display: grid; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .card-box h2 { margin: 0; }
 .card-box > .button { margin-top: 10px; }
+
+.days-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.days-pick button { min-height: 44px; padding: 0; border: 1px solid var(--control); border-radius: 12px; background: none; font-weight: 600; font-size: .875rem; }
+.days-pick .on { background: var(--main); border-color: var(--main); color: var(--on-main); }
+.dialog .list { background: var(--bg); }
 
 /* Lists */
 .list { list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 8px 0 16px; }

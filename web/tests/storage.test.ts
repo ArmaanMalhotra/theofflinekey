@@ -44,6 +44,18 @@ describe("storage", () => {
     expect(parseState('{"other":"app"}')).toBeNull();
   });
 
+  it("reads data saved before rounds and plans existed", () => {
+    const old = JSON.parse(JSON.stringify(startSession(initialState(), initialState().profiles[0]!, { now: 1000, id: "s", watch: true }).state));
+    delete old.plans;
+    delete old.session.rounds;
+    for (const profile of old.profiles) delete profile.rounds;
+    old.profiles[1].minutes = 50;
+    const state = parseState(JSON.stringify(old))!;
+    expect(state.plans).toEqual([]);
+    expect(state.session).toMatchObject({ rounds: 1, minutes: 25 });
+    expect(state.profiles[1]).toMatchObject({ rounds: 1, minutes: 50 });
+  });
+
   it("can't be used to slip a new key into a running session", () => {
     const base = initialState();
     const key = { id: "k", name: "K", kind: "card" as const, place: "", hash: "c".repeat(64), createdAt: 0 };

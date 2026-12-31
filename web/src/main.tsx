@@ -3,6 +3,7 @@ import { duration } from "./core/format";
 import { currentStreak } from "./core/stats";
 import { runEffects } from "./effects";
 import { handleKeyLink } from "./keyturn";
+import { handleStartLink } from "./planlink";
 import { app, now, saveFailed, session, toast, update } from "./store";
 import "./style.css";
 import { applyUpdate, registerWorker, updateReady } from "./sw-client";
@@ -14,6 +15,7 @@ import { NewKeyDialog } from "./ui/key-dialogs";
 import { Keys } from "./ui/keys";
 import { LockView } from "./ui/lock-view";
 import { About, Blocker } from "./ui/pages";
+import { PlanPrompt } from "./ui/plans";
 import { page } from "./ui/route";
 import { Settings } from "./ui/settings";
 
@@ -44,6 +46,7 @@ function App() {
           <View />
           <Summary />
           <NewKeyDialog />
+          {app.value.summaryId === null && <PlanPrompt />}
         </div>
       )}
       <div class="toasts" role="status">{toast.value && <p class={`toast ${toast.value.tone}`}>{toast.value.text}</p>}</div>
@@ -77,7 +80,11 @@ function Summary() {
 }
 
 runEffects();
-void handleKeyLink();
-window.addEventListener("hashchange", () => void handleKeyLink());
+const readLink = () => {
+  void handleKeyLink();
+  handleStartLink();
+};
+readLink();
+window.addEventListener("hashchange", readLink);
 render(<App />, document.getElementById("app")!);
 registerWorker();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { clock, duration, plural } from "../core/format";
 import * as s from "../core/session";
 import type { Session, SoundName } from "../core/types";
@@ -26,10 +26,10 @@ export function LockView({ session }: { session: Session }) {
   const time = onBreak ? clock(onBreak.end - t) : left === null ? clock(elapsed, "down") : clock(left);
   const share = onBreak
     ? (onBreak.end - t) / Math.max(1, onBreak.end - onBreak.start)
-    : left === null ? 1 : elapsed / (session.minutes! * s.MINUTE);
+    : left === null ? 1 : 1 - left / (session.minutes! * s.MINUTE);
+  const round = s.roundNumber(session);
   const hasKeys = app.value.keys.length > 0;
 
-  useEffect(() => { if (onBreak) setPanel("none"); }, [onBreak !== null]);
   const toggleTime = () => update((state) => ({ ...state, settings: { ...state.settings, hideTime: !state.settings.hideTime } }));
   const setSound = (sound: SoundName) => update((state) => ({ ...state, settings: { ...state.settings, sound } }));
 
@@ -54,6 +54,11 @@ export function LockView({ session }: { session: Session }) {
           </button>
           <span>{onBreak ? "break left" : left === null ? "so far" : "left"}</span>
         </Dial>
+        {session.rounds > 1 && (
+          <p class="rounds">{onBreak ? `Round ${round} of ${session.rounds} done` : `Round ${round} of ${session.rounds}`}
+            <span aria-hidden="true">{Array.from({ length: session.rounds }, (_, i) => <i key={i} class={i < round - (onBreak ? 0 : 1) ? "done" : i === round - 1 ? "now" : ""} />)}</span>
+          </p>
+        )}
         <h1>{onBreak ? "Take your break" : session.intention || session.message || "Stay with it."}</h1>
         {!onBreak && session.intention && session.message && <p class="message">{session.message}</p>}
         {!onBreak && session.lock === "key" && (
@@ -77,19 +82,15 @@ export function LockView({ session }: { session: Session }) {
       ) : (
         <div class="lock-actions">
           {onBreak ? (
-            <button class="button" onClick={() => update(s.endBreak)}>Back to it</button>
-          ) : (
-            <>
-              {session.breakAllowanceMs > 0 && (
-                <button class="button quiet" disabled={breakLeft < 1000} onClick={() => update(s.startBreak)}>
-                  <Icon name="cup" size={20} />{breakLeft < 1000 ? "No break time left" : `Break (${clock(breakLeft)} left)`}
-                </button>
-              )}
-              {hasKeys && <button class={session.lock === "key" ? "button" : "button quiet"} onClick={() => setPanel("key")}><Icon name="scan" size={20} />Unlock with key</button>}
-              {session.lock !== "key" && <button class="link center" onClick={() => setPanel("end")}>End early</button>}
-              {session.lock === "key" && <button class="link center" onClick={() => setPanel("emergency")}>Emergency unlock</button>}
-            </>
+            <button class="button" onClick={() => update(s.endBreak)}>{session.rounds > 1 ? `Start round ${round + 1} now` : "Back to it"}</button>
+          ) : session.breakAllowanceMs > 0 && session.rounds === 1 && (
+            <button class="button quiet" disabled={breakLeft < 1000} onClick={() => update(s.startBreak)}>
+              <Icon name="cup" size={20} />{breakLeft < 1000 ? "No break time left" : `Break (${clock(breakLeft)} left)`}
+            </button>
           )}
+          {hasKeys && <button class={session.lock === "key" && !onBreak ? "button" : "button quiet"} onClick={() => setPanel("key")}><Icon name="scan" size={20} />Unlock with key</button>}
+          {session.lock !== "key" && <button class="link center" onClick={() => setPanel("end")}>End early</button>}
+          {session.lock === "key" && <button class="link center" onClick={() => setPanel("emergency")}>Emergency unlock</button>}
         </div>
       )}
       {panel === "key" && <KeyScanDialog onClose={() => setPanel("none")} onLost={session.lock === "key" ? () => setPanel("emergency") : undefined} />}

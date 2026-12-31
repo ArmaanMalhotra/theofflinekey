@@ -1,13 +1,15 @@
 import { signal } from "@preact/signals";
 import { useState } from "preact/hooks";
 
-import { MINUTE } from "../core/session";
+import { MINUTE, possibleRounds } from "../core/session";
+import { upcoming } from "../core/plans";
 import { currentStreak, lastDays } from "../core/stats";
 import type { LockLevel, Profile } from "../core/types";
-import { blockerVersion, enterFullscreen } from "../platform/device";
-import { unlockAudio } from "../platform/sound";
-import { app, begin, isTouch, now, profile, update } from "../store";
+import { launch } from "../launch";
+import { blockerVersion } from "../platform/device";
+import { app, isTouch, now, profile, update } from "../store";
 import { Icon, Mark } from "./icons";
+import { PlanDialog, whenText } from "./plans";
 import { ProfileEditor } from "./profile-editor";
 import { go } from "./route";
 import { AddKeyDialog, KeyScanDialog } from "./key-dialogs";
@@ -24,6 +26,9 @@ export function Home() {
   const state = app.value;
   const chosen = profile.value;
   const minutes = override.value?.id === chosen.id ? override.value.minutes : chosen.minutes;
+  const rounds = possibleRounds(chosen.rounds, minutes);
+  const next = upcoming(state, now.value);
+  const [planning, setPlanning] = useState(false);
   const [intention, setIntention] = useState("");
   const [editing, setEditing] = useState<Profile | "new" | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -35,10 +40,7 @@ export function Home() {
   const streak = currentStreak(state.history, now.value);
 
   const start = () => {
-    unlockAudio();
-    const ok = begin(chosen, { minutes, intention });
-    setNeedsKey(!ok);
-    if (ok && isTouch()) void enterFullscreen();
+    setNeedsKey(!launch(chosen, { minutes, intention }));
   };
   const setLock = (lock: LockLevel) => {
     if (lock === "key" && state.keys.length === 0) return setMakingKey(true);
@@ -74,7 +76,7 @@ export function Home() {
 
       <Dial share={goal ? today / goal : 0}>
         <strong>{minutes ?? "∞"}</strong>
-        <span>{minutes === null ? "no timer" : "minutes"}</span>
+        <span>{minutes === null ? "no timer" : rounds > 1 ? `min × ${rounds} rounds` : "minutes"}</span>
         <small>{Math.round(today / MINUTE)} of {goal / MINUTE} min</small>
       </Dial>
 
@@ -112,11 +114,13 @@ export function Home() {
 
       <div class="under-start">
         <button class="link" onClick={() => setEditing(chosen)}><Icon name="edit" size={18} />Edit {chosen.name}</button>
+        <button class="link" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />{next ? `${next.profile.name}, ${whenText(next.at, now.value)}` : "Plan a time"}</button>
         {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Scan to start</button>}
       </div>
 
       {editing && <ProfileEditor profile={editing === "new" ? null : editing} onClose={() => { setEditing(null); override.value = null; }} />}
       {makingKey && <AddKeyDialog onClose={() => setMakingKey(false)} />}
+      {planning && <PlanDialog onClose={() => setPlanning(false)} />}
       {scanning && <KeyScanDialog onClose={() => setScanning(false)} />}
     </main>
   );

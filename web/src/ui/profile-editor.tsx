@@ -1,6 +1,10 @@
 import { useState } from "preact/hooks";
 import { suggestedSites } from "../core/defaults";
+import { duration } from "../core/format";
+import { MINUTE, possibleRounds } from "../core/session";
+import { totalMinutes } from "../core/plans";
 import { parseSites } from "../core/sites";
+import { maxRounds } from "../core/storage";
 import { iconNames } from "../core/types";
 import type { LockLevel, Profile } from "../core/types";
 import { app, say, update } from "../store";
@@ -14,7 +18,7 @@ const locks: { value: LockLevel; title: string; text: string }[] = [
 ];
 
 const blank = (): Profile => ({
-  id: crypto.randomUUID(), name: "", icon: "leaf", minutes: 30, lock: "easy", breakMinutes: 5, message: "", sites: [...suggestedSites],
+  id: crypto.randomUUID(), name: "", icon: "leaf", minutes: 30, rounds: 1, lock: "easy", breakMinutes: 5, message: "", sites: [...suggestedSites],
 });
 
 export function ProfileEditor({ profile, onClose }: { profile: Profile | null; onClose: () => void }) {
@@ -40,7 +44,8 @@ export function ProfileEditor({ profile, onClose }: { profile: Profile | null; o
   const remove = () => {
     update((state) => {
       const profiles = state.profiles.filter((p) => p.id !== draft.id);
-      return profiles.length ? { ...state, profiles, selectedProfileId: profiles[0]!.id } : state;
+      const plans = state.plans.filter((p) => p.profileId !== draft.id);
+      return profiles.length ? { ...state, profiles, plans, selectedProfileId: profiles[0]!.id } : state;
     });
     say(`${draft.name} deleted. Its history is kept.`);
     onClose();
@@ -59,16 +64,23 @@ export function ProfileEditor({ profile, onClose }: { profile: Profile | null; o
             ))}
           </div>
         </fieldset>
-        <div class="pair">
+        <div class="trio">
           <label>Length in minutes
             <input type="number" min={1} max={1440} value={draft.minutes ?? ""} disabled={draft.minutes === null} required={draft.minutes !== null}
               onInput={(e) => { const v = e.currentTarget.valueAsNumber; if (v >= 1) set({ minutes: Math.min(1440, Math.round(v)) }); }} />
+          </label>
+          <label>Rounds
+            <input type="number" min={1} max={maxRounds} value={draft.minutes === null ? 1 : draft.rounds} disabled={draft.minutes === null}
+              onInput={(e) => { const v = e.currentTarget.valueAsNumber; if (v >= 1) set({ rounds: Math.min(maxRounds, Math.round(v)) }); }} />
           </label>
           <label>Break minutes
             <input type="number" min={0} max={120} value={draft.breakMinutes}
               onInput={(e) => { const v = e.currentTarget.valueAsNumber; if (v >= 0) set({ breakMinutes: Math.min(120, Math.round(v)) }); }} />
           </label>
         </div>
+        <p class="muted">{possibleRounds(draft.rounds, draft.minutes) > 1
+          ? `${draft.breakMinutes ? `Breaks of ${draft.breakMinutes} min start by themselves between rounds.` : "Rounds run back to back."} ${duration(totalMinutes(draft) * MINUTE)} in all.`
+          : draft.breakMinutes ? "Take your break time whenever you like." : "No breaks."}</p>
         <label class="switch"><input type="checkbox" checked={draft.minutes === null}
           onChange={(e) => set({ minutes: e.currentTarget.checked ? null : 30 })} />No timer: run until I end it</label>
         <fieldset>

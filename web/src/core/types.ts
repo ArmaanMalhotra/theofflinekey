@@ -10,10 +10,12 @@ export interface Profile {
   id: string;
   name: string;
   icon: IconName;
-  /** null means open-ended. */
+  /** Length of one round. null means open-ended. */
   minutes: number | null;
+  /** How many times to focus, with a break in between. */
+  rounds: number;
   lock: LockLevel;
-  /** Break time shared across the whole session. 0 turns breaks off. */
+  /** One round: break time to use whenever you like. Several: the length of the break between them. */
   breakMinutes: number;
   /** Shown during the session. */
   message: string;
@@ -53,10 +55,14 @@ export interface Session {
   lock: LockLevel;
   sites: string[];
   startedAt: number;
+  /** Length of one round. */
   minutes: number | null;
+  rounds: number;
+  /** One round: shared allowance. Several: the length of each break, which starts by itself. */
   breakAllowanceMs: number;
+  /** With several rounds, one per finished round. */
   breaks: Span[];
-  /** Set while on a break. `end` is when the allowance runs out. */
+  /** Set while on a break. `end` is when it runs out. */
   currentBreak: Span | null;
   /** Whether leaving this screen is noticed. */
   watch: boolean;
@@ -98,11 +104,24 @@ export interface Settings {
   goalMinutes: number;
 }
 
+/** A weekly reminder to start a profile. */
+export interface Plan {
+  id: string;
+  profileId: string;
+  /** 0 is Sunday. */
+  days: number[];
+  /** Local time, "16:30". */
+  time: string;
+  /** The last start time that was answered, so it isn't asked about twice. */
+  answeredAt: number;
+}
+
 export interface AppState {
   version: 1;
   profiles: Profile[];
   selectedProfileId: string;
   keys: KeyItem[];
+  plans: Plan[];
   session: Session | null;
   history: SessionRecord[];
   /** When each emergency unlock was used. */
