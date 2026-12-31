@@ -7,6 +7,7 @@ import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
+import { editProfile } from "./ui";
 
 const liveUrl = "https://armaanmalhotra.github.io/theofflinekey/";
 const localUrl = "http://127.0.0.1:4719/";
@@ -51,7 +52,7 @@ async function open(access: boolean, use: (context: BrowserContext, app: Page) =
     const app = await context.newPage();
     await app.goto(localUrl);
     await expect(app.getByText("Website blocker connected")).toBeVisible();
-    await app.getByRole("button", { name: /^Edit / }).click();
+    await editProfile(app, "Focus");
     await app.getByText("Websites on a computer").click();
     await app.getByLabel("One per line").fill("fun.localhost");
     await app.getByRole("button", { name: "Save" }).click();
@@ -117,7 +118,7 @@ test("opens a site for five minutes when asked, from the reminder page or the to
 
 test("can open only the sites on the list", async () => {
   await open(true, async (context, app) => {
-    await app.getByRole("button", { name: /^Edit / }).click();
+    await editProfile(app, "Focus");
     await app.getByText("Websites on a computer").click();
     await app.getByLabel("During a session").selectOption("allow");
     await app.getByLabel("One per line").fill("work.localhost");

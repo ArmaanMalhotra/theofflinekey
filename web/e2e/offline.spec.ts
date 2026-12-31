@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { releases, useRelease } from "./old-build";
+import { pickProfile } from "./ui";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -22,7 +23,7 @@ test("an old tab from someone's first visit is brought up to date", async ({ pag
   await expect(page.getByText("A focus timer you lock")).toHaveCount(0);
   const now = await context.newPage();
   await now.goto("/");
-  await now.getByRole("button", { name: "Study" }).click();
+  await pickProfile(now, "Study");
   await page.getByRole("button", { name: "Deep work" }).click();
   await expect(page.getByText("A focus timer you lock with a real key")).toBeVisible();
   await expect(now.getByText("An older version of this app is open")).toHaveCount(0);

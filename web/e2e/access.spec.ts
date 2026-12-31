@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { seed } from "./seed";
+import { more, pickProfile } from "./ui";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 
@@ -29,12 +30,15 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/#/insights");
     await check(page, "insights with history");
     await page.goto("/#/focus");
+    await pickProfile(page, "Focus");
+    await more(page);
+    await check(page, "focus, more open");
     await button(page, "Plan a time").click();
     await check(page, "plan a time");
     await button(page, "Save").click();
     await check(page, "add to a calendar");
     await button(page, "Done").click();
-    await button(page, /^Focus, /).click();
+    await button(page, /^Next: Focus/).click();
     await check(page, "planned times");
     await button(page, "Close").click();
     await page.goto("/#start=study");
@@ -55,6 +59,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check(page, "edit key");
     await button(page, "Done").click();
     await page.goto("/#/focus");
+    await page.getByRole("button", { name: "Focus, change profile" }).click();
+    await check(page, "profiles");
     await button(page, "Edit Focus").click();
     await check(page, "edit profile");
     await button(page, "Close").click();

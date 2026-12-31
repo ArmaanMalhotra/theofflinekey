@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { seed } from "./seed";
+import { editProfile, more, newProfile, pickProfile } from "./ui";
 
 const start = new Date(2026, 0, 6, 9, 0, 0);
 const problems = new WeakMap<Page, string[]>();
@@ -52,7 +53,7 @@ test("breaks pause the timer and share one allowance", async ({ page }) => {
 });
 
 test("Study runs in rounds, with breaks that start by themselves", async ({ page }) => {
-  await button(page, "Study").click();
+  await pickProfile(page, "Study");
   await expect(page.getByText("min × 4 rounds")).toBeVisible();
   await button(page, "Start Study").click();
   await expect(page.getByText("Round 1 of 4")).toBeVisible();
@@ -67,7 +68,8 @@ test("Study runs in rounds, with breaks that start by themselves", async ({ page
 });
 
 test("a planned time goes in a calendar, and asks to start when it comes", async ({ page }) => {
-  await button(page, "Study").click();
+  await pickProfile(page, "Study");
+  await more(page);
   await button(page, "Plan a time").click();
   await page.getByLabel("Time", { exact: true }).fill("09:30");
   await button(page, "Save").click();
@@ -76,7 +78,7 @@ test("a planned time goes in a calendar, and asks to start when it comes", async
   const [file] = await Promise.all([page.waitForEvent("download"), button(page, /^Apple, Outlook/).click()]);
   expect(readFileSync(await file.path(), "utf8")).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
   await button(page, "Done").click();
-  await expect(button(page, /Study, today 0?9:30/)).toBeVisible();
+  await expect(button(page, /^Next: Study, today 0?9:30/)).toBeVisible();
   await page.clock.runFor("30:01");
   await expect(page.getByRole("dialog", { name: "Time for Study" })).toBeVisible();
   await button(page, "Not now").click();
@@ -133,7 +135,7 @@ test("reaching a milestone is part of the summary", async ({ page }) => {
 });
 
 test("the wait lock makes ending take thirty seconds", async ({ page }) => {
-  await button(page, "Study").click();
+  await pickProfile(page, "Study");
   await button(page, "Start Study").click();
   await page.clock.runFor("02:00");
   await button(page, "End early").click();
@@ -159,10 +161,10 @@ test("a key link adds the key, starts a session and ends it", async ({ page }) =
 });
 
 test("a key-locked session offers only the key or an emergency unlock", async ({ page }) => {
-  await button(page, /^Edit /).click();
+  await editProfile(page, "Focus");
   await page.getByLabel(/Only with a key/).check();
+  await page.getByLabel(/No timer/).check();
   await button(page, "Save").click();
-  await button(page, "No timer").click();
   await button(page, "Start Focus").click();
   await expect(page.getByRole("alert")).toContainText("nothing could end this session");
   await button(page, "25 minutes").click();
@@ -227,6 +229,7 @@ test("a newcomer with one device and no printer locks a session and unlocks it",
 
 test("making a key from the Focus page picks it, keeps what was set up, and can be renamed later", async ({ page }) => {
   await button(page, "45 minutes").click();
+  await more(page);
   await page.getByLabel(/What are you working on/).fill("Essay");
   await button(page, "With a key").click();
   await button(page, /Scan something at home/).click();
@@ -333,7 +336,7 @@ test("a key opened in the wrong browser can be carried to the right one", async 
 });
 
 test("profiles can be made, edited and deleted", async ({ page }) => {
-  await button(page, "New profile").click();
+  await newProfile(page);
   await page.getByLabel("Name").fill("Guitar");
   await page.getByLabel("Length in minutes").fill("20");
   await page.getByText("Websites on a computer").click();
@@ -342,7 +345,7 @@ test("profiles can be made, edited and deleted", async ({ page }) => {
   await button(page, "Save").click();
   await expect(button(page, "Start Guitar")).toBeVisible();
   await expect(page.locator(".dial strong")).toHaveText("20");
-  await button(page, /^Edit /).click();
+  await editProfile(page, "Guitar");
   await button(page, "Delete profile").click();
   await button(page, "Delete Guitar for good").click();
   await expect(button(page, "Start Focus")).toBeVisible();
@@ -372,11 +375,10 @@ test("starting and stopping never need a scroll, even on small or sideways phone
     const box = (await start.boundingBox())!;
     expect(box.y + box.height, `Start at ${width}x${height}`).toBeLessThanOrEqual(width >= 800 ? height : tabs.y);
     if (height >= 664) {
-      for (const part of [button(page, "With a key"), page.getByText("This page can't block other apps")]) {
+      for (const part of [button(page, "With a key"), page.getByText("This page can't block other apps"), page.getByText("More", { exact: true })]) {
         const seen = (await part.boundingBox())!;
         expect(seen.y + seen.height, `first screen at ${width}x${height}`).toBeLessThanOrEqual(width >= 800 ? height : tabs.y);
       }
-      if (width >= 800) await expect(button(page, "New profile")).toBeInViewport({ ratio: 1 });
     }
     await start.click();
     await expect(button(page, "End early")).toBeInViewport({ ratio: 1 });
@@ -384,6 +386,16 @@ test("starting and stopping never need a scroll, even on small or sideways phone
     await expect(button(page, "End session")).toBeInViewport({ ratio: 1 });
     await button(page, "End session").click();
   }
+});
+
+test("a first visit shows only what's needed to start, and remembers when you want more", async ({ page }) => {
+  const controls = page.locator("main").locator("button, a, input, select, summary").filter({ visible: true });
+  await expect(controls).toHaveCount(11);
+  await expect(page.getByText("0 of 60 min")).toHaveCount(0);
+  await more(page);
+  await expect(page.getByLabel(/What are you working on/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(/What are you working on/)).toBeVisible();
 });
 
 test("nothing overflows and every control has a name", async ({ page }) => {

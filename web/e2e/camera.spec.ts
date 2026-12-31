@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { cardCode } from "./camera";
+import { more } from "./ui";
 
 for (const detector of ["the browser's own detector", "jsQR"]) {
   test(`a printed card held up to the camera ends the session, using ${detector}`, async ({ page }) => {
     if (detector === "jsQR") await page.addInitScript(() => { delete (window as { BarcodeDetector?: unknown }).BarcodeDetector; });
     await page.goto(`/#key=${cardCode}`);
     await page.getByRole("button", { name: "Just add it" }).click();
+    await more(page);
     await page.getByRole("button", { name: "Scan to start" }).click();
     await expect(page.locator(".lock")).toBeVisible();
     // Keys are ignored for a few seconds after they start a session, so one tap can't do both.
