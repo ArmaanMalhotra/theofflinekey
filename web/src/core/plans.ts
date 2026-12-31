@@ -17,7 +17,7 @@ export function nextStart(plan: Plan, from: number): Date {
 
 /** The plan to ask about now: it's just come due, and nothing has been started or answered since. */
 export function duePlan(state: AppState, now: number): { plan: Plan; profile: Profile; at: number } | null {
-  if (state.session) return null;
+  if (state.session || state.waiting) return null;
   const lastEnd = state.history.at(-1)?.endedAt ?? 0;
   for (const plan of state.plans) {
     const profile = state.profiles.find((p) => p.id === plan.profileId);
@@ -40,7 +40,7 @@ export function upcoming(state: AppState, now: number): { profile: Profile; at: 
 }
 
 /** From the first minute to the last, breaks between rounds included. 30 for open-ended sessions. */
-export function totalMinutes(profile: Profile): number {
+export function totalMinutes(profile: Pick<Profile, "minutes" | "rounds" | "breakMinutes">): number {
   if (profile.minutes === null) return 30;
   const rounds = possibleRounds(profile.rounds, profile.minutes);
   return rounds * profile.minutes + (rounds - 1) * profile.breakMinutes;

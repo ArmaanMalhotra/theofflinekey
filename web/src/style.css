@@ -261,6 +261,13 @@ details[open] summary { margin-bottom: 8px; }
 .days-pick .on { background: var(--main); border-color: var(--main); color: var(--on-main); }
 .dialog .list { background: var(--bg); }
 
+.four { grid-template-columns: repeat(4, 1fr) !important; }
+.contents { margin: 0; display: grid; gap: 2px; }
+.contents dt { font-size: .875rem; color: var(--muted); }
+.contents dd { margin: 0 0 8px; overflow-wrap: anywhere; font-weight: 600; }
+.contents .site-list { font-weight: 400; max-height: 9em; overflow-y: auto; }
+.contents small { display: block; }
+
 /* Lists */
 .list { list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 8px 0 16px; }
 .list li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }

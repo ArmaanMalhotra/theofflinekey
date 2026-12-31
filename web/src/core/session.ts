@@ -100,7 +100,7 @@ export function startSession(
     stopRequests: 0,
     emergencyReadyAt: null,
   };
-  return { state: { ...state, session, summaryId: null, selectedProfileId: profile.id } };
+  return { state: { ...state, session, summaryId: null, selectedProfileId: state.profiles.some((p) => p.id === profile.id) ? profile.id : state.selectedProfileId } };
 }
 
 /** Brings a stored session up to date with the clock. Safe to call at any time, any number of times. */

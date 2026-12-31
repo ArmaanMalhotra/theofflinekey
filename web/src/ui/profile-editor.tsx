@@ -10,6 +10,7 @@ import type { LockLevel, Profile, SiteMode } from "../core/types";
 import { app, say, update } from "../store";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
+import { ShareProfileDialog } from "./share";
 
 const locks: { value: LockLevel; title: string; text: string }[] = [
   { value: "easy", title: "Any time", text: "One tap to confirm." },
@@ -25,6 +26,7 @@ export function ProfileEditor({ profile, onClose }: { profile: Profile | null; o
   const [draft, setDraft] = useState<Profile>(profile ?? blank);
   const [lists, setLists] = useState({ block: draft.sites.join("\n"), allow: draft.allowed.join("\n") });
   const mode = draft.siteMode;
+  const [sharing, setSharing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const set = (patch: Partial<Profile>) => setDraft({ ...draft, ...patch });
   const { rejected } = parseSites(lists[mode]);
@@ -52,8 +54,9 @@ export function ProfileEditor({ profile, onClose }: { profile: Profile | null; o
     onClose();
   };
 
+  if (sharing && profile) return <ShareProfileDialog shared={profile} onClose={onClose} />;
   return (
-    <Dialog title={profile ? `Edit ${profile.name}` : "New profile"} onClose={onClose}>
+    <Dialog key="edit" title={profile ? `Edit ${profile.name}` : "New profile"} onClose={onClose}>
       <form class="form" onSubmit={store}>
         <label>Name<input value={draft.name} maxLength={40} required onInput={(e) => set({ name: e.currentTarget.value })} /></label>
         <fieldset>
@@ -115,6 +118,7 @@ export function ProfileEditor({ profile, onClose }: { profile: Profile | null; o
           <p class="muted">Needs the free <a href="#/blocker">browser extension</a>. Without it, this list does nothing.</p>
         </details>
         <button class="button">Save</button>
+        {profile && <button type="button" class="link center" onClick={() => setSharing(true)}><Icon name="share" size={18} />Share this profile</button>}
         {profile && !only && (confirming
           ? <button type="button" class="button danger" onClick={remove}>Delete {profile.name} for good</button>
           : <button type="button" class="link center" onClick={() => setConfirming(true)}><Icon name="trash" size={18} />Delete profile</button>)}

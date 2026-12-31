@@ -129,6 +129,8 @@ export interface AppState {
   selectedProfileId: string;
   keys: KeyItem[];
   plans: Plan[];
+  /** An agreed start with someone else. */
+  waiting: { at: number; profile: Profile } | null;
   session: Session | null;
   history: SessionRecord[];
   /** When each emergency unlock was used. */

@@ -31,6 +31,7 @@ export function initialState(): AppState {
     selectedProfileId: "focus",
     keys: [],
     plans: [],
+    waiting: null,
     session: null,
     history: [],
     emergencies: [],

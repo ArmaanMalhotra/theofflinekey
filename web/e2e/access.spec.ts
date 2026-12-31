@@ -44,6 +44,18 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/#start=study");
     await check(page, "time to start");
     await button(page, "Not now").click();
+    await page.goto("/#profile=name=Maths&min=25&rounds=2&break=5&lock=key&message=Hi&sites=x.com,youtube.com");
+    await check(page, "shared profile");
+    await button(page, "No thanks").click();
+    await page.goto(`/#together=name=Maths&min=25&at=${Math.round(Date.now() / 1000) + 600}`);
+    await check(page, "invitation");
+    await button(page, "Not now").click();
+    await button(page, "Start together").click();
+    await check(page, "start together");
+    await button(page, "Make the invitation").click();
+    await page.getByText("Show a code to scan").click();
+    await check(page, "waiting to start together");
+    await button(page, "Cancel").click();
     await button(page, "With a key").click();
     await check(page, "choose a key");
     await button(page, /Write it on paper/).click();

@@ -63,6 +63,11 @@ function readPlan(p: Raw): Plan | null {
   return { id: text(p.id), profileId: text(p.profileId), days: days.sort(), time: text(p.time), answeredAt: number(p.answeredAt) };
 }
 
+function readWaiting(v: unknown): AppState["waiting"] {
+  const profile = isObject(v) && isObject(v.profile) ? readProfile(v.profile) : null;
+  return profile && isObject(v) && typeof v.at === "number" ? { at: v.at, profile } : null;
+}
+
 const span = (v: unknown) =>
   isObject(v) && typeof v.start === "number" && typeof v.end === "number" ? { start: v.start, end: v.end } : null;
 const timeOrNull = (v: unknown) => (typeof v === "number" ? v : null);
@@ -130,6 +135,7 @@ function readState(raw: Raw): AppState {
     selectedProfileId: text(raw.selectedProfileId),
     keys: unique(list(raw.keys).map(readKeyItem)),
     plans: unique(list(raw.plans).map(readPlan)),
+    waiting: readWaiting(raw.waiting),
     session: readSession(raw.session),
     history,
     emergencies: Array.isArray(raw.emergencies) ? raw.emergencies.filter((t) => typeof t === "number") : [],
@@ -147,7 +153,7 @@ function readState(raw: Raw): AppState {
  * Goes up whenever the saved data gains or changes a field (`tests/versions.test.ts` checks).
  * A tab that finds a higher number than its own is out of date: it must not write.
  */
-export const dataFormat = 3;
+export const dataFormat = 4;
 /** The last state this version wrote, without its history. Versions before 3 drop fields they don't know. */
 export const keptKey = "offlinekey.kept";
 

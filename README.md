@@ -19,6 +19,8 @@
 - **Planned times.** Pick days and a time, and your own calendar reminds you with a link straight to Start.
 - **It notices when you leave** on a phone, and asks whether you stayed focused.
 - **Profiles** for study, deep work or putting the phone down, each with its own length, strength and message.
+- **Start together.** Send a friend a link and both timers start on the same second. No accounts and no server, so neither of you sees the other's progress.
+- **Share a profile** as a link. The other person sees everything in it before adding it, and nothing of theirs changes.
 - **Insights:** streaks, milestones, a daily goal, week-by-week reviews and a 12-week calendar. Make a picture to share, export your history or back it up.
 - **Background sounds** made on your device: a low hum, rain or waves.
 - **Website blocking on a computer** with the [companion extension](extension/). Block a list or allow only a list, and open a site for five minutes if you can say why.
@@ -30,7 +32,7 @@ A web page can't block other apps on your phone. Nothing on the web can. This on
 
 ## Privacy
 
-Everything is stored in your browser. The app has no analytics and sends nothing by itself. Choosing Google Calendar for a reminder opens Google with the profile's name and time. Key codes are stored only as one-way hashes, and key links carry the code after the `#`, which browsers don't send to servers.
+Everything is stored in your browser. The app has no analytics and sends nothing by itself. Choosing Google Calendar for a reminder opens Google with the profile's name and time. A profile or invitation you share is inside the link itself. Key codes are stored only as one-way hashes, and key links carry the code after the `#`, which browsers don't send to servers.
 
 ## What's in this repo
 

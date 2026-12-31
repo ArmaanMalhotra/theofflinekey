@@ -1,6 +1,7 @@
 import { computed, signal } from "@preact/signals";
 import { comeBack, reconcile, startSession } from "./core/session";
 import { read, save, storageKey } from "./core/storage";
+import { onTimeMs, startTogether } from "./core/together";
 import type { AppState, Profile } from "./core/types";
 
 function openStorage(): Storage {
@@ -81,8 +82,10 @@ export function update(change: (state: AppState, now: number) => AppState) {
 export function tick() {
   const t = Date.now();
   now.value = t;
-  const { session: running } = app.value;
-  if (!running || outdated.value) return;
+  const { session: running, waiting } = app.value;
+  if (outdated.value) return;
+  if (waiting && !running && t >= waiting.at && t - waiting.at < onTimeMs) update((state, at) => startTogether(state, at, watching(state)));
+  if (!running) return;
   const visible = document.visibilityState === "visible";
   if (reconcile(app.value, t) !== app.value || (visible && running.hiddenSince !== null)) {
     update((state, at) => (visible ? comeBack(state, at) : state));
@@ -111,15 +114,16 @@ export function saveRepair() {
 
 export const isTouch = () => matchMedia("(pointer: coarse)").matches;
 
+const watching = ({ settings: { watch } }: AppState) => watch === "on" || (watch === "auto" && isTouch());
+
 /** Starts a session. Returns false if this profile needs a key or a timer first. */
 export function begin(chosen: Profile, options: { minutes?: number | null; intention?: string } = {}): boolean {
   let ok = true;
   update((state, at) => {
-    const { watch } = state.settings;
     const result = startSession(state, chosen, {
       now: at,
       id: crypto.randomUUID?.() ?? String(at) + Math.random(),
-      watch: watch === "on" || (watch === "auto" && isTouch()),
+      watch: watching(state),
       ...options,
     });
     ok = result.error !== "needs-key-or-timer";
