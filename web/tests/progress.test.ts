@@ -8,7 +8,7 @@ let n = 0;
 const record = (start: Date, minutes: number, patch: Partial<SessionRecord> = {}): SessionRecord => ({
   id: `r${n++}`, profileId: "focus", profileName: "Focus", icon: "key", intention: "", startedAt: start.getTime(),
   endedAt: start.getTime() + minutes * min, plannedMinutes: minutes, focusMs: minutes * min, breakMs: 0,
-  distractedMs: 0, timesLeft: 0, outcome: "completed", ...patch,
+  distractedMs: 0, timesLeft: 0, stayed: 0, outcome: "completed", ...patch,
 });
 // Tuesday 10 March 2026. US clocks went forward on Sunday the 8th.
 const now = new Date(2026, 2, 10, 20).getTime();

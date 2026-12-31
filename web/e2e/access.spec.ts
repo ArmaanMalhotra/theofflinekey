@@ -82,6 +82,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check(page, "unlock");
     await button(page, "I can't get to my key").click();
     await check(page, "emergency");
+    await button(page, "Start the minute").click();
+    await page.getByRole("button", { name: "1", exact: true }).click();
+    await check(page, "waiting puzzle");
     await button(page, "Keep going").click();
     await button(page, /^Break/).click();
     await check(page, "break");

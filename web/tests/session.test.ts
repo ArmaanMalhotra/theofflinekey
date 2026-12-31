@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialState } from "../src/core/defaults";
+import { puzzleSize, shuffled } from "../src/core/puzzle";
 import * as s from "../src/core/session";
 import type { AppState, Profile } from "../src/core/types";
 
@@ -54,6 +55,27 @@ describe("timer", () => {
     expect(state.session).toBeNull();
     expect(state.history).toEqual([]);
     expect(state.summaryId).toBeNull();
+  });
+});
+
+describe("times you stayed", () => {
+  it("counts each wait that didn't end the session", () => {
+    let state = begin({ minutes: 25, lock: "wait" });
+    state = s.cancelStop(s.requestStop(state, t0 + min));
+    state = s.requestStop(state, t0 + 5 * min);
+    expect(s.reconcile(state, t0 + 25 * min).history[0]!.stayed).toBe(2);
+    expect(s.stopSession(state, t0 + 6 * min).history[0]!.stayed).toBe(1);
+    expect(s.reconcile(begin(), t0 + 25 * min).history[0]!.stayed).toBe(0);
+  });
+});
+
+describe("the waiting puzzle", () => {
+  it("has every number once, and more of them each time", () => {
+    for (const [asked, size] of [[1, 9], [2, 12], [3, 16], [8, 16]] as const) {
+      expect(puzzleSize(asked)).toBe(size);
+      expect(shuffled(size, Math.random).sort((a, b) => a - b)).toEqual(Array.from({ length: size }, (_, i) => i + 1));
+    }
+    expect(shuffled(9, () => 0)).not.toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 });
 

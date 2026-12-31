@@ -44,7 +44,7 @@ function readRecord(r: Raw): SessionRecord | null {
     id: text(r.id), profileId: text(r.profileId), profileName: text(r.profileName, "Focus", 40), icon: icon(r.icon),
     intention: text(r.intention, "", 140), startedAt, endedAt, plannedMinutes: minutesOrNull(r.plannedMinutes),
     focusMs: within(r.focusMs), breakMs: within(r.breakMs), distractedMs: within(r.distractedMs),
-    timesLeft: Math.max(0, number(r.timesLeft)),
+    timesLeft: Math.max(0, number(r.timesLeft)), stayed: Math.max(0, number(r.stayed)),
     outcome: oneOf(r.outcome, ["completed", "ended", "key", "emergency", "limit"] as const, "ended"),
   };
 }
@@ -153,7 +153,7 @@ function readState(raw: Raw): AppState {
  * Goes up whenever the saved data gains or changes a field (`tests/versions.test.ts` checks).
  * A tab that finds a higher number than its own is out of date: it must not write.
  */
-export const dataFormat = 5;
+export const dataFormat = 6;
 /** The last state this version wrote, without its history. Versions before 3 drop fields they don't know. */
 export const keptKey = "offlinekey.kept";
 

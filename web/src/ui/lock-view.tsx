@@ -9,6 +9,7 @@ import { olderTabOpen } from "../sw-client";
 import { Dial } from "./home";
 import { Icon } from "./icons";
 import { KeyScanDialog } from "./key-dialogs";
+import { WaitPuzzle } from "./wait-puzzle";
 
 const sounds: { value: SoundName; label: string }[] = [
   { value: "off", label: "No sound" }, { value: "brown", label: "Low hum" },
@@ -124,6 +125,7 @@ function EndPanel({ session, t, onBack }: { session: Session; t: number; onBack:
           <h2>{clock(session.stopReadyAt! - t)}</h2>
           <p>Take a slow breath. Do you still want to stop?</p>
           <button class="button" onClick={onBack}>I'll keep going</button>
+          <WaitPuzzle key={session.stopRequests} requests={session.stopRequests} />
         </>
       )}
       {status === "ready" && (
@@ -162,6 +164,7 @@ function EmergencyPanel({ session, t, onBack }: { session: Session; t: number; o
         {left > 0 && readyAt === null && <button class="button quiet" onClick={() => update(s.requestEmergency)}>Start the minute</button>}
         {left > 0 && readyAt !== null && t >= readyAt && <button class="button danger" onClick={() => update(s.useEmergency)}>Unlock now</button>}
       </div>
+      {left > 0 && readyAt !== null && t < readyAt && <WaitPuzzle requests={1} />}
     </section>
   );
 }

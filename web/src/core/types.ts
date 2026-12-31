@@ -96,6 +96,8 @@ export interface SessionRecord {
   breakMs: number;
   distractedMs: number;
   timesLeft: number;
+  /** Times they started the wait to stop, then carried on. */
+  stayed: number;
   outcome: Outcome;
 }
 
