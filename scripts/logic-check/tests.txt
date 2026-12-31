@@ -1,0 +1,20 @@
+# Test files from foqosTests/ run by scripts/check-logic.sh, unchanged.
+foqosTests/ScheduledSessionDeadlineTests.swift
+foqosTests/SessionTimeCalculatorTests.swift
+# foqosTests/SessionTimerConsistencyTests.swift  (needs ProfileWidgetEntry + LiveActivityManager)
+foqosTests/WeeklySessionAggregatorTests.swift
+foqosTests/ModelRegressionTestCase.swift
+foqosTests/BlockedProfilesRegressionTests.swift
+foqosTests/BlockedProfileSessionRegressionTests.swift
+foqosTests/BlockingWarningTests.swift
+foqosTests/SoftUnblockTests.swift
+foqosTests/BreakHistoryExportTests.swift
+foqosTests/ProfileLockTests.swift
+# foqosTests/BlockedProfileDraftTests.swift  (BlockedProfileDraft needs SwiftUI strategy objects)
+foqosTests/BackgroundActionPolicyTests.swift
+foqosTests/ScheduleTakeoverTests.swift
+foqosTests/OneShotIntervalTests.swift
+foqosTests/ResetSessionTests.swift
+foqosTests/SoftUnblockClockTests.swift
+foqosTests/KeySheetTests.swift
+foqosTests/OfflineKeyLinksTests.swift

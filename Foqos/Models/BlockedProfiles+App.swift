@@ -333,7 +333,8 @@ extension BlockedProfiles {
       physicalUnblockItems: profile.physicalUnblockItems,
       schedule: profile.schedule,
       disableBackgroundStops: profile.disableBackgroundStops,
-      enableEmergencyUnblock: profile.enableEmergencyUnblock
+      enableEmergencyUnblock: profile.enableEmergencyUnblock,
+      enableHardMode: profile.enableHardMode
     )
   }
 
@@ -471,6 +472,7 @@ extension BlockedProfiles {
       domains: source.domains,
       physicalUnblockItems: source.physicalUnblockItems,
       schedule: source.schedule,
+      disableBackgroundStops: source.disableBackgroundStops,
       enableEmergencyUnblock: source.enableEmergencyUnblock,
       enableHardMode: source.enableHardMode,
       hardModeDurationInMinutes: source.hardModeDurationInMinutes

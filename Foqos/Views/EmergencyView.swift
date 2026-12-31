@@ -107,6 +107,11 @@ private struct EmergencyAccessContent: View {
             }
             .frame(height: 56)
           }
+
+          Link(destination: OfflineKeyLinks.stuckHelp) {
+            Label("Lost your key? See other ways out", systemImage: "questionmark.circle")
+              .font(.footnote)
+          }
         }
         .padding(16)
       }

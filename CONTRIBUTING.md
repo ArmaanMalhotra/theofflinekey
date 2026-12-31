@@ -27,7 +27,8 @@ what changed and how you verified the behavior, including any checks you could n
 
 Follow the repository's existing Swift conventions and update documentation when behavior changes.
 Run `make lint` (or `make lint-fix`) and `make build` before submitting. Include any environment or
-signing limitation in the pull request. See [README.md](README.md#development) for setup and commands.
+signing limitation in the pull request. Without Xcode, run `scripts/check-logic.sh` to compile and test
+the session logic. See [README.md](README.md#building) for setup and commands.
 
 Unverified reports, duplicate proposals, and contributions outside the project's scope may be closed
 without a detailed review. Contributions do not guarantee a response or acceptance.

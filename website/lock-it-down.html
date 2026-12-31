@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make it hard to cheat · The Offline Key</title>
+  <meta name="description" content="Screen Time passcode, app deletion and other ways to make blocks stick.">
+  <link rel="icon" href="/assets/app-icon-1024.png">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <nav>
+      <a class="brand" href="/"><img src="/assets/app-icon-1024.png" alt="">The Offline Key</a>
+      <a href="/support.html">Help</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="https://github.com/ArmaanMalhotra/theofflinekey">Source code</a>
+    </nav>
+  </header>
+  <main>
+
+    <h1>Make it hard to cheat</h1>
+    <p>Every Screen Time blocker, including this one, can be got around by someone determined enough. These steps close the common gaps.</p>
+
+    <h2>1. Ask a friend to set your Screen Time passcode</h2>
+    <p>The most common way around any blocker is to turn off its Screen Time access in iOS Settings. On iOS 26.4 and later, iOS can require the <strong>Screen Time passcode</strong> before that access is removed. If a friend sets that passcode and doesn't tell you, you can't switch the blocker off on impulse.</p>
+    <ol>
+      <li>On your iPhone, open <strong>Settings → Screen Time</strong>.</li>
+      <li>Tap <strong>Lock Screen Time Settings</strong> (or <em>Use Screen Time Passcode</em> on older versions).</li>
+      <li>Hand your phone to a friend and ask them to type a passcode you don't know. They'll be asked for it twice.</li>
+      <li>If iOS asks for an Apple Account for passcode recovery, let your friend decide whether to enter theirs or skip it.</li>
+      <li>Ask your friend to keep the passcode somewhere safe. You'll need it to change Screen Time settings, add apps to "Always Allowed", or remove The Offline Key's access.</li>
+    </ol>
+    <p class="note">Only do this with someone you trust, and agree how you'll get the passcode back in a real emergency. Apple's own steps are in its Screen Time support pages.</p>
+
+    <h2>2. Turn on the profile's protections</h2>
+    <ul>
+      <li><strong>Prevent App Deletion</strong>: The Offline Key can't be deleted during a session.</li>
+      <li><strong>Approved unlock tags or codes</strong> (Physical Unlocks): only your key stops the session. Siri, Shortcuts, Control Center, links and "Reset Session" can't.</li>
+      <li><strong>Require The Offline Key to Stop</strong>: Shortcuts and Control Center can't stop or pause the profile.</li>
+      <li><strong>Hard Mode</strong>: no stopping at all for a set number of minutes.</li>
+      <li><strong>Emergency unblock</strong>: turn it off for a profile if you don't want an escape hatch.</li>
+    </ul>
+
+    <h2>3. Block your escape routes</h2>
+    <ul>
+      <li>Add the <strong>App Store</strong> to the profile if you reinstall apps to get around blocks, or turn on <strong>Prevent App Installation</strong>.</li>
+      <li>Add other browsers (Chrome, Firefox) as apps, and block the websites of the apps you're avoiding.</li>
+      <li>Keep <strong>Set Automatically</strong> on in Settings → General → Date &amp; Time. The Offline Key detects some clock tricks, but not all.</li>
+    </ul>
+
+    <h2>What no blocker can stop</h2>
+    <ul>
+      <li>Another device: an iPad, a laptop or a friend's phone.</li>
+      <li>Someone who knows the Screen Time passcode.</li>
+      <li>Wiping or restoring the iPhone.</li>
+    </ul>
+    <p>The Offline Key adds friction: enough that the impulse passes. It doesn't promise to make bypassing impossible, and nothing honestly can.</p>
+
+  </main>
+  <footer class="site">
+    The Offline Key is free and open source (MIT). It is an independent fork of
+    <a href="https://github.com/foqos-community/foqos">Foqos</a> by Ali Waseem and is not affiliated with Foqos.<br>
+    Questions or bugs? <a href="https://github.com/ArmaanMalhotra/theofflinekey/issues">Open an issue on GitHub</a>.
+  </footer>
+</body>
+</html>

@@ -9,8 +9,11 @@ struct BlockedProfilePhysicalUnblockSelector: View {
   @Binding var physicalUnblockItems: [PhysicalUnblockItem]
   var disabled: Bool = false
   var disabledText: String?
+  var profileName: String = ""
 
   @State private var showingQRCodeScanner = false
+  @State private var showingAddCodeOptions = false
+  @State private var printedKeyFile: PrintedKeyFile?
   @State private var showingRenamePrompt = false
   @State private var showingError = false
   @State private var errorMessage = ""
@@ -50,7 +53,7 @@ struct BlockedProfilePhysicalUnblockSelector: View {
           items: qrItems,
           emptyButtonTitle: "Set",
           addButtonTitle: "Add Code",
-          onAdd: { showingQRCodeScanner = true }
+          onAdd: { showingAddCodeOptions = true }
         )
       }.padding(0)
 
@@ -78,6 +81,16 @@ struct BlockedProfilePhysicalUnblockSelector: View {
       Button("OK") {}
     } message: {
       Text(errorMessage)
+    }
+    .confirmationDialog("Add a code", isPresented: $showingAddCodeOptions) {
+      Button("Scan a Code") { showingQRCodeScanner = true }
+      Button("Print a New Key") { addPrintedKey() }
+      Button("Cancel", role: .cancel) {}
+    } message: {
+      Text("Scan a QR code or barcode you already have, or make a new key to print on paper.")
+    }
+    .sheet(item: $printedKeyFile) { file in
+      PrintedKeyShareView(file: file)
     }
     .sheet(isPresented: $showingQRCodeScanner) {
       BlockingStrategyActionView(
@@ -272,6 +285,32 @@ struct BlockedProfilePhysicalUnblockSelector: View {
     )
   }
 
+  private func addPrintedKey() {
+    let code = KeySheet.makeKeyCode()
+    let name = profileName.trimmingCharacters(in: .whitespacesAndNewlines)
+    let title = name.isEmpty ? "This profile" : name
+    guard let pdf = KeySheet.pdf(profileName: title, code: code) else {
+      showError("Couldn't make the key sheet. Please try again.")
+      return
+    }
+
+    let safeName = title.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined()
+    let url = FileManager.default.temporaryDirectory
+      .appendingPathComponent("Offline Key - \(safeName).pdf")
+    do {
+      try pdf.write(to: url, options: .atomic)
+    } catch {
+      showError("Couldn't save the key sheet. Please try again.")
+      return
+    }
+
+    let printedCount = qrItems.filter { KeySheet.isKeySheetCode($0.codeValue) }.count
+    physicalUnblockItems.append(
+      PhysicalUnblockItem(name: "Printed key \(printedCount + 1)", type: .qrCode, codeValue: code)
+    )
+    printedKeyFile = PrintedKeyFile(url: url, profileName: title)
+  }
+
   private func removeItem(_ id: UUID) {
     physicalUnblockItems.removeAll { $0.id == id }
   }
@@ -306,6 +345,59 @@ struct BlockedProfilePhysicalUnblockSelector: View {
   private func showError(_ message: String) {
     errorMessage = message
     showingError = true
+  }
+}
+
+private struct PrintedKeyFile: Identifiable {
+  let id = UUID()
+  let url: URL
+  let profileName: String
+}
+
+private struct PrintedKeyShareView: View {
+  @Environment(\.dismiss) private var dismiss
+  @EnvironmentObject private var themeManager: ThemeManager
+
+  let file: PrintedKeyFile
+
+  var body: some View {
+    NavigationStack {
+      VStack(spacing: 20) {
+        Image(systemName: "printer")
+          .font(.system(size: 44))
+          .foregroundStyle(themeManager.themeColor)
+          .accessibilityHidden(true)
+
+        Text("Your new key is ready")
+          .font(.title2)
+          .fontWeight(.semibold)
+
+        Text(
+          "The sheet has four copies of the same code. Print it, cut out the cards and keep them "
+            + "out of reach. Save the profile to start using this key."
+        )
+        .font(.body)
+        .multilineTextAlignment(.center)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+
+        ShareLink(item: file.url, preview: SharePreview("Offline Key – \(file.profileName)")) {
+          Label("Print or Share Key Sheet", systemImage: "square.and.arrow.up")
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(themeManager.themeColor)
+            .foregroundStyle(.white)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+      }
+      .padding()
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Done") { dismiss() }
+        }
+      }
+    }
+    .presentationDetents([.medium])
   }
 }
 

@@ -8,6 +8,8 @@ import Foundation
 enum OfflineKeyLinks {
   static let website = URL(string: "https://theofflinekey.com")!
   static let helpCenter = URL(string: "https://theofflinekey.com/support.html")!
+  /// The "I'm stuck" section of the help page: spare keys, emergency unblocks, last resorts.
+  static let stuckHelp = URL(string: "https://theofflinekey.com/support.html#stuck")!
   static let privacyPolicy = URL(string: "https://theofflinekey.com/privacy.html")!
   static let sourceCode = URL(string: "https://github.com/ArmaanMalhotra/theofflinekey")!
   static let upstreamFoqos = URL(string: "https://github.com/foqos-community/foqos")!

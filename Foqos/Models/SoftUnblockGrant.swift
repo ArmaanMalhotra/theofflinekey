@@ -24,8 +24,11 @@ struct SoftUnblockGrant: Codable, Equatable, Identifiable {
   let createdAt: Date
   let expiresAt: Date
 
+  /// A grant also counts as expired if the clock reads more than a minute before it was
+  /// created. That means the clock was set forward to get a long grant and then set back, and
+  /// the grant must not last for the extra time.
   func isExpired(at date: Date = Date()) -> Bool {
-    expiresAt <= date
+    expiresAt <= date || date < createdAt.addingTimeInterval(-60)
   }
 }
 

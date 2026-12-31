@@ -65,6 +65,9 @@ enum SoftUnblockGrantStore {
       session.sessionId == grant.sessionId,
       session.profileId == grant.profileId,
       session.remainingUnblockCount > 0,
+      // A clock that reads before the current allowance window started was set back after
+      // being moved forward to refill the allowance. Don't let that refill be used.
+      grant.createdAt >= session.allowanceWindowStartedAt.addingTimeInterval(-60),
       let grantData = try? JSONEncoder().encode(grant)
     else {
       return false

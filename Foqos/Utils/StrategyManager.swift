@@ -129,6 +129,12 @@ class StrategyManager: ObservableObject {
       return
     }
 
+    guard !expiredSession.resetNeedsApprovedKey else {
+      errorMessage = BackgroundActionPolicy.stopMessage(
+        for: .approvedKeyRequired, profileName: expiredSession.blockedProfile.name)
+      return
+    }
+
     guard expiredSession.canResetExpiredCountdown() else {
       _ = canStopDuringHardMode(expiredSession)
       return
@@ -287,8 +293,16 @@ class StrategyManager: ObservableObject {
           return
         }
 
+        if let refusal = BackgroundActionPolicy.timedStartRefusal(
+          strategyId: profile.blockingStrategyId, profileName: profile.name)
+        {
+          self.errorMessage = refusal
+          return
+        }
+
         if let strategyTimerData = StrategyTimerData.toData(
-          from: StrategyTimerData(durationInMinutes: duration, hideStopButton: false)
+          from: StrategyTimerData.forShortcutStart(
+            durationInMinutes: duration, existing: profile.strategyData)
         ) {
           profile.strategyData = strategyTimerData
           profile.updatedAt = Date()
@@ -399,6 +413,19 @@ class StrategyManager: ObservableObject {
       throw PauseActiveSessionError.breakActive(profileName: profileName)
     }
 
+    // A pause lifts every shield, so it gets the same protection as a stop.
+    switch BackgroundActionPolicy.refusal(
+      disableBackgroundStops: profile.disableBackgroundStops,
+      approvedItems: profile.physicalUnblockItems)
+    {
+    case .backgroundStopsDisabled:
+      throw PauseActiveSessionError.backgroundStopsDisabled(profileName: profileName)
+    case .approvedKeyRequired:
+      throw PauseActiveSessionError.approvedKeyRequired(profileName: profileName)
+    case nil:
+      break
+    }
+
     do {
       try schedulePause(profile)
     } catch {
@@ -455,6 +482,15 @@ class StrategyManager: ObservableObject {
         return
       }
 
+      if BackgroundActionPolicy.refusal(
+        disableBackgroundStops: false, approvedItems: profile.physicalUnblockItems)
+        == .approvedKeyRequired
+      {
+        self.errorMessage = BackgroundActionPolicy.stopMessage(
+          for: .approvedKeyRequired, profileName: profile.name)
+        return
+      }
+
       guard canStopDuringHardMode(localActiveSession) else { return }
 
       let _ = manualStrategy.stopBlocking(
@@ -478,6 +514,11 @@ class StrategyManager: ObservableObject {
 
     // Do not allow emergency unblocks if there is no active session
     guard let activeSession = getActiveSession(context: context) else {
+      return
+    }
+
+    // The button is hidden for these profiles; refuse here too so no other caller can use it.
+    guard activeSession.blockedProfile.enableEmergencyUnblock else {
       return
     }
 
@@ -921,6 +962,14 @@ class StrategyManager: ObservableObject {
   func resetBlockingState(context: ModelContext) {
     guard !isBlocking else {
       print("Cannot reset blocking state while a profile is active")
+      return
+    }
+
+    // isBlocking can be stale: a schedule may have started while Settings was open.
+    // Check the stored sessions (including ones the Screen Time extension started) again.
+    if getActiveSession(context: context) != nil {
+      loadActiveSession(context: context)
+      errorMessage = "A session is active, so blocking isn't stuck. Stop the session instead."
       return
     }
 

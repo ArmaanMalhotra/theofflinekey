@@ -62,7 +62,16 @@ index = f"""
     <ul>
       <li>An iPhone running iOS 18.5 or later.</li>
       <li>For NFC: an iPhone XS or newer, plus any NTAG213 or NTAG215 sticker (about $0.30 each online).</li>
-      <li>For QR codes: just the camera.</li>
+      <li>For QR codes: just the camera, and a printer or any barcode you own. See <a href="/keys-without-nfc.html">Make a key without NFC</a>.</li>
+    </ul>
+
+    <h2>Why The Offline Key</h2>
+    <ul>
+      <li><strong>No gadget to buy.</strong> Physical-key blockers sell their key for $39–59. Here the key is a 30-cent sticker or a sheet of paper.</li>
+      <li><strong>No subscription, ever.</strong> No premium tier and no in-app purchases.</li>
+      <li><strong>Nothing leaves your phone.</strong> No account, no analytics, no ad tracking. The App Store label is "Data Not Collected".</li>
+      <li><strong>Hard to wriggle out of.</strong> A profile locked to your key can't be stopped from Siri, Shortcuts, Control Center or a copied link. See <a href="/lock-it-down.html">Make it hard to cheat</a>.</li>
+      <li><strong>Open source.</strong> Every feature is in the public code, which anyone can check.</li>
     </ul>
 """
 
@@ -79,10 +88,11 @@ support = f"""
 
     <h2>NFC tags</h2>
     <p>Any NTAG213, NTAG215 or NTAG216 sticker works. You can also use some cards you already have, such as transit cards. In a profile you can write the profile's link onto a blank tag, or simply scan an existing tag to use its built-in ID.</p>
-    <p class="note">If a tag is configured as an <strong>approved unlock tag</strong>, only that tag can stop the profile. Scanning other tags, or opening the profile's link from elsewhere, will not stop it.</p>
+    <p class="note">If a tag is configured as an <strong>approved unlock tag</strong>, only that tag can stop the profile. Other tags, the profile's link opened from elsewhere, Siri, Shortcuts, Control Center and "Reset Session" can't stop or pause it.</p>
+    <p><strong>The strongest key is a blank tag.</strong> If you scan a tag that has nothing written on it, the app remembers the tag's built-in hardware ID, which can't be copied into a link or a photo. A tag with the profile's link written on it, or a QR code, still works, but anyone who copies that link or photographs the code has a copy of your key.</p>
 
     <h2>QR codes and barcodes</h2>
-    <p>Each profile can show its own QR code. Print it, or scan any barcode you own (a book, a product box). Scan the same code again to stop.</p>
+    <p>Each profile can show its own QR code. Print it, or scan any barcode you own (a book, a product box). Scan the same code again to stop. No NFC tags? See <a href="/keys-without-nfc.html">Make a key without NFC</a>.</p>
 
     <h2>Blocking strategies</h2>
     <table>
@@ -107,14 +117,28 @@ support = f"""
     <p>Open the app once, then say things like "Start Work in Offline Key" or "Stop my session in Offline Key". In the Shortcuts app you can build an NFC automation: <em>Automation → New → NFC</em>, scan the tag, choose <em>Run Immediately</em>, and add the "Check if Offline Key Session is Active", "Start Offline Key Profile" and "Stop Offline Key Profile" actions inside an If block.</p>
     <p class="note">Want sessions to stop <em>only</em> inside the app? Turn on <strong>Require The Offline Key to Stop</strong> in the profile. Shortcuts, widgets and Control Center can then no longer stop it.</p>
 
+    <h2 id="stuck">I'm stuck</h2>
+    <p><strong>Lost your key, or can't stop a session?</strong> Try these in order.</p>
+    <ol>
+      <li><strong>Use a spare key.</strong> Any tag or code listed under the profile's <em>Physical Unlocks</em> works: another card from your printed key sheet, a copy a friend holds, or a second sticker. Without approved items, NFC and QR profiles stop with the same tag or code that started them.</li>
+      <li><strong>Wait it out.</strong> Timer and schedule sessions end on their own. The session screen shows when.</li>
+      <li><strong>Emergency unblock.</strong> On the session screen, tap <em>Emergency</em>. You get three every four weeks. It's hidden on profiles where you turned emergency unblocks off.</li>
+      <li><strong>Last resort, outside the app.</strong> iOS lets you remove an app's Screen Time access in iOS Settings → Screen Time. If a Screen Time passcode is set, iOS may ask for it first (this is why a friend should agree how to give it back in a real emergency). What happens to the blocks after that is up to iOS, so check that your apps open again.</li>
+    </ol>
+    <p><strong>Apps are blocked but no session is running:</strong> open Settings in the app and tap <em>Fix Stuck Blocking</em>. It only appears when no session is active, and it keeps your profiles and history.</p>
+    <p><strong>A timer finished but the session is still running:</strong> open the app. If the session screen shows <em>Reset Session</em>, tap it to end the session. It isn't offered on profiles with approved unlock items (one of those keys always stops the session) or while Hard Mode still has time to run.</p>
+
     <h2>Troubleshooting</h2>
     <ul>
       <li><strong>Apps stay blocked after a session ends:</strong> open Settings in the app and use <em>Fix Stuck Blocking</em>.</li>
       <li><strong>A schedule didn't start:</strong> iOS sometimes skips background schedules, especially if other blocking apps are installed. Open the app to resync, and avoid running several blockers at once.</li>
-      <li><strong>Timers end at midnight:</strong> this is a known limitation of Apple's timer system. Use a schedule for sessions that cross midnight.</li>
+      <li><strong>Timers that cross midnight:</strong> The Offline Key schedules them with the full date, so an evening timer keeps running past midnight. (Foqos, which this app is based on, cut them off at 23:59.) If one still ends early, please report it on GitHub.</li>
       <li><strong>The NFC scanner won't read a tag:</strong> hold the top edge of the iPhone against the tag for a second. Phone cases with metal or magnets can interfere.</li>
       <li><strong>I can't block Settings:</strong> see <a href="/blocking-native-apps.html">Blocking Safari &amp; Settings</a>.</li>
     </ul>
+
+    <h2>Making it hard to cheat</h2>
+    <p>See <a href="/lock-it-down.html">Make it hard to cheat</a>. It covers giving a friend your Screen Time passcode, preventing app deletion and what no blocker can stop.</p>
 
     <h2>Is it really free?</h2>
     <p>Yes. The Offline Key has no subscription, ads, in-app purchases, analytics or account. It is open source under the MIT License, so anyone can check the code.</p>
@@ -138,7 +162,82 @@ native = """
       <li>In iOS Settings → Screen Time, set a <strong>Screen Time passcode</strong> and ask a friend to type it so you don't know it. On iOS 26.4 and later, this passcode can be required before an app's Screen Time access is removed.</li>
       <li>Block the App Store and Shortcuts during sessions if you use them to get around blocks.</li>
     </ol>
+    <p>More steps are in <a href="/lock-it-down.html">Make it hard to cheat</a>.</p>
     <p class="note">No self-imposed blocker is impossible to bypass. The Offline Key works by adding friction, not by locking you out completely.</p>
+"""
+
+keys = """
+    <h1>Make a key without NFC</h1>
+    <p>You don't need NFC stickers. Anything with a QR code or barcode can be your key, and paper is free.</p>
+
+    <h2>Option 1: print a key sheet</h2>
+    <ol>
+      <li>Open the profile, go to <strong>Physical Unlocks</strong>, and under QR/Barcode tap <strong>Set</strong> (or <strong>Add Code</strong>).</li>
+      <li>Choose <strong>Print a New Key</strong>. The app makes a random code, adds it to the profile as "Printed key 1", and opens a one-page sheet with four copies of the code.</li>
+      <li>Tap <strong>Print or Share Key Sheet</strong>. Choose a <strong>QR code</strong> strategy for the profile, such as "Manual + QR", then save it.</li>
+      <li>Cut out the cards. Keep one somewhere inconvenient, give one to a friend, and keep a spare somewhere safe.</li>
+    </ol>
+    <p>With a QR strategy, only codes from that sheet (and any other approved QR codes) can stop the profile by scanning. To retire a sheet, delete its "Printed key" entry from Physical Unlocks.</p>
+
+    <h2>Option 2: print the profile's QR code</h2>
+    <ol>
+      <li>Open the profile in The Offline Key and tap the QR code button.</li>
+      <li>Tap <strong>Share QR code</strong> and print it, or save it and print it later.</li>
+      <li>Choose a <strong>QR code</strong> strategy for the profile, such as "Manual + QR" (start in the app, stop only by scanning).</li>
+      <li>Put the printout somewhere inconvenient: another room, the hallway, your car.</li>
+    </ol>
+
+    <h2>Option 3: use a barcode you already own</h2>
+    <p>A cereal box, a book's ISBN or a loyalty card all work. Choose a QR strategy, start the profile, and scan the barcode. To lock it to that one barcode, add it as an <strong>approved unlock code</strong> in the profile's Physical Unlocks section, so other codes won't stop it.</p>
+
+    <h2>Tips that make a paper key work</h2>
+    <ul>
+      <li><strong>Distance beats willpower.</strong> A key in another room works better than any countdown or breathing screen, because getting up breaks the reflex.</li>
+      <li><strong>Give a copy to a friend</strong> for real accountability: they hold the only key, and you ask them for it.</li>
+      <li><strong>Laminate it</strong>, or tape it inside a cupboard door, so it lasts.</li>
+      <li><strong>Keep a spare somewhere safe.</strong> If you lose every key, an emergency unblock (if the profile allows it) is the only way out.</li>
+      <li><strong>Remember: a photo of the code is a copy of the key.</strong> For a key that can't be copied, use a blank NFC sticker (about $0.30).</li>
+    </ul>
+"""
+
+lockdown = """
+    <h1>Make it hard to cheat</h1>
+    <p>Every Screen Time blocker, including this one, can be got around by someone determined enough. These steps close the common gaps.</p>
+
+    <h2>1. Ask a friend to set your Screen Time passcode</h2>
+    <p>The most common way around any blocker is to turn off its Screen Time access in iOS Settings. On iOS 26.4 and later, iOS can require the <strong>Screen Time passcode</strong> before that access is removed. If a friend sets that passcode and doesn't tell you, you can't switch the blocker off on impulse.</p>
+    <ol>
+      <li>On your iPhone, open <strong>Settings → Screen Time</strong>.</li>
+      <li>Tap <strong>Lock Screen Time Settings</strong> (or <em>Use Screen Time Passcode</em> on older versions).</li>
+      <li>Hand your phone to a friend and ask them to type a passcode you don't know. They'll be asked for it twice.</li>
+      <li>If iOS asks for an Apple Account for passcode recovery, let your friend decide whether to enter theirs or skip it.</li>
+      <li>Ask your friend to keep the passcode somewhere safe. You'll need it to change Screen Time settings, add apps to "Always Allowed", or remove The Offline Key's access.</li>
+    </ol>
+    <p class="note">Only do this with someone you trust, and agree how you'll get the passcode back in a real emergency. Apple's own steps are in its Screen Time support pages.</p>
+
+    <h2>2. Turn on the profile's protections</h2>
+    <ul>
+      <li><strong>Prevent App Deletion</strong>: The Offline Key can't be deleted during a session.</li>
+      <li><strong>Approved unlock tags or codes</strong> (Physical Unlocks): only your key stops the session. Siri, Shortcuts, Control Center, links and "Reset Session" can't.</li>
+      <li><strong>Require The Offline Key to Stop</strong>: Shortcuts and Control Center can't stop or pause the profile.</li>
+      <li><strong>Hard Mode</strong>: no stopping at all for a set number of minutes.</li>
+      <li><strong>Emergency unblock</strong>: turn it off for a profile if you don't want an escape hatch.</li>
+    </ul>
+
+    <h2>3. Block your escape routes</h2>
+    <ul>
+      <li>Add the <strong>App Store</strong> to the profile if you reinstall apps to get around blocks, or turn on <strong>Prevent App Installation</strong>.</li>
+      <li>Add other browsers (Chrome, Firefox) as apps, and block the websites of the apps you're avoiding.</li>
+      <li>Keep <strong>Set Automatically</strong> on in Settings → General → Date &amp; Time. The Offline Key detects some clock tricks, but not all.</li>
+    </ul>
+
+    <h2>What no blocker can stop</h2>
+    <ul>
+      <li>Another device: an iPad, a laptop or a friend's phone.</li>
+      <li>Someone who knows the Screen Time passcode.</li>
+      <li>Wiping or restoring the iPhone.</li>
+    </ul>
+    <p>The Offline Key adds friction: enough that the impulse passes. It doesn't promise to make bypassing impossible, and nothing honestly can.</p>
 """
 
 privacy = f"""
@@ -158,7 +257,7 @@ privacy = f"""
       <li><strong>Profiles and settings</strong>: names, chosen strategies, timers, schedules and website lists.</li>
       <li><strong>Session history</strong>: when sessions and breaks started and ended, used for your streaks and insights.</li>
       <li><strong>App selections</strong>: Apple's Screen Time system gives the app anonymous tokens for the apps you choose. The app cannot see which apps they are, and the tokens only work on your device.</li>
-      <li><strong>Tags and codes</strong>: the ID or link of NFC tags and the text of QR codes or barcodes you register, so the app can recognise them.</li>
+      <li><strong>Tags and codes</strong>: the ID or link of NFC tags and the text of QR codes or barcodes you register, so the app can recognize them.</li>
     </ul>
     <p>This data is stored in the app's private storage on your iPhone and is shared only with the app's own widgets and extensions. Deleting the app deletes it.</p>
 
@@ -213,6 +312,8 @@ for name, title, body, desc in [
     ("support.html", "Help Center · The Offline Key", support, "Setup guides and answers for The Offline Key."),
     ("blocking-native-apps.html", "Blocking Safari & Settings · The Offline Key", native, "What The Offline Key can and cannot block on iPhone."),
     ("privacy.html", "Privacy Policy · The Offline Key", privacy, "The Offline Key collects no personal data."),
+    ("keys-without-nfc.html", "Make a key without NFC · The Offline Key", keys, "Use a printed QR code or any barcode as your Offline Key."),
+    ("lock-it-down.html", "Make it hard to cheat · The Offline Key", lockdown, "Screen Time passcode, app deletion and other ways to make blocks stick."),
     ("404.html", "The Offline Key", notfound, "The Offline Key"),
 ]:
     (out / name).write_text(page(title, body, desc))

@@ -9,11 +9,19 @@ enum BlockingWarning {
   ) -> DateComponents? {
     var remaining = duration
     if let intervalEnd {
-      // One-shot Screen Time timers use a clamped wall-clock end, with second precision.
-      guard let hour = intervalEnd.hour, let minute = intervalEnd.minute,
-        let end = calendar.date(
+      // One-shot Screen Time timers end at a wall-clock time with second precision. Ends with a
+      // date (used since timers may cross midnight) are read as that full date; older time-only
+      // ends are taken as today.
+      let end: Date?
+      if intervalEnd.year != nil, intervalEnd.month != nil, intervalEnd.day != nil {
+        end = calendar.date(from: intervalEnd)
+      } else if let hour = intervalEnd.hour, let minute = intervalEnd.minute {
+        end = calendar.date(
           bySettingHour: hour, minute: minute, second: intervalEnd.second ?? 0, of: now)
-      else { return nil }
+      } else {
+        end = nil
+      }
+      guard let end else { return nil }
       remaining = min(
         duration, end.timeIntervalSinceReferenceDate - floor(now.timeIntervalSinceReferenceDate))
     }

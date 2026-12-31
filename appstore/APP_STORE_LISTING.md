@@ -34,7 +34,7 @@ Character limits are Apple's.
 
 ### Promotional text (≤170, can change any time without review)
 ```
-Free forever: no subscription, no ads, no account, no tracking. Tap any cheap NFC sticker or scan a QR code to lock away the apps that steal your time.
+No $59 gadget, no subscription, no tracking. Your key is a 30-cent NFC sticker or a printed QR code. Tap it to lock away the apps that steal your time.
 ```
 
 ### Description (≤4000)
@@ -43,21 +43,27 @@ The Offline Key is a physical key for your phone.
 
 Stick a cheap NFC tag on your desk, by your bed or by the front door. Tap your iPhone on it and the apps and websites you choose are locked. To get them back, you have to walk back to the tag. That small bit of friction is enough to break the habit of reaching for your phone.
 
+NO GADGET TO BUY
+• Any NFC sticker works (about 30 cents), or print a QR code on paper
+• Use a barcode you already own, such as a book or a cereal box
+• Give a key to a friend, or leave it in another room
+
 FREE, PRIVATE AND OPEN SOURCE
-• No subscription, no ads, no in-app purchases
+• No subscription, no premium tier, no ads, no in-app purchases
 • No account and no tracking: everything stays on your iPhone
 • The full source code is public on GitHub
 
 MANY WAYS TO LOCK AND UNLOCK
 • NFC tags: tap to start, tap the same tag to stop
-• QR codes and barcodes: print one or use any barcode you own
-• Timers: block for a set time, with an optional tag to end early
+• QR codes and barcodes: print a ready-made key sheet from the app, or use any barcode you own
+• Timers: block for a set time, even overnight, with an optional tag to end early
 • Schedules: block automatically every day
 • Pause and temporary access: allow a short, limited break without ending your session
 • Siri, Shortcuts, widgets and Control Center
 
 BUILT TO STICK
-• Approved unlock tags: only your chosen tag can end a session
+• Approved unlock tags: only your chosen tag can end a session. Siri, Shortcuts, Control Center and copied links can't
+• A scheduled profile can't replace a locked session
 • Hard Mode: no stopping for a minimum time
 • Prevent app deletion and new app installs during a session
 • Limited emergency unblocks for real emergencies
@@ -77,7 +83,7 @@ NFC features need an iPhone XS or later and an NFC sticker such as NTAG213. QR c
 
 ### Keywords (≤100, comma-separated, no spaces after commas)
 ```
-nfc,app blocker,screen time,focus,block apps,digital detox,qr,dumbphone,study,productivity
+nfc,app blocker,screen time,focus,block apps,digital detox,qr,dumbphone,study,phone addiction
 ```
 Don't add other apps' names (e.g. Brick, Opal, Foqos). Guideline 2.3.7 forbids it.
 

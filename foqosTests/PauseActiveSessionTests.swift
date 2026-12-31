@@ -59,6 +59,52 @@ final class PauseActiveSessionTests: XCTestCase {
     XCTAssertEqual(scheduledProfileId, profile.id)
   }
 
+  func testPauseShortcutRefusesProfilesThatNeedAnApprovedKey() throws {
+    let context = try makeContext()
+    let profile = try makeActiveSession(
+      strategyId: NFCPauseTimerBlockingStrategy.id,
+      context: context
+    ).blockedProfile
+    profile.physicalUnblockItems = [
+      PhysicalUnblockItem(name: "Desk", type: .nfc, codeValue: "desk-tag")
+    ]
+    try context.save()
+    var didSchedule = false
+
+    XCTAssertThrowsError(
+      try StrategyManager().pauseActiveSessionFromBackground(
+        context: context,
+        schedulePause: { _ in didSchedule = true }
+      )
+    ) {
+      XCTAssertEqual(
+        $0 as? PauseActiveSessionError, .approvedKeyRequired(profileName: profile.name))
+    }
+    XCTAssertFalse(didSchedule)
+  }
+
+  func testPauseShortcutRefusesProfilesWithBackgroundStopsDisabled() throws {
+    let context = try makeContext()
+    let profile = try makeActiveSession(
+      strategyId: QRPauseTimerBlockingStrategy.id,
+      context: context
+    ).blockedProfile
+    profile.disableBackgroundStops = true
+    try context.save()
+    var didSchedule = false
+
+    XCTAssertThrowsError(
+      try StrategyManager().pauseActiveSessionFromBackground(
+        context: context,
+        schedulePause: { _ in didSchedule = true }
+      )
+    ) {
+      XCTAssertEqual(
+        $0 as? PauseActiveSessionError, .backgroundStopsDisabled(profileName: profile.name))
+    }
+    XCTAssertFalse(didSchedule)
+  }
+
   func testQRPauseStrategySchedulesPause() throws {
     let context = try makeContext()
     let profile = try makeActiveSession(

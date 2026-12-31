@@ -11,7 +11,8 @@ Apple must approve the Family Controls entitlement before the app can go to Test
 | 1 | `com.theofflinekey.app` | The main app |
 | 2 | `com.theofflinekey.app.DeviceMonitor` | Device Activity Monitor extension: ends timers, breaks and schedules |
 | 3 | `com.theofflinekey.app.ShieldAction` | Shield Action extension: handles the button on the blocking screen |
-| 4 | `com.theofflinekey.app.ShieldConfig` | Shield Configuration extension: draws the blocking screen |
+
+**Not needed:** `com.theofflinekey.app.ShieldConfig` (it draws the blocking screen) and `com.theofflinekey.app.Widget`. Their entitlements files only contain App Groups, not Family Controls, which is the same as upstream Foqos. Only request them if Xcode or Apple asks.
 
 The bundle IDs must already exist in Certificates, Identifiers & Profiles. Opening the project in Xcode with automatic signing creates them on the first build. You can also create them by hand under Identifiers → +.
 
@@ -35,7 +36,7 @@ Source code: https://github.com/ArmaanMalhotra/theofflinekey
 **For extension requests, add one line:**
 - DeviceMonitor: `This bundle ID is the app's Device Activity Monitor extension, which re-applies or removes shields when a timer, break or schedule interval ends.`
 - ShieldAction: `This bundle ID is the app's Shield Action extension, which handles the buttons on the blocking screen (e.g. temporary access).`
-- ShieldConfig: `This bundle ID is the app's Shield Configuration extension, which customises the blocking screen shown over restricted apps.`
+- ShieldConfig (only if Apple asks for it): `This bundle ID is the app's Shield Configuration extension, which customises the blocking screen shown over restricted apps.`
 
 ## After approval
 

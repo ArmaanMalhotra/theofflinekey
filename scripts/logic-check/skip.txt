@@ -1,0 +1,7 @@
+# Individual tests (Class.method) that can't run on the stand-ins, with the reason.
+ScheduledSessionDeadlineTests.testGivenLateScheduleStart_WhenCalculatingDeadline_ThenUseConfiguredEnd  # needs LiveActivityManager (ActivityKit)
+BlockingWarningTests.testGivenExistingProfile_WhenSavingWarningPreference_ThenKeepsScheduleAgeAndSharesOptIn  # needs BlockedProfileDraft (SwiftUI)
+BlockingWarningTests.testOnlyAnUnexpiredGrantInTheSameSessionProducesAnEndWarning  # needs DeviceActivityMonitorExtension
+BlockingWarningTests.testOnlyTheActiveBreakOrPauseProducesAnEndWarning  # needs DeviceActivityMonitorExtension
+ProfileLockTests.testGivenLockedProfile_WhenMutatingWithoutUnlock_ThenNothingChanges  # needs BlockedProfileDraft (SwiftUI)
+ProfileLockTests.testGivenUnlockedProfile_WhenSavingDraft_ThenSettingsPersist  # needs BlockedProfileDraft (SwiftUI)

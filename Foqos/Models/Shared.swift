@@ -54,6 +54,8 @@ enum SharedData {
 
     var disableBackgroundStops: Bool?
     var enableEmergencyUnblock: Bool?
+    // Read by the Screen Time extension so a schedule can't replace a Hard Mode session.
+    var enableHardMode: Bool? = nil
   }
 
   struct CompletedBreak: Codable, Equatable {
@@ -211,6 +213,19 @@ enum SharedData {
     activeSharedSession?.breakEndTime = date
   }
 
+  /// How much break time to charge for a break that ran from `start` to `end`.
+  ///
+  /// If the clock reads more than a minute earlier than when the break started, it was set back
+  /// during the break, so the rest of the allowance is charged. Otherwise setting the clock back
+  /// would refund the break. Small corrections (under a minute) charge nothing extra.
+  static func breakTimeToCharge(
+    start: Date, end: Date, alreadyUsed: TimeInterval, totalAllowance: TimeInterval
+  ) -> TimeInterval {
+    let elapsed = end.timeIntervalSince(start)
+    guard elapsed >= -60 else { return max(0, totalAllowance - alreadyUsed) }
+    return max(0, elapsed)
+  }
+
   static func setUsedBreakDurationInSeconds(_ duration: TimeInterval) {
     activeSharedSession?.usedBreakDurationInSeconds = duration
   }
@@ -220,8 +235,10 @@ enum SharedData {
     guard var session = activeSharedSession else { return }
 
     if allowMultipleBreaks, let breakStartTime = session.breakStartTime {
-      let activeBreakDuration = max(0, date.timeIntervalSince(breakStartTime))
       let existingUsedDuration = session.usedBreakDurationInSeconds ?? 0
+      let activeBreakDuration = breakTimeToCharge(
+        start: breakStartTime, end: date, alreadyUsed: existingUsedDuration,
+        totalAllowance: totalAllowanceInSeconds)
       session.usedBreakDurationInSeconds = min(
         totalAllowanceInSeconds,
         existingUsedDuration + activeBreakDuration
