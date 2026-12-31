@@ -16,7 +16,7 @@
 - **Three strengths.** End any time, end after a wait that grows each time you ask, or end only with your key.
 - **A way out.** Three emergency unlocks every four weeks, each after a one-minute wait.
 - **Rounds and breaks.** Run 4 × 25 minutes with breaks that start by themselves, or take one break allowance whenever you like.
-- **Planned times.** Pick days and a time, and your own calendar reminds you with a link straight to Start.
+- **Planned times.** Pick days and a time, and your own calendar reminds you with a link straight to Start. On a computer with the website blocker, a session can start by itself, even with the page closed.
 - **It notices when you leave** on a phone, and asks whether you stayed focused.
 - **Profiles** for study, deep work or putting the phone down, each with its own length, strength and message.
 - **Start together.** Send a friend a link and both timers start on the same second. No accounts and no server, so neither of you sees the other's progress.

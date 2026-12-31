@@ -1,9 +1,9 @@
 import { effect } from "@preact/signals";
 import { clock } from "./core/format";
-import { duePlan } from "./core/plans";
+import { autoLateMs, duePlan } from "./core/plans";
 import { elapsedMs, leave, remainingMs, roundNumber } from "./core/session";
 import { chime, playSound } from "./platform/sound";
-import { exitFullscreen, keepAwake, notify } from "./platform/device";
+import { blockerStarts, exitFullscreen, keepAwake, notify } from "./platform/device";
 import { app, now, session, tick, update } from "./store";
 import { reloading } from "./sw-client";
 
@@ -14,7 +14,7 @@ export function runEffects() {
     const current = session.value;
     const { settings } = app.value;
     const ended = previous !== null && current === null;
-    const startedTogether = previous === null && current?.id.startsWith("together-");
+    const startedItself = previous === null && current && /^(together|plan)-/.test(current.id) && Date.now() - current.startedAt < autoLateMs;
     const breakOver = previous?.currentBreak && current && !current.currentBreak;
     if (ended) {
       const record = app.value.history.at(-1);
@@ -24,7 +24,10 @@ export function runEffects() {
         if (settings.notify) void notify("Session finished", `${record.profileName} is done. Nice work.`);
       }
     }
-    if (startedTogether && settings.chime) chime();
+    if (startedItself) {
+      if (settings.chime) chime();
+      if (settings.notify) void notify(`${current.profileName} has started`, "It started by itself, as planned.");
+    }
     if (breakOver) {
       if (settings.chime) chime();
       if (settings.notify) void notify("Break's over", current.rounds > 1 ? `${current.profileName}, round ${roundNumber(current)} of ${current.rounds}.` : `Back to ${current.profileName}.`);
@@ -40,7 +43,7 @@ export function runEffects() {
 
   let asked = "";
   effect(() => {
-    const due = duePlan(app.value, now.value);
+    const due = duePlan(app.value, now.value, blockerStarts.value);
     const id = due ? due.plan.id + due.at : "";
     if (due && id !== asked) {
       const { settings } = app.peek();

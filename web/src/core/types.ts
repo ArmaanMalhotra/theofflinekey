@@ -111,7 +111,7 @@ export interface Settings {
   goalMinutes: number;
 }
 
-/** A weekly reminder to start a profile. */
+/** A weekly time to start a profile. */
 export interface Plan {
   id: string;
   profileId: string;
@@ -121,6 +121,8 @@ export interface Plan {
   time: string;
   /** The last start time that was answered, so it isn't asked about twice. */
   answeredAt: number;
+  /** Starts without a tap, if this page is open or the website blocker is keeping watch. */
+  auto: boolean;
 }
 
 export interface AppState {

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
-import { editProfile } from "./ui";
+import { editProfile, more } from "./ui";
 
 const liveUrl = "https://armaanmalhotra.github.io/theofflinekey/";
 const localUrl = "http://127.0.0.1:4719/";
@@ -88,6 +88,38 @@ test("blocks a site during a session, opens it on a break and afterwards", async
     expect(await reach(page)).not.toBe("Fun site");
     const again = await context.newPage();
     await again.goto(localUrl);
+    await again.getByRole("button", { name: "End early" }).click();
+    await again.getByRole("button", { name: "End session" }).click();
+    await expect.poll(() => reach(page)).toBe("Fun site");
+  });
+});
+
+test("a planned time blocks on the minute with the app closed, and the app joins in", async () => {
+  test.setTimeout(150_000);
+  await open(true, async (context, app) => {
+    await more(app);
+    await app.getByRole("button", { name: "Plan a time" }).click();
+    await expect(app.getByLabel("Start by itself")).toBeChecked();
+    for (const day of ["Sat", "Sun"]) await app.getByRole("button", { name: day, exact: true }).click();
+    // The next minute, unless it's too close to fill the form in and close the page.
+    const start = new Date(Math.ceil((Date.now() + 8000) / 60_000) * 60_000);
+    await app.getByLabel("Time", { exact: true }).fill(start.toTimeString().slice(0, 5));
+    await app.getByRole("button", { name: "Save" }).click();
+    await expect(app.getByRole("dialog", { name: "Planned" })).toContainText("even with this page closed");
+    const page = await context.newPage();
+    expect(await reach(page)).toBe("Fun site");
+    await app.close();
+    const id = new URL(context.serviceWorkers()[0]!.url()).host;
+    const panel = await context.newPage();
+    await panel.goto(`chrome-extension://${id}/panel.html`);
+    await expect(panel.getByText(/^Focus starts by itself/)).toBeVisible();
+    // The tab that's already open is covered. Browsers may run an alarm up to half a minute late.
+    await expect(page.locator("#offline-key-cover")).toBeAttached({ timeout: 95_000 });
+    expect(Date.now()).toBeGreaterThanOrEqual(start.getTime());
+    await expect.poll(() => reach(page)).toBe("Not right now");
+    const again = await context.newPage();
+    await again.goto(localUrl);
+    await expect(again.getByRole("button", { name: /^24:\d\d/ })).toBeVisible();
     await again.getByRole("button", { name: "End early" }).click();
     await again.getByRole("button", { name: "End session" }).click();
     await expect.poll(() => reach(page)).toBe("Fun site");

@@ -6,7 +6,7 @@ import type { AppState, Plan } from "../src/core/types";
 
 const min = 60_000;
 const url = "https://example.com/app/";
-const plan: Plan = { id: "p1", profileId: "study", days: [1, 3], time: "16:00", answeredAt: 0 };
+const plan: Plan = { id: "p1", profileId: "study", days: [1, 3], time: "16:00", answeredAt: 0, auto: false };
 // Tuesday 6 January 2026.
 const tuesday = new Date(2026, 0, 6, 9).getTime();
 const wednesday = new Date(2026, 0, 7, 16).getTime();
@@ -31,6 +31,29 @@ describe("plans", () => {
     const ended = stopSession(reconcile({ ...started, session: { ...started.session!, lock: "easy" } }, wednesday + min), wednesday + min);
     expect(ended.session).toBeNull();
     expect(plans.duePlan(ended, wednesday + 2 * min)).toBeNull();
+  });
+
+  it("starts by itself on time, and only asks if that was missed", () => {
+    const auto = { ...state, plans: [{ ...plan, auto: true }] };
+    const go = (now: number, blocker = false, from = auto) => plans.startPlanned(from, now, blocker, false);
+    expect(go(wednesday - 1)).toBe(auto);
+    expect(plans.duePlan(auto, wednesday + min)).toBeNull();
+    const started = go(wednesday + min);
+    expect(started.session).toMatchObject({ id: `plan-p1-${wednesday}`, startedAt: wednesday, rounds: 4 });
+    expect(started.plans[0]!.answeredAt).toBe(wednesday);
+    // Nobody was here, and nothing was blocked: ask.
+    expect(go(wednesday + 3 * min)).toBe(auto);
+    expect(plans.duePlan(auto, wednesday + 3 * min)).toMatchObject({ at: wednesday });
+    // The blocker has been at work since the start, so join in: 25 minutes, then a break until 30.
+    expect(plans.duePlan(auto, wednesday + 3 * min, true)).toBeNull();
+    expect(go(wednesday + 27 * min, true).session).toMatchObject({ startedAt: wednesday, currentBreak: { end: wednesday + 30 * min } });
+    expect(go(wednesday + 115 * min, true)).toBe(auto);
+    // Never without a timer, and never on top of something else.
+    const open = { ...auto, profiles: auto.profiles.map((p) => ({ ...p, minutes: null })) };
+    expect(go(wednesday, true, open)).toBe(open);
+    expect(plans.duePlan(open, wednesday)).toMatchObject({ at: wednesday });
+    const busy = startSession(auto, study, { now: wednesday - min, id: "s", watch: false }).state;
+    expect(go(wednesday, true, busy)).toBe(busy);
   });
 
   it("counts breaks between rounds in the length", () => {

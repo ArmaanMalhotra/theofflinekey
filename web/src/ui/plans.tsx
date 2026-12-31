@@ -1,12 +1,12 @@
 import { useState } from "preact/hooks";
 import { duration } from "../core/format";
-import { answerPlan, calendarFile, duePlan, googleCalendarLink, nextStart, totalMinutes } from "../core/plans";
+import { answerPlan, calendarFile, duePlan, googleCalendarLink, nextStart, startsItself, totalMinutes } from "../core/plans";
 import { MINUTE } from "../core/session";
 import type { Plan, Profile } from "../core/types";
 import { launch } from "../launch";
 import { linked } from "../planlink";
-import { appUrl, saveOrShare } from "../platform/device";
-import { app, now, profile, say, update } from "../store";
+import { appUrl, blockerStarts, blockerVersion, saveOrShare } from "../platform/device";
+import { app, isTouch, now, profile, say, update } from "../store";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 
@@ -37,14 +37,18 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
   const [profileId, setProfileId] = useState(profile.value.id);
   const [days, setDays] = useState([1, 2, 3, 4, 5]);
   const [time, setTime] = useState("16:00");
+  const [auto, setAuto] = useState(blockerStarts.value);
+  const timed = profiles.find((p) => p.id === profileId)?.minutes !== null;
 
   const add = (event: Event) => {
     event.preventDefault();
-    const plan: Plan = { id: crypto.randomUUID(), profileId, days: [...days].sort(), time, answeredAt: 0 };
+    const plan: Plan = { id: crypto.randomUUID(), profileId, days: [...days].sort(), time, auto: auto && timed, answeredAt: Date.now() };
     update((state) => ({ ...state, plans: [...state.plans, plan] }));
     setMade(plan);
     setAdding(false);
   };
+  const setPlanAuto = (plan: Plan, on: boolean) =>
+    update((state) => ({ ...state, plans: state.plans.map((p) => (p.id === plan.id ? { ...p, auto: on, answeredAt: Date.now() } : p)) }));
   const remove = (plan: Plan) => {
     update((state) => ({ ...state, plans: state.plans.filter((p) => p.id !== plan.id) }));
     say("Removed here. If it's in your calendar, delete it there too.");
@@ -53,9 +57,22 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
 
   if (made) {
     const chosen = profiles.find((p) => p.id === made.profileId)!;
+    const when = `${chosen.name}, ${daysText(made.days).toLowerCase()} at ${timeText(nextStart(made, now.value))}.`;
+    if (startsItself(made, chosen) && blockerStarts.value) {
+      return (
+        <Dialog key="made" title="Planned" onClose={onClose}>
+          <p>{when} Its websites are blocked on time in this browser, even with this page closed. To end it early, open this page.</p>
+          <button class="button" onClick={onClose}>Done</button>
+          <details>
+            <summary>Get a calendar reminder too</summary>
+            <CalendarButtons plan={made} chosen={chosen} />
+          </details>
+        </Dialog>
+      );
+    }
     return (
       <Dialog key="made" title="Get reminded" onClose={onClose}>
-        <p>{chosen.name}, {daysText(made.days).toLowerCase()} at {timeText(nextStart(made, now.value))}. A web page can't wake your phone, so let your calendar do it. The reminder has a link that opens straight to Start.</p>
+        <p>{when} A web page can't wake your phone, so let your calendar do it. The reminder has a link that opens straight to Start.</p>
         <CalendarButtons plan={made} chosen={chosen} />
         <button class="button quiet" onClick={onClose}>Done</button>
       </Dialog>
@@ -80,6 +97,12 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
             </div>
           </fieldset>
           <label>Time<input type="time" required value={time} onInput={(e) => setTime(e.currentTarget.value.slice(0, 5))} /></label>
+          {timed && (
+            <div>
+              <label class="switch"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />Start by itself</label>
+              <p class="muted"><AutoNote /></p>
+            </div>
+          )}
           <button class="button" disabled={!days.length || !time}>Save</button>
         </form>
       </Dialog>
@@ -94,7 +117,9 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
           return (
             <li key={plan.id}>
               <Icon name={chosen?.icon ?? "calendar"} />
-              <span><strong>{name}</strong><small>{daysText(plan.days)}, {timeText(nextStart(plan, now.value))}</small></span>
+              <span><strong>{name}</strong><small>{daysText(plan.days)}, {timeText(nextStart(plan, now.value))}</small>
+                {chosen && chosen.minutes !== null && <label class="switch"><input type="checkbox" checked={plan.auto} onChange={(e) => setPlanAuto(plan, e.currentTarget.checked)} />Start by itself</label>}
+              </span>
               {chosen && <button class="round" onClick={() => setMade(plan)} aria-label={`Add ${name} to a calendar`}><Icon name="calendar" size={20} /></button>}
               <button class="round" onClick={() => remove(plan)} aria-label={`Remove ${name}, ${daysText(plan.days)}`}><Icon name="trash" size={20} /></button>
             </li>
@@ -104,6 +129,15 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
       <button class="button quiet" onClick={() => setAdding(true)}><Icon name="plus" size={20} />Plan another</button>
     </Dialog>
   );
+}
+
+/** What "Start by itself" can really do here. */
+function AutoNote() {
+  if (blockerStarts.value) return <>Its websites are blocked on time, even with this page closed.</>;
+  if (isTouch()) return <>Only while this page is open and on screen. Otherwise, let your calendar remind you.</>;
+  return <>Only while this page is open. {blockerVersion.value
+    ? <><a href="#/blocker">Update your website blocker</a> and it also works with the page closed.</>
+    : <>With the <a href="#/blocker">website blocker</a>, sites are blocked on time even with it closed.</>}</>;
 }
 
 function CalendarButtons({ plan, chosen }: { plan: Plan; chosen: Profile }) {
@@ -120,7 +154,7 @@ function CalendarButtons({ plan, chosen }: { plan: Plan; chosen: Profile }) {
 /** Asks to start: when a planned time comes round with the app open, or from a calendar link. */
 export function PlanPrompt() {
   const fromLink = linked.value;
-  const due = duePlan(app.value, now.value);
+  const due = duePlan(app.value, now.value, blockerStarts.value);
   const chosen = fromLink ?? due?.profile;
   if (!chosen) return null;
   const close = () => {

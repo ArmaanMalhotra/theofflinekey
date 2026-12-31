@@ -90,6 +90,22 @@ test("a planned time goes in a calendar, and asks to start when it comes", async
   await expect(page.getByText("Round 1 of 4")).toBeVisible();
 });
 
+test("a planned time can start by itself while the page is open", async ({ page }) => {
+  await pickProfile(page, "Study");
+  await more(page);
+  await button(page, "Plan a time").click();
+  await page.getByLabel("Time", { exact: true }).fill("09:30");
+  // Off by default here: without the website blocker it needs this page to stay open, and says so.
+  await expect(page.getByText(/^Only while this page is open/)).toBeVisible();
+  await page.getByLabel("Start by itself").check();
+  await button(page, "Save").click();
+  await button(page, "Done").click();
+  await page.clock.runFor("30:20");
+  await expect(page.getByText("Round 1 of 4")).toBeVisible();
+  await expect(button(page, /^24:[345]\d/)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("a reminder for a profile that isn't here says so", async ({ page }) => {
   await page.goto("/#start=%E0%A4%A");
   await expect(page.getByText("That reminder's profile isn't in this browser")).toBeVisible();
