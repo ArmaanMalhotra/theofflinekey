@@ -122,8 +122,9 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; line-height: 1.25; }
 .brand svg { flex: none; }
 .brand small { display: block; font-weight: 400; }
-@media (max-width: 479px) { .home-top:has(.chip + .chip) .brand small { display: none; } }
-@media (max-width: 359px) { .home-top:has(.chip) .brand small, .home-top:has(.chip + .chip) .brand span { display: none; } }
+/* With last week on offer there is less room for the name. */
+@media (max-width: 479px) { .home-top:has(.week-chip) .brand small { display: none; } }
+@media (max-width: 359px) { .home-top:has(.chip) .brand small, .home-top:has(.week-chip) .brand span { display: none; } }
 .profiles { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px; scrollbar-width: none; }
 .profile {
   display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 46px; padding: 8px 16px 8px 12px;

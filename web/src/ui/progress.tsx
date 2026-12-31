@@ -113,7 +113,7 @@ export function WeekChip() {
   };
   return (
     <>
-      {start && <button class="chip" onClick={() => show(start)}><Icon name="chart" size={18} />Last week</button>}
+      {start && <button class="chip week-chip" onClick={() => show(start)}><Icon name="chart" size={18} />Last week</button>}
       {open && <WeekDialog start={open} onClose={() => setOpen(null)} />}
     </>
   );
