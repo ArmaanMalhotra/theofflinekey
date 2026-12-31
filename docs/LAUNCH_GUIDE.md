@@ -1,14 +1,16 @@
-# Launch guide: from this folder to the App Store
+# Device verification and release checklist
 
 > **Parked (2026-12-20).** This guide is kept for reference in case the project restarts. See the README for why.
 > **Updated 2026-12-21 (overnight run):** the steps were walked through as if the paid account existed, and gaps were fixed. **[Day one](#day-one-the-order-once-the-99-is-paid)** below gives the exact order. Everything to check on a real iPhone is in [PHONE_TEST_CHECKLIST.md](PHONE_TEST_CHECKLIST.md).
 
-Written for a non-programmer. **You** = steps only a human can do. **Claude** = ask Claude Code to do it.
-Expect 1–3 weeks end to end. Most of that is waiting for Apple.
+## Build prerequisites
 
----
+1. Install Xcode and select the iOS toolchain. Review the [build instructions](../README.md#building) and targets in `foqos.xcodeproj`.
+2. Configure a development team and provisioning profiles with Family Controls for the app and its extensions. Use `scripts/set-team-id.sh` to update the team ID consistently.
+3. Review bundle IDs, App Groups, associated domains and entitlements together. The domain in the source is a placeholder. Use a domain under the developer’s control before writing persistent links to tags.
+4. Run `make lint`, `make build` and `make test`. Install the **foqos** scheme on a physical iPhone for NFC and Screen Time checks.
 
-## Stage 1: Set up the Mac (≈ 1–2 hours, mostly downloading)
+## Test matrix
 
 1. **You: free up disk space.** Xcode plus the iPhone simulator needs about **30 GB** free. This Mac had about 23 GB free on 2026-12-19 and only about **8 GB** on 2026-12-21. Check System Settings → General → Storage.
 2. **You: install Xcode 26** from the Mac App Store (free). Open it once, accept the license, and let it install the iOS components.
@@ -22,16 +24,14 @@ Expect 1–3 weeks end to end. Most of that is waiting for Apple.
    This is the first real compile of the renamed app. Claude fixes anything that fails.
    - Before Xcode exists, `scripts/check-logic.sh` compiles and tests the core logic with just the Command Line Tools (about 120 tests, 5 seconds). Passing it does **not** mean the app builds. Expect Xcode to find a few problems in code that couldn't be compiled without it. Those files are listed in `scripts/logic-check/README.md`.
 
-## Stage 2: Accounts, name and domain (≈ 1–3 days, start immediately)
+Record device, build, OS version and observed results for each case. Verify permissions and recovery separately. See [testing notes](testing/).
 
-5. **You: enroll in the Apple Developer Program** as an **Individual** ($99/yr) at https://developer.apple.com/programs/enroll/. Identity checks can take a day or two. A free account will not work.
-6. **You: buy the domain `theofflinekey.com`** (~$12/yr, e.g. Cloudflare or Namecheap).
-   - If it's taken, choose another and tell Claude. It must be changed in a few places *before* launch. NFC tags users write later contain this domain forever.
-7. **Done: GitHub repository.** The code lives at https://github.com/ArmaanMalhotra/theofflinekey, and the app and website link there.
-8. **You: buy NFC stickers.** Ten or more NTAG213 or NTAG215 cost about $5–15 on Amazon.
-9. **You: sanity-check the name.** Search the App Store and https://tmsearch.uspto.gov for "The Offline Key" to make sure nobody is already using it.
+## Distribution dependencies
 
-## Stage 3: Run it on your iPhone (≈ 1 hour)
+- Verify the identity, name and App Store listing. Preserve upstream licence notices and review the [changes since Foqos](../README.md#differences-from-upstream-foqos).
+- Confirm distribution entitlements for every target. Prepare the privacy answers, review notes, screenshots and demonstration recording in [appstore/](../appstore/).
+- Replace placeholder team, domain and App Store values. Rebuild the [website](../website/) with `scripts/build-website.py` and check HTTPS and associated-domain routing.
+- After hardware checks, validate the signed archive through TestFlight before considering a public release.
 
 10. **You:** open Xcode → Settings → Accounts → **+** → sign in with your Apple ID.
 11. **You:** find your **Team ID** at https://developer.apple.com/account → Membership details (10 characters).
