@@ -1,0 +1,101 @@
+import { useRef } from "preact/hooks";
+import { plural } from "../core/format";
+import { mergeBackup, parseState } from "../core/storage";
+import type { Settings as Values, SoundName } from "../core/types";
+import { allowNotifications, blockerVersion, download, installPrompt, isIOS, isInstalled } from "../platform/device";
+import { chime, playSound } from "../platform/sound";
+import { app, say, update } from "../store";
+import { Icon } from "./icons";
+
+export function Settings() {
+  const { settings } = app.value;
+  const file = useRef<HTMLInputElement>(null);
+  const set = (patch: Partial<Values>) => update((state) => ({ ...state, settings: { ...state.settings, ...patch } }));
+
+  const setNotify = async (on: boolean) => {
+    if (on && !(await allowNotifications())) return say("Notifications are blocked for this site in your browser.", "bad");
+    set({ notify: on });
+  };
+  const backUp = () =>
+    download("offline-key-backup.json", new Blob([JSON.stringify(app.value, null, 1)], { type: "application/json" }));
+  const restore = async (input: HTMLInputElement) => {
+    const chosen = input.files?.[0];
+    input.value = "";
+    if (!chosen) return;
+    const backup = parseState(await chosen.text());
+    if (!backup) return say("That file isn't an Offline Key backup.", "bad");
+    const before = app.value.history.length;
+    update((state) => mergeBackup(state, backup));
+    say(`Restored. ${plural(app.value.history.length - before, "session")} added.`, "good");
+  };
+
+  return (
+    <main>
+      <h1>Settings</h1>
+      <section class="group">
+        <label class="setting"><span>Daily goal<small>Fills the ring on the Focus page</small></span>
+          <select value={settings.goalMinutes} onChange={(e) => set({ goalMinutes: Number(e.currentTarget.value) })}>
+            {[...new Set([15, 30, 60, 90, 120, 180, 240, 360, settings.goalMinutes])].sort((a, b) => a - b).map((m) => (
+              <option key={m} value={m}>{m < 60 ? `${m} min` : `${m / 60} h`}</option>
+            ))}
+          </select>
+        </label>
+        <label class="setting"><span>Notice when I leave<small>Asks what happened when you come back</small></span>
+          <select value={settings.watch} onChange={(e) => set({ watch: e.currentTarget.value as Values["watch"] })}>
+            <option value="auto">On phones</option><option value="on">Always</option><option value="off">Never</option>
+          </select>
+        </label>
+        <label class="setting"><span>Background sound</span>
+          <select value={settings.sound} onChange={(e) => {
+            const sound = e.currentTarget.value as SoundName;
+            set({ sound });
+            playSound(sound);
+            setTimeout(() => { if (!app.value.session) playSound("off"); }, 4000);
+          }}>
+            <option value="off">Off</option><option value="brown">Low hum</option><option value="rain">Rain</option><option value="waves">Waves</option>
+          </select>
+        </label>
+        <label class="setting"><span>Chime at the end</span>
+          <input type="checkbox" checked={settings.chime} onChange={(e) => { set({ chime: e.currentTarget.checked }); if (e.currentTarget.checked) chime(); }} />
+        </label>
+        <label class="setting"><span>Notification at the end<small>Phones can delay it while the screen is off</small></span>
+          <input type="checkbox" checked={settings.notify} onChange={(e) => {
+            const box = e.currentTarget;
+            void setNotify(box.checked).then(() => (box.checked = app.value.settings.notify));
+          }} />
+        </label>
+      </section>
+
+      <Install />
+
+      <h2>Your data</h2>
+      <p>Everything stays in this browser. There's no account and nothing is sent anywhere. Clearing your browser's site data erases it, so keep a backup if your history matters to you.</p>
+      <div class="pair">
+        <button class="button quiet" onClick={backUp}>Save a backup</button>
+        <button class="button quiet" onClick={() => file.current!.click()}>Restore</button>
+      </div>
+      <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Backup file" onChange={(e) => void restore(e.currentTarget)} />
+
+      <h2>More</h2>
+      <nav class="stack" aria-label="More">
+        <a class="row" href="#/blocker"><Icon name="shield" /><span><strong>Website blocker for computers</strong><small>{blockerVersion.value ? `Connected, version ${blockerVersion.value}` : "Free browser extension"}</small></span></a>
+        <a class="row" href="#/about"><Icon name="key" /><span><strong>What it can and can't do</strong><small>Limits, privacy and credits</small></span></a>
+      </nav>
+    </main>
+  );
+}
+
+function Install() {
+  if (isInstalled()) return null;
+  const prompt = installPrompt.value;
+  if (!prompt && !isIOS) return null;
+  return (
+    <section class="card-box">
+      <h2>Add it to your Home Screen</h2>
+      <p>It opens full screen and works with no internet.</p>
+      {prompt
+        ? <button class="button" onClick={() => void prompt.prompt().then(() => (installPrompt.value = null))}>Install</button>
+        : <p>In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The installed app keeps its own data, separate from Safari's. If you tap NFC tags or use the Camera app for keys, stay in Safari.</p>}
+    </section>
+  );
+}

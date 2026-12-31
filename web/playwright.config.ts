@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+import { writeCardVideo } from "./e2e/camera";
+
+const video = "test-results/card.y4m";
+if (!process.env.TEST_WORKER_INDEX) writeCardVideo(video);
+
+export default defineConfig({
+  testDir: "e2e",
+  outputDir: "test-results/out",
+  fullyParallel: true,
+  workers: 2,
+  retries: process.env.CI ? 1 : 0,
+  timeout: 20_000,
+  reporter: process.env.CI ? [["github"], ["list"]] : "line",
+  use: { baseURL: "http://127.0.0.1:4719/", trace: "retain-on-failure", serviceWorkers: "block" },
+  webServer: { command: "npm run preview", url: "http://127.0.0.1:4719/", reuseExistingServer: !process.env.CI },
+  projects: [
+    { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "app.spec.ts" },
+    { name: "iphone", use: { ...devices["iPhone 14"] }, testMatch: "app.spec.ts" },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: ["app.spec.ts", "offline.spec.ts"] },
+    { name: "extension", testMatch: "extension.spec.ts" },
+    {
+      name: "camera", testMatch: "camera.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"], permissions: ["camera"],
+        launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${video}`] },
+      },
+    },
+  ],
+});

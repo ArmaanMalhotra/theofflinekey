@@ -1,0 +1,161 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+const start = new Date(2026, 0, 6, 9, 0, 0);
+const problems = new WeakMap<Page, string[]>();
+
+test.beforeEach(async ({ page }) => {
+  const list: string[] = [];
+  problems.set(page, list);
+  page.on("pageerror", (error) => list.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") list.push(message.text()); });
+  await page.clock.install({ time: start });
+  await page.goto("/");
+});
+test.afterEach(({ page }) => expect(problems.get(page)).toEqual([]));
+
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
+
+test("one tap starts a session, with nothing to set up", async ({ page }) => {
+  await button(page, "Start Focus").click();
+  await expect(button(page, /^25:00|^24:59/)).toBeVisible();
+  await page.clock.runFor("05:00");
+  await expect(button(page, /^20:00|^19:59/)).toBeVisible();
+  await page.clock.runFor("20:01");
+  await expect(page.getByRole("dialog", { name: "Session finished" })).toContainText("25 min");
+  await button(page, "Done").click();
+  await expect(page.getByText("25 min of 1 h today")).toBeVisible();
+});
+
+test("a session survives a reload, and finishes even while the page is closed", async ({ page }) => {
+  await button(page, "Start Focus").click();
+  await page.clock.runFor("02:00");
+  await page.reload();
+  await expect(button(page, /^23:0|^22:5/)).toBeVisible();
+  await page.goto("about:blank");
+  await page.clock.fastForward("03:00:00");
+  await page.goto("/");
+  await expect(page.getByRole("dialog", { name: "Session finished" })).toContainText("25 min");
+});
+
+test("breaks pause the timer and share one allowance", async ({ page }) => {
+  await button(page, "Start Focus").click();
+  await page.clock.runFor("01:00");
+  await button(page, /^Break/).click();
+  await expect(page.getByText("Take your break")).toBeVisible();
+  await page.clock.runFor("02:00");
+  await button(page, "Back to it").click();
+  await expect(button(page, /^24:0|^23:5/)).toBeVisible();
+  await expect(button(page, /Break \((3:0|2:5)/)).toBeVisible();
+});
+
+test("the wait lock makes ending take thirty seconds", async ({ page }) => {
+  await button(page, "Study").click();
+  await button(page, "Start Study").click();
+  await page.clock.runFor("02:00");
+  await button(page, "End early").click();
+  await button(page, "Start the wait").click();
+  await expect(button(page, "End session")).toHaveCount(0);
+  await page.clock.runFor("00:31");
+  await button(page, "End session").click();
+  await expect(page.getByRole("dialog", { name: "Session ended" })).toBeVisible();
+});
+
+test("a key link adds the key, starts a session and ends it", async ({ page }) => {
+  await page.goto("/#key=7F3K9Q2M1ABC");
+  await expect(page.getByRole("dialog", { name: "New key" })).toBeVisible();
+  expect(page.url()).not.toContain("7F3K");
+  await button(page, "Add and start Focus").click();
+  await page.clock.runFor("02:00");
+  await page.evaluate(() => (location.hash = "#key=ZZZZZZZZZZZZ"));
+  await expect(page.getByText("That key doesn't fit")).toBeVisible();
+  await page.evaluate(() => (location.hash = "#key=7f3k-9q2m-1abc"));
+  await expect(page.getByRole("dialog", { name: "Session ended" })).toContainText("You walked to your key");
+  const saved = await page.evaluate(() => JSON.stringify(localStorage));
+  expect(saved).not.toContain("7F3K9Q2M1ABC");
+});
+
+test("a key-locked session offers only the key or an emergency unlock", async ({ page }) => {
+  await button(page, /^Edit /).click();
+  await page.getByLabel(/Only with a key/).check();
+  await button(page, "Save").click();
+  await button(page, "No timer").click();
+  await button(page, "Start Focus").click();
+  await expect(page.getByRole("alert")).toContainText("nothing could end this session");
+  await button(page, "25 minutes").click();
+  await button(page, "Start Focus").click();
+  await expect(button(page, "End early")).toHaveCount(0);
+  await page.clock.runFor("02:00");
+  await button(page, "Emergency unlock").click();
+  await button(page, "Start the minute").click();
+  await expect(button(page, "Unlock now")).toHaveCount(0);
+  await page.clock.runFor("01:01");
+  await button(page, "Unlock now").click();
+  await button(page, "Done").click();
+  await page.goto("/#/keys");
+  await expect(page.getByText("You have 2 of 3 emergency unlocks")).toBeVisible();
+});
+
+test("making a key card shows it once and checks it by typing the code", async ({ page }) => {
+  await page.goto("/#/keys");
+  await button(page, "Make a key").click();
+  await button(page, /Print a key card/).click();
+  const code = await page.locator(".key-preview code").innerText();
+  expect(code).toMatch(/^\w{4}-\w{4}-\w{4}$/);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".key-card")).toHaveCount(4);
+  await expect(page.locator(".key-card").first()).toBeVisible();
+  await expect(page.locator("#app")).toBeHidden();
+  await page.emulateMedia({ media: null });
+  await button(page, "Next: check it works").click();
+  await page.getByLabel("Key code").fill("AAAA-BBBB-CCCC");
+  await button(page, "Use").click();
+  await expect(page.getByText("That's a different code")).toBeVisible();
+  await page.getByLabel("Key code").fill(code.toLowerCase());
+  await button(page, "Use").click();
+  await expect(page.locator(".list li")).toHaveCount(1);
+  await expect(page.locator(".list")).toContainText("Printed card");
+});
+
+test("profiles can be made, edited and deleted", async ({ page }) => {
+  await button(page, "New").click();
+  await page.getByLabel("Name").fill("Guitar");
+  await page.getByLabel("Length in minutes").fill("20");
+  await page.getByText("Websites to block on a computer").click();
+  await page.getByLabel("One per line").fill("https://www.youtube.com/watch\nnonsense");
+  await expect(page.getByText("they'll be left out: nonsense")).toBeVisible();
+  await button(page, "Save").click();
+  await expect(button(page, "Start Guitar")).toBeVisible();
+  await expect(page.locator(".dial strong")).toHaveText("20");
+  await button(page, /^Edit /).click();
+  await button(page, "Delete profile").click();
+  await button(page, "Delete Guitar for good").click();
+  await expect(button(page, "Start Focus")).toBeVisible();
+});
+
+test("a backup restores history", async ({ page }) => {
+  await button(page, "Start Focus").click();
+  await page.clock.runFor("25:01");
+  await button(page, "Done").click();
+  await page.goto("/#/settings");
+  const [file] = await Promise.all([page.waitForEvent("download"), button(page, "Save a backup").click()]);
+  const path = await file.path();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByLabel("Backup file").setInputFiles(path);
+  await expect(page.getByText("1 session added")).toBeVisible();
+  await page.goto("/#/insights");
+  await expect(page.locator(".list li")).toHaveCount(1);
+  await expect(page.locator(".tile").first()).toContainText("25 min");
+});
+
+test("nothing overflows and every control has a name", async ({ page }) => {
+  for (const name of ["focus", "insights", "keys", "settings", "about", "blocker"]) {
+    await page.goto(`/#/${name}`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const unnamed = await page.evaluate(() => [...document.querySelectorAll("button, a, input:not([hidden]), select")]
+      .filter((el) => !(el.textContent!.trim() || el.getAttribute("aria-label") || el.closest("label"))).map((el) => el.outerHTML));
+    expect(unnamed).toEqual([]);
+  }
+});

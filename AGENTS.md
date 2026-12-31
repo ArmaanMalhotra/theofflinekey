@@ -1,7 +1,18 @@
 # The Offline Key Developer Guidelines
 
-This file provides guidelines for agentic coding assistants working on The Offline Key, an iOS app
-forked from [Foqos](https://github.com/foqos-community/foqos) (MIT).
+This file provides guidelines for coding assistants working on The Offline Key: a web app, a browser
+extension and an iOS app forked from [Foqos](https://github.com/foqos-community/foqos) (MIT).
+
+## Web app and extension
+
+`web/` is the product people use today, live at https://armaanmalhotra.github.io/theofflinekey/.
+
+- `web/src/core/` holds the rules as pure functions of state and time. No browser APIs there. Test every change in `web/tests/`.
+- `web/src/platform/` wraps browser features (camera, NFC, sound, wake lock). `web/src/ui/` is Preact.
+- State lives in `localStorage` under `offlinekey.state`. People have real data there: extend `parseState` in `storage.ts` so old data still loads, and never drop it. Other sites share this origin, so touch only keys and caches that start with `offlinekey` or `offline-key`.
+- `extension/` reads that same saved state. If you change the session's shape, update `extension/rules.js`; `web/tests/extension.test.ts` checks the two agree.
+- Never claim the web page blocks apps. Never send anything off the device.
+- Before pushing: `npm test && npm run build && npm run e2e`. Merging to `main` deploys.
 
 ## Fork rules
 

@@ -1,0 +1,82 @@
+import { render } from "preact";
+import { duration } from "./core/format";
+import { currentStreak } from "./core/stats";
+import { runEffects } from "./effects";
+import { handleKeyLink } from "./keyturn";
+import { app, now, saveFailed, session, toast, update } from "./store";
+import "./style.css";
+import { applyUpdate, registerWorker, updateReady } from "./sw-client";
+import { Dialog } from "./ui/dialog";
+import { Home } from "./ui/home";
+import { Icon } from "./ui/icons";
+import { Insights } from "./ui/insights";
+import { NewKeyDialog } from "./ui/key-dialogs";
+import { Keys } from "./ui/keys";
+import { LockView } from "./ui/lock-view";
+import { About, Blocker } from "./ui/pages";
+import { page } from "./ui/route";
+import { Settings } from "./ui/settings";
+
+const views = { focus: Home, insights: Insights, keys: Keys, settings: Settings, about: About, blocker: Blocker };
+const tabs = [
+  { page: "focus", icon: "timer", label: "Focus" },
+  { page: "insights", icon: "chart", label: "Insights" },
+  { page: "keys", icon: "key", label: "Keys" },
+  { page: "settings", icon: "gear", label: "Settings" },
+] as const;
+
+function App() {
+  const current = session.value;
+  const View = views[page.value];
+  return (
+    <>
+      {current ? <LockView session={current} /> : (
+        <div class="shell">
+          <nav class="tabs" aria-label="Main">
+            {tabs.map((tab) => (
+              <a key={tab.page} href={`#/${tab.page}`} aria-current={page.value === tab.page ? "page" : undefined}>
+                <Icon name={tab.icon} />{tab.label}
+              </a>
+            ))}
+          </nav>
+          {saveFailed.value && <p class="notice bad" role="alert">This browser isn't letting the app save. Sessions work, but they'll be gone when you close the tab.</p>}
+          {updateReady.value && <p class="notice">A new version is ready. <button class="link" onClick={applyUpdate}>Update now</button></p>}
+          <View />
+          <Summary />
+          <NewKeyDialog />
+        </div>
+      )}
+      <div class="toasts" role="status">{toast.value && <p class={`toast ${toast.value.tone}`}>{toast.value.text}</p>}</div>
+    </>
+  );
+}
+
+function Summary() {
+  const { summaryId, history } = app.value;
+  const record = summaryId === null ? undefined : history.find((r) => r.id === summaryId);
+  if (!record) return null;
+  const close = () => update((state) => ({ ...state, summaryId: null }));
+  const streak = currentStreak(history, now.value);
+  const done = record.outcome === "completed" || record.outcome === "limit";
+  return (
+    <Dialog title={done ? "Session finished" : "Session ended"} onClose={close}>
+      <div class="summary">
+        <span class="badge"><Icon name={done ? "check" : record.icon} size={40} /></span>
+        <strong>{duration(record.focusMs)}</strong>
+        <p>of focus{record.intention && <> on “{record.intention}”</>}</p>
+        <ul>
+          {streak > 0 && <li><Icon name="streak" size={20} />{streak === 1 ? "Day one of a new streak" : `${streak} days in a row`}</li>}
+          {record.timesLeft > 0 && <li><Icon name="phone" size={20} />You left {record.timesLeft === 1 ? "once" : `${record.timesLeft} times`}</li>}
+          {record.outcome === "key" && <li><Icon name="key" size={20} />You walked to your key to stop</li>}
+        </ul>
+        <button class="button" onClick={close}>Done</button>
+      </div>
+    </Dialog>
+  );
+}
+
+runEffects();
+void handleKeyLink();
+window.addEventListener("hashchange", () => void handleKeyLink());
+render(<App />, document.getElementById("app")!);
+registerWorker();
