@@ -3,6 +3,7 @@ import { clock, duration, plural } from "../core/format";
 import * as s from "../core/session";
 import type { Session, SoundName } from "../core/types";
 import { canFullscreen, enterFullscreen } from "../platform/device";
+import { keyNames } from "../keyturn";
 import { app, now, update } from "../store";
 import { Dial } from "./home";
 import { Icon } from "./icons";
@@ -55,6 +56,9 @@ export function LockView({ session }: { session: Session }) {
         </Dial>
         <h1>{onBreak ? "Take your break" : session.intention || session.message || "Stay with it."}</h1>
         {!onBreak && session.intention && session.message && <p class="message">{session.message}</p>}
+        {!onBreak && session.lock === "key" && (
+          <p class="message key-line"><Icon name="key" size={18} />{hasKeys ? keyNames() : "Ends when the timer does"}</p>
+        )}
       </div>
 
       {unexplained.length > 0 && !onBreak && panel === "none" ? (
@@ -88,7 +92,7 @@ export function LockView({ session }: { session: Session }) {
           )}
         </div>
       )}
-      {panel === "key" && <KeyScanDialog onClose={() => setPanel("none")} />}
+      {panel === "key" && <KeyScanDialog onClose={() => setPanel("none")} onLost={session.lock === "key" ? () => setPanel("emergency") : undefined} />}
     </main>
   );
 }

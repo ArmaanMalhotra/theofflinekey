@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeLength, formatCode, hashKey, keyLink, makeCode, readKey } from "../src/core/keys";
+import { codeLength, formatCode, hashKey, keyHashes, keyLink, makeCode, readKey } from "../src/core/keys";
 
 describe("keys", () => {
   it("makes long, unambiguous, different codes", () => {
@@ -25,6 +25,19 @@ describe("keys", () => {
   it("uses any other code exactly as printed", () => {
     expect(readKey("https://Example.com/Menu?id=1")).toBe("raw:https://Example.com/Menu?id=1");
     expect(readKey("https://Example.com/menu?id=1")).not.toBe(readKey("https://Example.com/Menu?id=1"));
+  });
+
+  it("treats a barcode the same scanned, typed with gaps, or with a leading zero", async () => {
+    expect(await hashKey("9 780201 379624")).toBe(await hashKey("9780201379624"));
+    expect(await hashKey("0036000291452")).toBe(await hashKey("036000291452"));
+    expect(await keyHashes("0 36000 29145 2")).toContain(await hashKey("036000291452"));
+  });
+
+  it("still recognises barcodes saved by the first version", async () => {
+    // Version 1 saved a US barcode with its leading zero, as some readers report it.
+    const old = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("raw:0036000291452"))), (b) => b.toString(16).padStart(2, "0")).join("");
+    expect(await keyHashes("0036000291452")).toContain(old);
+    expect(await keyHashes("036000291452")).toContain(old);
   });
 
   it("survives a damaged link", () => {

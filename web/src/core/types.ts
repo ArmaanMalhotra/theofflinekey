@@ -24,7 +24,10 @@ export interface Profile {
 export interface KeyItem {
   id: string;
   name: string;
-  kind: "card" | "tag" | "code";
+  /** "code" is anything already lying around: a barcode, a QR code on a parcel. */
+  kind: "card" | "tag" | "code" | "paper";
+  /** Where it lives, as a reminder. */
+  place: string;
   /** SHA-256 of the key's code. The code itself is never stored. */
   hash: string;
   createdAt: number;

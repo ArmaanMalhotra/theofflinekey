@@ -1,8 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
-import { writeCardVideo } from "./e2e/camera";
+import { writeBookVideo, writeCardVideo } from "./e2e/camera";
 
-const video = "test-results/card.y4m";
-if (!process.env.TEST_WORKER_INDEX) writeCardVideo(video);
+const card = "test-results/card.y4m";
+const book = "test-results/book.y4m";
+if (!process.env.TEST_WORKER_INDEX) {
+  writeCardVideo(card);
+  writeBookVideo(book);
+}
+/** A browser whose camera is looking at this video. */
+const looking = (video: string) => ({
+  ...devices["Desktop Chrome"], permissions: ["camera"],
+  launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${video}`] },
+});
 
 export default defineConfig({
   testDir: "e2e",
@@ -18,13 +27,9 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "app.spec.ts" },
     { name: "iphone", use: { ...devices["iPhone 14"] }, testMatch: "app.spec.ts" },
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: ["app.spec.ts", "offline.spec.ts"] },
+    { name: "access", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "access.spec.ts" },
     { name: "extension", testMatch: "extension.spec.ts" },
-    {
-      name: "camera", testMatch: "camera.spec.ts",
-      use: {
-        ...devices["Desktop Chrome"], permissions: ["camera"],
-        launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${video}`] },
-      },
-    },
+    { name: "camera", testMatch: "camera.spec.ts", use: looking(card) },
+    { name: "book", testMatch: "book.spec.ts", use: looking(book) },
   ],
 });

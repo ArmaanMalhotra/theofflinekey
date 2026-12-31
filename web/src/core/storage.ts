@@ -46,8 +46,8 @@ function readRecord(r: Raw): SessionRecord | null {
 function readKeyItem(k: Raw): KeyItem | null {
   if (!text(k.id) || !/^[0-9a-f]{64}$/.test(text(k.hash))) return null;
   return {
-    id: text(k.id), name: text(k.name, "Key", 40), kind: oneOf(k.kind, ["card", "tag", "code"] as const, "code"),
-    hash: text(k.hash), createdAt: number(k.createdAt),
+    id: text(k.id), name: text(k.name, "Key", 40), kind: oneOf(k.kind, ["card", "tag", "code", "paper"] as const, "code"),
+    place: text(k.place, "", 40), hash: text(k.hash), createdAt: number(k.createdAt),
   };
 }
 

@@ -9,7 +9,7 @@
   --control: #8b8674;
   --main: #14213d;
   --on-main: #fff;
-  --accent: #b26b00;
+  --accent: #925700;
   --wash: #fbeed3;
   --bad: #a3271b;
   --good: #1f6b45;
@@ -243,6 +243,7 @@ details[open] summary { margin-bottom: 8px; }
 .setting select { width: auto; max-width: 50%; }
 .card-box { display: grid; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .card-box h2 { margin: 0; }
+.card-box > .button { margin-top: 10px; }
 
 /* Lists */
 .list { list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 8px 0 16px; }
@@ -270,6 +271,14 @@ details[open] summary { margin-bottom: 8px; }
 .key-preview .qr { width: min(240px, 60vw); border-radius: 12px; }
 .qr { display: block; }
 .key-sheet { display: none; }
+
+.big-code { display: flex; justify-content: center; gap: 14px; padding: 20px 8px; border-radius: 16px; background: var(--wash); font: 700 clamp(1.5rem, 8vw, 2.25rem) ui-monospace, Menlo, monospace; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggestions .chip { min-height: 44px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--main); color: var(--on-main); }
+.key-line { display: flex; gap: 8px; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+.viewfinder.off div { display: grid; gap: 10px; justify-items: center; }
+.viewfinder .button { color: #f7f3e8; }
 
 /* Charts */
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

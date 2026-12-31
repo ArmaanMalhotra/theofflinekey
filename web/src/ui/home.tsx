@@ -112,14 +112,11 @@ export function Home() {
 
       <div class="under-start">
         <button class="link" onClick={() => setEditing(chosen)}><Icon name="edit" size={18} />Edit {chosen.name}</button>
-        {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Start with a key</button>}
+        {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Scan to start</button>}
       </div>
 
       {editing && <ProfileEditor profile={editing === "new" ? null : editing} onClose={() => { setEditing(null); override.value = null; }} />}
-      {makingKey && <AddKeyDialog onClose={() => {
-        setMakingKey(false);
-        if (app.value.keys.length > 0) update((s) => ({ ...s, profiles: s.profiles.map((p) => (p.id === chosen.id ? { ...p, lock: "key" } : p)) }));
-      }} />}
+      {makingKey && <AddKeyDialog onClose={() => setMakingKey(false)} />}
       {scanning && <KeyScanDialog onClose={() => setScanning(false)} />}
     </main>
   );

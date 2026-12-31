@@ -1,4 +1,6 @@
-/** Camera scanning: the browser's own detector where there is one, jsQR (QR only) elsewhere. */
+import { readBarcode } from "../core/ean";
+
+/** Camera scanning: the browser's own detector where there is one, jsQR and our barcode reader elsewhere. */
 interface Detector {
   detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
 }
@@ -12,19 +14,9 @@ async function nativeDetector(): Promise<Detector | null> {
   if (!Class) return null;
   try {
     const formats = await Class.getSupportedFormats();
-    return formats.includes("qr_code") ? new Class({ formats }) : null;
+    return formats.includes("qr_code") && formats.includes("ean_13") ? new Class({ formats }) : null;
   } catch {
     return null;
-  }
-}
-
-/** Whether ordinary barcodes work here, not only QR codes. */
-export async function readsBarcodes(): Promise<boolean> {
-  const Class = (window as { BarcodeDetector?: DetectorClass }).BarcodeDetector;
-  try {
-    return (await Class?.getSupportedFormats())?.includes("ean_13") ?? false;
-  } catch {
-    return false;
   }
 }
 
@@ -58,6 +50,7 @@ export function scan(
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true })!;
     let nativeWorks = detector !== null;
+    let barcodeTurn = false;
 
     const look = async () => {
       if (stopped) return;
@@ -71,12 +64,16 @@ export function scan(
           }
         }
         if (!raw && !nativeWorks) {
-          const scale = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+          // Barcodes need the detail; QR codes don't. Take turns, to stay quick on older phones.
+          barcodeTurn = !barcodeTurn;
+          const scale = Math.min(1, (barcodeTurn ? 1280 : 720) / Math.max(video.videoWidth, video.videoHeight));
           canvas.width = Math.round(video.videoWidth * scale);
           canvas.height = Math.round(video.videoHeight * scale);
           context.drawImage(video, 0, 0, canvas.width, canvas.height);
           const image = context.getImageData(0, 0, canvas.width, canvas.height);
-          raw = jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" })?.data;
+          raw = barcodeTurn
+            ? readBarcode(image.data, image.width, image.height) ?? undefined
+            : jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" })?.data;
         }
       }
       if (stopped) return;
