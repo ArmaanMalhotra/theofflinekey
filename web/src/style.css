@@ -125,15 +125,16 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 /* With last week on offer there is less room for the name. */
 @media (max-width: 479px) { .home-top:has(.week-chip) .brand small { display: none; } }
 @media (max-width: 359px) { .home-top:has(.chip) .brand small, .home-top:has(.week-chip) .brand span { display: none; } }
-.profiles { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px; scrollbar-width: none; }
-.profile {
-  display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 46px; padding: 8px 16px 8px 12px;
-  border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-weight: 600;
+.profile-button {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: center; min-height: 46px; max-width: 100%; padding: 8px 16px;
+  border: 1px solid var(--control); border-radius: 99px; background: var(--card); font-weight: 600;
 }
-.profile.on { background: var(--main); border-color: var(--main); color: var(--on-main); }
-.profile.add { padding: 0; width: 46px; justify-content: center; border-style: dashed; border-color: var(--control); background: none; }
-@media (min-width: 800px) { .home { max-width: 640px; } .profiles { flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; } }
-.dial { position: relative; width: min(236px, 60vw, 21dvh); min-width: 136px; aspect-ratio: 1; margin: 2px auto; }
+.picker { padding-left: 4px; }
+.pick { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 56px; padding: 4px 12px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.pick:hover { background: var(--wash); }
+.more summary { justify-content: center; color: var(--muted); }
+.more[open] summary { margin-bottom: 4px; }
+.dial { position: relative; width: min(260px, 64vw, 22dvh); min-width: 136px; aspect-ratio: 1; margin: 2px auto; }
 .dial svg { width: 100%; display: block; }
 .dial circle { fill: none; stroke-width: 14; }
 .dial .track { stroke: var(--line); }
@@ -203,7 +204,7 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .home .dial { display: none; }
-  .home > .intention, .home > .under-start, .home > .limits { order: 1; }
+  .home > .more, .home > .limits { order: 1; }
   .home { gap: 6px; padding-top: 6px; }
   .home-top { display: none; }
   .lock { grid-template: auto 1fr / 1fr 1fr; align-items: center; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }

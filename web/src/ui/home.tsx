@@ -4,21 +4,30 @@ import { useState } from "preact/hooks";
 import { MINUTE, possibleRounds } from "../core/session";
 import { upcoming } from "../core/plans";
 import { currentStreak, lastDays } from "../core/stats";
-import type { LockLevel, Profile } from "../core/types";
+import type { LockLevel } from "../core/types";
 import { launch } from "../launch";
 import { blockerOutdated, blockerVersion } from "../platform/device";
 import { app, isTouch, now, profile, update } from "../store";
 import { Icon, Mark } from "./icons";
 import { PlanDialog, whenText } from "./plans";
 import { WeekChip } from "./progress";
-import { ProfileEditor } from "./profile-editor";
+import { ProfilePicker } from "./profile-picker";
 import { go } from "./route";
 import { AddKeyDialog, KeyScanDialog } from "./key-dialogs";
 
-const lengths = [15, 25, 45, 60, 90, null];
+const lengths = [15, 25, 45, 60];
 const locks: { value: LockLevel; label: string }[] = [
   { value: "easy", label: "Any time" }, { value: "wait", label: "After a wait" }, { value: "key", label: "With a key" },
 ];
+
+/** People who use what's under "More" find it open next time. */
+const moreKey = "offlinekey.more";
+const moreOpen = () => {
+  try { return localStorage.getItem(moreKey) === "1"; } catch { return false; }
+};
+const rememberMore = (open: boolean) => {
+  try { localStorage.setItem(moreKey, open ? "1" : "0"); } catch { /* It just starts closed. */ }
+};
 
 /** The length picked for the next session, if it differs from the profile's. */
 const override = signal<{ id: string; minutes: number | null } | null>(null);
@@ -31,7 +40,8 @@ export function Home() {
   const next = upcoming(state, now.value);
   const [planning, setPlanning] = useState(false);
   const [intention, setIntention] = useState("");
-  const [editing, setEditing] = useState<Profile | "new" | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [startsOpen] = useState(moreOpen);
   const [scanning, setScanning] = useState(false);
   const [needsKey, setNeedsKey] = useState(false);
   const [makingKey, setMakingKey] = useState(false);
@@ -68,24 +78,18 @@ export function Home() {
         </span>
       </div>
 
-      <div class="profiles" role="group" aria-label="Profile">
-        {state.profiles.map((p) => (
-          <button key={p.id} class={p.id === chosen.id ? "profile on" : "profile"} aria-pressed={p.id === chosen.id}
-            onClick={() => { update((s) => ({ ...s, selectedProfileId: p.id })); setNeedsKey(false); }}>
-            <Icon name={p.icon} size={22} />{p.name}
-          </button>
-        ))}
-        <button class="profile add" onClick={() => setEditing("new")} aria-label="New profile"><Icon name="plus" size={20} /></button>
-      </div>
+      <button class="profile-button" onClick={() => setChoosing(true)} aria-label={`${chosen.name}, change profile`}>
+        <Icon name={chosen.icon} size={22} />{chosen.name}<Icon name="down" size={18} />
+      </button>
 
       <Dial share={goal ? today / goal : 0}>
         <strong>{minutes ?? "∞"}</strong>
         <span>{minutes === null ? "no timer" : rounds > 1 ? `min × ${rounds} rounds` : "minutes"}</span>
-        <small>{Math.round(today / MINUTE)} of {goal / MINUTE} min</small>
+        {state.history.length > 0 && <small>{Math.round(today / MINUTE)} of {goal / MINUTE} min</small>}
       </Dial>
 
       <div class="lengths" role="group" aria-label="Length">
-        {[...new Set([...lengths.slice(0, -1), chosen.minutes, null])].sort((a, b) => (a ?? 1e9) - (b ?? 1e9)).map((m) => (
+        {[...new Set([...lengths, chosen.minutes])].sort((a, b) => (a ?? 1e9) - (b ?? 1e9)).map((m) => (
           <button key={String(m)} class={m === minutes ? "on" : ""} aria-pressed={m === minutes} onClick={() => pick(m)}
             aria-label={m === null ? "No timer" : `${m} minutes`}>{m ?? "∞"}</button>
         ))}
@@ -102,10 +106,6 @@ export function Home() {
         </div>
       </div>
 
-      <input class="intention" value={intention} maxLength={140} onInput={(e) => setIntention(e.currentTarget.value)}
-        onKeyDown={(e) => { if (e.key === "Enter") start(); }}
-        placeholder="What are you working on? (optional)" aria-label="What are you working on? Optional" />
-
       <button class="button start" onClick={start}>Start {chosen.name}</button>
 
       {needsKey && (
@@ -116,13 +116,22 @@ export function Home() {
 
       <Limits />
 
-      <div class="under-start">
-        <button class="link" onClick={() => setEditing(chosen)}><Icon name="edit" size={18} />Edit {chosen.name}</button>
-        <button class="link" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />{next ? `${next.profile.name}, ${whenText(next.at, now.value)}` : "Plan a time"}</button>
-        {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Scan to start</button>}
-      </div>
+      {next && <button class="link center" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />Next: {next.profile.name}, {whenText(next.at, now.value)}</button>}
 
-      {editing && <ProfileEditor profile={editing === "new" ? null : editing} onClose={() => { setEditing(null); override.value = null; }} />}
+      <details class="more" open={startsOpen}>
+        <summary onClick={(e) => rememberMore(!e.currentTarget.parentElement!.hasAttribute("open"))}>More</summary>
+        <div class="stack">
+          <input class="intention" value={intention} maxLength={140} onInput={(e) => setIntention(e.currentTarget.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") start(); }}
+            placeholder="What are you working on? (optional)" aria-label="What are you working on? Optional" />
+          <div class="under-start">
+            {!next && <button class="link" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />Plan a time</button>}
+            {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Scan to start</button>}
+          </div>
+        </div>
+      </details>
+
+      {choosing && <ProfilePicker onClose={() => { setChoosing(false); override.value = null; setNeedsKey(false); }} />}
       {makingKey && <AddKeyDialog onClose={() => setMakingKey(false)} starting={{ minutes, intention }} />}
       {planning && <PlanDialog onClose={() => setPlanning(false)} />}
       {scanning && <KeyScanDialog onClose={() => setScanning(false)} />}

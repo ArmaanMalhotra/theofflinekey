@@ -26,6 +26,7 @@ const paths: Record<IconName | UiIcon, string> = {
   streak: "M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500.300 1.500 1 2.200 1.800 2.500C10.500 8 11 5.500 12 3z",
   edit: "M5 19h14M6.500 15l.700-3L15 4.200l2.300 2.300-7.800 7.800z",
   star: "M12 4l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800z",
+  down: "M6 9.500l6 6 6-6",
   share: "M12 15V4M8 7.500L12 3.500l4 4M6 11v9h12v-9",
   calendar: "M5 6h14v14H5zM5 10.500h14M9 3.500V7M15 3.500V7",
   trash: "M5 7h14M9.500 7V4.500h5V7M7 7l1 12.500h8L17 7",
@@ -33,7 +34,7 @@ const paths: Record<IconName | UiIcon, string> = {
 
 type UiIcon =
   | "chart" | "gear" | "timer" | "plus" | "close" | "check" | "cup" | "sound" | "expand" | "shield"
-  | "scan" | "streak" | "edit" | "trash" | "calendar" | "share" | "star";
+  | "scan" | "streak" | "edit" | "trash" | "calendar" | "share" | "star" | "down";
 
 export function Icon({ name, size = 24 }: { name: IconName | UiIcon; size?: number }) {
   return (
