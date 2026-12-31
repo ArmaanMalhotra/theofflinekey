@@ -2,7 +2,7 @@
 
 An iPhone app blocker built on Apple's Screen Time, forked from [Foqos](https://github.com/foqos-community/foqos) by Ali Waseem (MIT).
 
-**It isn't released, and it has never run on a real iPhone.** Apple's Family Controls permission needs a paid developer account, which this project doesn't have. The core logic is compiled and tested on every change to the app. Blocking, NFC and the camera can only be checked on a device: see the [phone checklist](PHONE_TEST_CHECKLIST.md).
+**It isn't released, and it has never run on a real iPhone.** Apple's Family Controls permission needs a paid developer account, which this project doesn't have. The app is built with Xcode and its unit tests run in the iPhone Simulator on every change. Blocking, NFC and the camera can only be checked on a device: see the [phone checklist](PHONE_TEST_CHECKLIST.md).
 
 The domain `theofflinekey.com` in the code is a placeholder. It isn't registered to this project, so don't trust anything you find there.
 

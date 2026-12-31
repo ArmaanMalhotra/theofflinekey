@@ -36,7 +36,7 @@ Everything is stored in your browser. The app sends nothing anywhere and has no 
 |---|---|---|
 | [`web/`](web/) | The web app: TypeScript, Preact and Vite | Live |
 | [`extension/`](extension/) | Website blocker for Chromium browsers | Works. Added by hand, not in a store |
-| [`Foqos/`](Foqos/) and others | iPhone app using Apple's Screen Time | [Not released](docs/ios/README.md). Never run on a device |
+| [`Foqos/`](Foqos/) and others | iPhone app using Apple's Screen Time | [Not released](docs/ios/README.md). Builds and passes its tests in the Simulator, but has never run on a device |
 
 ## Develop
 
