@@ -15,6 +15,7 @@ export const stopWindowMs = 60_000;
 export const emergencyWaitMs = 60_000;
 export const emergencyLimit = 3;
 export const emergencyPeriodMs = 28 * DAY;
+export const keyTripMs = MINUTE;
 export const minRecordedMs = MINUTE;
 
 const total = (spans: Span[]) => spans.reduce((sum, s) => sum + Math.max(0, s.end - s.start), 0);
@@ -201,7 +202,9 @@ export function stopSession(state: AppState, now: number): AppState {
 /** A key ends any session at once, whatever its lock. */
 export function stopWithKey(state: AppState, hash: string, now: number): AppState {
   if (!state.session || !state.keys.some((k) => k.hash === hash)) return state;
-  return finish(state, "key", now);
+  // Scanning with the phone's own camera means leaving this page. That trip isn't drifting off.
+  const aways = state.session.aways.filter((a) => a.reason !== null || a.end < now - keyTripMs);
+  return finish({ ...state, session: { ...state.session, aways, hiddenSince: null } }, "key", now);
 }
 
 export function emergenciesLeft(state: AppState, now: number): number {

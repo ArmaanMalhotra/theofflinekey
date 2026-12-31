@@ -143,6 +143,16 @@ describe("leaving the screen", () => {
     expect(state.session!.aways).toEqual([{ start: t0 + 6 * min, end: t0 + 8 * min, reason: null }]);
   });
 
+  it("doesn't count leaving to scan the key with the phone's camera", () => {
+    const away = s.leave(begin({ lock: "key" }, true, withKey()), t0 + 10 * min);
+    const back = t0 + 11 * min;
+    for (const state of [away, s.comeBack(away, back)]) {
+      expect(s.stopWithKey(state, hash, back).history[0]).toMatchObject({ timesLeft: 0, focusMs: 11 * min });
+    }
+    const earlier = s.comeBack(s.leave(begin({}, true, withKey()), t0 + min), t0 + 3 * min);
+    expect(s.stopWithKey(earlier, hash, t0 + 9 * min).history[0]!.timesLeft).toBe(1);
+  });
+
   it("isn't noticed when watching is off", () => {
     const state = begin({}, false);
     expect(s.leave(state, t0 + min)).toBe(state);

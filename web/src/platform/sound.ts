@@ -14,6 +14,11 @@ function audio(): AudioContext | null {
   }
 }
 
+// After a reload mid-session, sound can only start again once the page is touched.
+for (const event of ["pointerdown", "keydown"]) {
+  document.addEventListener(event, () => { if (playing) void context?.resume(); });
+}
+
 /** Call from a tap: browsers only allow sound after one. */
 export const unlockAudio = () => void audio();
 
