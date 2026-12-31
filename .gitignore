@@ -64,3 +64,9 @@ fastlane/test_output
 build/
 
 .DS_Store
+
+# Web app and browser extension
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
