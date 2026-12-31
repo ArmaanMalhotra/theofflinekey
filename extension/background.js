@@ -1,19 +1,20 @@
-import { appUrl, isBlockedUrl, isBlocking, keepOpened, networkRules, nextChange, openSite, readSession, usable } from "./rules.js";
+import { appUrl, current, isBlockedUrl, isBlocking, networkRules, nextChange, nextPlanned, openSite, readState, usable } from "./rules.js";
 
 const everywhere = { origins: ["*://*/*"] };
-const load = async () => usable((await chrome.storage.local.get("session")).session);
+const load = async () => usable(await chrome.storage.local.get(["state", "session"]));
 
 /** Makes the browser match the session. Always works from saved state, so it's safe to call any time. */
 async function apply() {
-  const [session, hasAccess, old] = await Promise.all([
+  const [state, hasAccess, old] = await Promise.all([
     load(), chrome.permissions.contains(everywhere), chrome.declarativeNetRequest.getDynamicRules(),
   ]);
   const now = Date.now();
+  const session = current(state, now);
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: old.map((r) => r.id), addRules: networkRules(session, now, hasAccess, chrome.runtime.getURL("blocked.html")),
   });
-  const next = nextChange(session, now);
-  if (next === null) await chrome.alarms.clear("next");
+  const next = Math.min(nextChange(session, now) ?? Infinity, nextPlanned(state, now)?.at ?? Infinity);
+  if (next === Infinity) await chrome.alarms.clear("next");
   else await chrome.alarms.create("next", { when: next });
   await chrome.action.setBadgeBackgroundColor({ color: "#fca311" });
   await chrome.action.setBadgeText({ text: isBlocking(session, now) ? "on" : "" });
@@ -64,19 +65,23 @@ chrome.runtime.onMessage.addListener((message, sender, answer) => {
   if (sender.id !== chrome.runtime.id) return;
   if (message?.type === "state" && sender.url?.startsWith(appUrl)) {
     void inOrder(async () => {
-      const session = typeof message.json === "string" ? readSession(message.json) : null;
-      await chrome.storage.local.set({ session: keepOpened(session, await load()) });
+      // Sites already opened in a session stay counted.
+      const { opened } = await load();
+      await chrome.storage.local.set({ state: { ...readState(message.json), opened } });
+      await chrome.storage.local.remove("session");
       await apply();
     });
   }
   if (message?.type === "open" && sender.url?.startsWith(chrome.runtime.getURL(""))) {
     void inOrder(async () => {
-      const session = openSite(await load(), message.site, message.reason, Date.now());
-      if (session) {
-        await chrome.storage.local.set({ session });
+      const state = await load();
+      const now = Date.now();
+      const opened = openSite(current(state, now), message.site, message.reason, now);
+      if (opened) {
+        await chrome.storage.local.set({ state: { ...state, opened } });
         await apply();
       }
-      answer(session !== null);
+      answer(opened !== null);
     });
     return true;
   }
@@ -87,7 +92,7 @@ chrome.permissions.onAdded.addListener(() => void refresh());
 chrome.permissions.onRemoved.addListener(() => void refresh());
 // Some sites load from their own offline copy, or change address without loading. Rules don't see that.
 chrome.tabs.onUpdated.addListener((_id, change, tab) => {
-  if (change.url || change.status === "complete") void load().then((session) => coverTab(tab, session));
+  if (change.url || change.status === "complete") void load().then((state) => coverTab(tab, current(state, Date.now())));
 });
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   void refresh();

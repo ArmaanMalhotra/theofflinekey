@@ -1,8 +1,10 @@
-import { possibleRounds } from "./session";
+import { MINUTE, possibleRounds, reconcile, startSession } from "./session";
 import type { AppState, Plan, Profile } from "./types";
 
 /** How long after the planned time the app still asks. */
-export const planWindowMs = 15 * 60_000;
+export const planWindowMs = 15 * MINUTE;
+/** How late a session may start by itself. Browsers wake hidden tabs only once a minute. */
+export const autoLateMs = 2 * MINUTE;
 
 /** The first start time at or after `from`. Local calendar arithmetic, so clock changes don't shift it. */
 export function nextStart(plan: Plan, from: number): Date {
@@ -15,16 +17,45 @@ export function nextStart(plan: Plan, from: number): Date {
   throw new Error("A plan needs at least one day");
 }
 
-/** The plan to ask about now: it's just come due, and nothing has been started or answered since. */
-export function duePlan(state: AppState, now: number): { plan: Plan; profile: Profile; at: number } | null {
+interface Due { plan: Plan; profile: Profile; at: number }
+
+/** Plans that came due within their window, with nothing started or answered since. */
+function due(state: AppState, now: number, windowMs: (plan: Plan, profile: Profile) => number): Due | null {
   if (state.session || state.waiting) return null;
   const lastEnd = state.history.at(-1)?.endedAt ?? 0;
   for (const plan of state.plans) {
     const profile = state.profiles.find((p) => p.id === plan.profileId);
-    const at = nextStart(plan, now - planWindowMs).getTime();
-    if (profile && at <= now && at > plan.answeredAt && lastEnd < at) return { plan, profile, at };
+    const from = profile ? now - windowMs(plan, profile) : now;
+    const at = nextStart(plan, from + 1).getTime();
+    if (profile && at <= now && at > plan.answeredAt && lastEnd <= at) return { plan, profile, at };
   }
   return null;
+}
+
+/** Without a timer, a session nobody was there to start could run for hours. */
+export const startsItself = (plan: Plan, profile: Profile) => plan.auto && profile.minutes !== null;
+
+/**
+ * The plan to ask about now. `blocker` is whether the website blocker starts sessions too.
+ * Those that start by themselves are only asked about if they were missed.
+ */
+export function duePlan(state: AppState, now: number, blocker = false): Due | null {
+  const found = due(state, now, (plan, profile) => (blocker && startsItself(plan, profile) ? 0 : planWindowMs));
+  return found && startsItself(found.plan, found.profile) && now - found.at < autoLateMs ? null : found;
+}
+
+/**
+ * Starts a session planned to start by itself. With the website blocker, websites have been blocked since the
+ * planned time even if this page was closed, so opening it later joins that session. `extension/rules.js` works
+ * out the same session, with the same id.
+ */
+export function startPlanned(state: AppState, now: number, blocker: boolean, watch: boolean): AppState {
+  const found = due(state, now, (plan, profile) =>
+    !startsItself(plan, profile) ? 0 : blocker ? totalMinutes(profile) * MINUTE : autoLateMs);
+  if (!found) return state;
+  const { plan, profile, at } = found;
+  const started = startSession(state, profile, { now: at, id: `plan-${plan.id}-${at}`, watch });
+  return started.error ? state : reconcile(answerPlan(started.state, plan.id, at), now);
 }
 
 export const answerPlan = (state: AppState, id: string, at: number): AppState =>

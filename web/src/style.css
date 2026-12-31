@@ -237,7 +237,8 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 fieldset { border: 0; display: grid; gap: 8px; min-width: 0; }
 legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 .form small { font-weight: 400; }
-.form .option, .form .switch { display: flex; align-items: center; gap: 12px; }
+.form .option, .form .switch, .list .switch { display: flex; align-items: center; gap: 12px; }
+.list .switch { min-height: 44px; }
 .option { padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
 .option:has(:checked) { border-color: var(--accent); background: var(--wash); }
 .option strong, .option small { display: block; }

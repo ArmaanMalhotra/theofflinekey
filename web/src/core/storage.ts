@@ -60,7 +60,7 @@ function readKeyItem(k: Raw): KeyItem | null {
 function readPlan(p: Raw): Plan | null {
   const days = Array.isArray(p.days) ? [...new Set(p.days.filter((d) => [0, 1, 2, 3, 4, 5, 6].includes(d as number)))] as number[] : [];
   if (!text(p.id) || !text(p.profileId) || !days.length || !/^([01]\d|2[0-3]):[0-5]\d$/.test(text(p.time))) return null;
-  return { id: text(p.id), profileId: text(p.profileId), days: days.sort(), time: text(p.time), answeredAt: number(p.answeredAt) };
+  return { id: text(p.id), profileId: text(p.profileId), days: days.sort(), time: text(p.time), answeredAt: number(p.answeredAt), auto: p.auto === true };
 }
 
 function readWaiting(v: unknown): AppState["waiting"] {
@@ -153,7 +153,7 @@ function readState(raw: Raw): AppState {
  * Goes up whenever the saved data gains or changes a field (`tests/versions.test.ts` checks).
  * A tab that finds a higher number than its own is out of date: it must not write.
  */
-export const dataFormat = 4;
+export const dataFormat = 5;
 /** The last state this version wrote, without its history. Versions before 3 drop fields they don't know. */
 export const keptKey = "offlinekey.kept";
 

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript, no types
 import * as rules from "../../extension/rules.js";
 import { initialState } from "../src/core/defaults";
-import { endBreak, endsAt, reconcile, startBreak, startSession } from "../src/core/session";
-import type { AppState, Profile } from "../src/core/types";
+import { startPlanned } from "../src/core/plans";
+import { endBreak, endsAt, reconcile, startBreak, startSession, stopSession } from "../src/core/session";
+import type { AppState, Plan, Profile } from "../src/core/types";
 
 const t0 = 1_800_000_000_000;
 const min = 60_000;
@@ -12,7 +13,8 @@ const running = (minutes: number | null = 25, sites = ["youtube.com"], patch: Pa
   const state = initialState();
   return startSession(state, { ...state.profiles[0]!, minutes, sites, ...patch }, { now: t0, id: "s", watch: false }).state;
 };
-const read = (state: AppState) => rules.readSession(JSON.stringify(state));
+const stored = (state: AppState) => rules.readState(JSON.stringify(state));
+const read = (state: AppState) => rules.current(stored(state), t0);
 
 describe("extension rules", () => {
   it("agrees with the app about when a session ends", () => {
@@ -62,7 +64,11 @@ describe("extension rules", () => {
   });
 
   it("treats missing or damaged data as no session", () => {
-    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readSession(json)).toBeNull();
+    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, plans: [], lastEnd: 0 });
+    expect(rules.readState(null)).toMatchObject({ session: null });
+    for (const plan of [null, 7, {}, { id: "p", profileId: "focus", auto: true, days: [9], time: "16:00" }, { id: "p", profileId: "focus", auto: true, days: [1], time: {} }]) {
+      expect(stored({ ...initialState(), plans: [plan as Plan] }).plans).toEqual([]);
+    }
     expect(rules.networkRules(null, t0, true, page)).toEqual([]);
   });
 
@@ -86,21 +92,21 @@ describe("extension rules", () => {
   });
 
   it("opens a site for five minutes, with a reason, three times", () => {
-    let session = read(running(60, ["youtube.com", "x.com"]));
+    const state = stored(running(60, ["youtube.com", "x.com"]));
+    let session = rules.current(state, t0);
+    const open = (site: string, why: string, now: number) => rules.current({ ...state, opened: rules.openSite(session, site, why, now) }, now);
     expect(rules.siteOf(session, "https://m.youtube.com/watch?v=1")).toBe("youtube.com");
     expect(rules.openSite(session, "youtube.com", "  a ", t0)).toBeNull();
     expect(rules.openSite(session, "example.com", "not even blocked", t0)).toBeNull();
-    session = rules.openSite(session, "youtube.com", "lecture recording", t0);
+    session = open("youtube.com", "lecture recording", t0);
     expect(rules.isBlockedUrl(session, "https://m.youtube.com/", t0 + 4 * min)).toBe(false);
     expect(rules.isBlockedUrl(session, "https://x.com/", t0 + 4 * min)).toBe(true);
     expect(rules.networkRules(session, t0, false, page)[0].condition.excludedRequestDomains).toEqual(["youtube.com"]);
     expect(rules.nextChange(session, t0)).toBe(t0 + 5 * min);
     expect(rules.isBlockedUrl(session, "https://m.youtube.com/", t0 + 5 * min)).toBe(true);
     expect(rules.networkRules(session, t0 + 5 * min, false, page)[0].condition.excludedRequestDomains).toBeUndefined();
-    // The app sending its state again doesn't hand the chances back.
-    session = rules.keepOpened(read(running(60, ["youtube.com", "x.com"])), session);
-    session = rules.openSite(session, "x.com", "reply to Sam", t0 + 6 * min);
-    session = rules.openSite(session, "x.com", "and again", t0 + 12 * min);
+    session = open("x.com", "reply to Sam", t0 + 6 * min);
+    session = open("x.com", "and again", t0 + 12 * min);
     expect(rules.opensLeft(session)).toBe(0);
     expect(rules.openSite(session, "x.com", "once more", t0 + 20 * min)).toBeNull();
   });
@@ -110,9 +116,61 @@ describe("extension rules", () => {
     expect(rules.openSite(session, "x.com", "please please", t0)).toBeNull();
   });
 
-  it("ignores what an older version stored", () => {
-    expect(rules.usable({ name: "Focus", sites: ["x.com"], endsAt: t0, breakEndsAt: null })).toBeNull();
-    expect(rules.usable(read(running()))).not.toBeNull();
-    expect(rules.usable(undefined)).toBeNull();
+  it("keeps a session that version 1.1 stored, and ignores what's older", () => {
+    const old = { ...stored(running()).session, opened: [{ site: "youtube.com", reason: "lecture", until: t0 + 5 * min }] };
+    const session = rules.current(rules.usable({ session: old }), t0 + min);
+    expect(rules.isBlocking(session, t0 + min)).toBe(true);
+    expect(rules.opensLeft(session)).toBe(2);
+    expect(rules.usable({ session: { name: "Focus", sites: ["x.com"], endsAt: t0, breakEndsAt: null } })).toEqual(rules.empty);
+    expect(rules.usable({})).toEqual(rules.empty);
+  });
+});
+
+describe("sessions planned to start by themselves", () => {
+  const four = new Date(2026, 0, 7, 16).getTime();
+  const plan: Plan = { id: "p", profileId: "study", days: [1, 3], time: "16:00", answeredAt: 0, auto: true };
+  const planned = (patch: Partial<Profile> = {}, plans = [plan]): AppState => {
+    const start = initialState();
+    return { ...start, plans, profiles: start.profiles.map((p) => (p.id === "study" ? { ...p, sites: ["x.com"], ...patch } : p)) };
+  };
+
+  it("are the same in the app and the extension, minute by minute", () => {
+    for (const patch of [{}, { rounds: 1, minutes: 50 }, { rounds: 12, minutes: 300 }]) {
+      const state = planned(patch);
+      const known = stored(state);
+      for (let m = -5; m < 130; m += 0.5) {
+        const now = four + m * min;
+        const app = startPlanned(state, now, true, false).session;
+        const session = rules.current(known, now);
+        expect(session?.id, `minute ${m}`).toBe(app?.id);
+        expect(rules.isBlocking(session, now), `minute ${m}`).toBe(!!app && !app.currentBreak);
+      }
+    }
+  });
+
+  it("wake the extension at the right moment", () => {
+    const known = stored(planned());
+    expect(rules.nextPlanned(known, four - 60 * min)).toEqual({ at: four, name: "Study" });
+    expect(rules.nextPlanned(known, four).at).toBe(new Date(2026, 0, 12, 16).getTime());
+    expect(rules.nextPlanned(stored(planned({}, [{ ...plan, auto: false }])), four)).toBeNull();
+    expect(rules.nextPlanned(stored(planned({ minutes: null })), four)).toBeNull();
+  });
+
+  it("stay over once they've been ended, and don't follow a session that ran past the start", () => {
+    const running = startPlanned(planned({ lock: "easy" }), four + 5 * min, true, false);
+    const ended = stopSession(running, four + 10 * min);
+    expect(ended.session).toBeNull();
+    expect(rules.isBlocking(rules.current(stored(ended), four + 11 * min), four + 11 * min)).toBe(false);
+    const own = startSession(planned(), initialState().profiles[0]!, { now: four - 10 * min, id: "own", watch: false }).state;
+    expect(rules.current(stored(own), four + min).id).toBe("own");
+    expect(rules.isBlocking(rules.current(stored(own), four + 20 * min), four + 20 * min)).toBe(false);
+  });
+
+  it("keep count of opened sites when the app takes over", () => {
+    const known = stored(planned());
+    const session = rules.current(known, four + min);
+    const opened = rules.openSite(session, "x.com", "one message", four + min);
+    const joined = startPlanned(planned(), four + 2 * min, true, false);
+    expect(rules.opensLeft(rules.current({ ...stored(joined), opened }, four + 2 * min))).toBe(2);
   });
 });

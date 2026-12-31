@@ -6,11 +6,13 @@ Blocks the websites on your profile, or everything except the ones you allow, wh
 
 | Permission | Why |
 |---|---|
-| Access to the app's own page | Reads the current session from the app's saved data, and connects to a tab that's already open |
+| Access to the app's own page | Reads the current session and planned times from the app's saved data, and connects to a tab that's already open |
 | `declarativeNetRequest` | Blocks websites without seeing your traffic |
-| `storage`, `alarms` | Remembers the session and stops on time, even if the app's tab is closed |
+| `storage`, `alarms` | Remembers the session and planned times, and starts and stops on time even if the app's tab is closed |
 | `scripting` | Connects to the app's open tab. Does nothing else until you allow access to websites |
 | All websites (optional, off by default) | Covers tabs that are already open and shows a reminder page |
+
+A planned time set to start by itself is blocked on time even if the app's page is closed. The app joins that session when it's next open. The browser has to be running.
 
 A blocked site can be opened for five minutes with a reason, three times a session, unless the session is locked with a key. The reasons stay on the device until the next session starts.
 

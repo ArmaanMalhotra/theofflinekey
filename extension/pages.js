@@ -1,4 +1,4 @@
-import { appUrl, breakEndsAt, isBlocking, isBlockedUrl, minReason, openLimit, opensLeft, siteOf, usable } from "./rules.js";
+import { appUrl, breakEndsAt, current, isBlocking, isBlockedUrl, minReason, nextPlanned, openLimit, opensLeft, siteOf, usable } from "./rules.js";
 
 const byId = (id) => document.getElementById(id);
 const everywhere = { origins: ["*://*/*"] };
@@ -6,11 +6,14 @@ const blockedPage = document.body.classList.contains("blocked");
 /** The address that was asked for. The network rule puts it after the #. */
 const wanted = /^#https?:\/\//.test(location.hash) ? location.hash.slice(1) : null;
 const time = (t) => new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-const load = async () => usable((await chrome.storage.local.get("session")).session);
+const load = async () => usable(await chrome.storage.local.get(["state", "session"]));
+const day = (t) => (new Date(t).toDateString() === new Date().toDateString() ? "today" : new Date(t).toLocaleDateString(undefined, { weekday: "long" }));
 
 async function show() {
-  const session = await load();
+  const state = await load();
   const now = Date.now();
+  const session = current(state, now);
+  const planned = nextPlanned(state, now);
   const running = session !== null && now < session.endsAt;
   const until = running && session.timed ? ` until ${time(session.endsAt)}` : "";
   const blocking = isBlocking(session, now);
@@ -32,7 +35,7 @@ async function show() {
   } else {
     byId("title").textContent = blockedPage ? "Your session is over" : "Ready";
     byId("text").textContent = blockedPage
-      ? "You can go back to the site now." : "Start a session in The Offline Key and its websites are blocked here.";
+      ? "You can go back to the site now." : planned ? `${planned.name} starts by itself ${day(planned.at)} at ${time(planned.at)}.` : "Start a session in The Offline Key and its websites are blocked here.";
   }
   const back = byId("back");
   if (back) {

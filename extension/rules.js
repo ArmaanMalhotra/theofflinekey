@@ -5,17 +5,24 @@ export const appUrl = "https://armaanmalhotra.github.io/theofflinekey/";
 const minute = 60_000;
 const maxOpenMs = 12 * 60 * minute;
 
-/**
- * Reduces the app's saved state to what blocking needs. Works out the end times itself,
- * so blocking stops on time even if the app's tab has been closed.
- */
-export function readSession(json) {
-  let session;
+/** Reduces the app's saved state to what blocking needs. */
+export function readState(json) {
+  let state;
   try {
-    session = JSON.parse(json)?.session;
+    state = JSON.parse(json);
   } catch {
-    return null;
+    // Treated as empty.
   }
+  const items = (list) => (Array.isArray(list) ? list.filter((item) => item && typeof item === "object") : []);
+  return {
+    session: readSession(state?.session),
+    plans: items(state?.plans).flatMap((plan) => readPlan(plan, items(state.profiles).find((p) => p.id === plan.profileId)) ?? []),
+    lastEnd: Number(items(state?.history).at(-1)?.endedAt) || 0,
+  };
+}
+
+/** Works out the end times itself, so blocking stops on time even if the app's tab has been closed. */
+export function readSession(session) {
   if (!session || !Number.isFinite(session.startedAt) || !Array.isArray(session.sites)) return null;
   const focus = focusSpans(session);
   if (!focus.every((s) => Number.isFinite(s.start) && Number.isFinite(s.end))) return null;
@@ -31,12 +38,66 @@ export function readSession(json) {
     focus,
     endsAt: focus.at(-1).end,
     timed: session.minutes !== null,
-    opened: [],
   };
 }
 
-/** What was stored, unless an older version of the extension wrote it. The app sends it again when it's next open. */
-export const usable = (stored) => (stored?.focus && stored.opened ? stored : null);
+// Sessions planned to start by themselves
+
+/** Keeps what's needed to start the plan's session later. Without a timer it never starts by itself. */
+function readPlan({ id, days, time, answeredAt, auto }, profile) {
+  if (!auto || !profile || !Number.isFinite(profile.minutes) || profile.minutes <= 0) return null;
+  if (!Array.isArray(days) || !days.some((d) => [0, 1, 2, 3, 4, 5, 6].includes(d)) || !/^\d\d:\d\d$/.test(time)) return null;
+  const { name, message, lock, siteMode, sites, allowed, minutes, breakMinutes = 0 } = profile;
+  const rounds = Math.max(1, Math.min(profile.rounds || 1, Math.floor(1440 / minutes)));
+  return {
+    id: String(id), days, time, answeredAt: Number(answeredAt) || 0,
+    session: { profileName: name, message, lock, siteMode, sites, allowed, minutes, rounds, breakAllowanceMs: breakMinutes * minute },
+    // A break allowance only makes a session longer once it's used. Breaks between rounds always do.
+    lasts: (rounds * minutes + (rounds - 1) * breakMinutes) * minute,
+  };
+}
+
+/** The first start at or after `from`, in local time. The same sum as `nextStart` in the app. */
+function nextStart({ days, time }, from) {
+  const [hour, minutes] = time.split(":").map(Number);
+  const day = new Date(from);
+  for (let i = 0; i <= 7; i++) {
+    const start = new Date(day.getFullYear(), day.getMonth(), day.getDate() + i, hour, minutes);
+    if (start.getTime() >= from && days.includes(start.getDay())) return start.getTime();
+  }
+  return Infinity;
+}
+
+/**
+ * The session to act on now: the app's own, or one that a plan has started since.
+ * The app makes the same planned session, with the same id, when it's next open.
+ */
+export function current({ session, plans, lastEnd, opened }, now) {
+  const withOpened = (s) => s && { ...s, opened: opened?.id === s.id ? opened.list : [] };
+  if (session && now < session.endsAt) return withOpened(session);
+  const ended = Math.max(lastEnd, session?.endsAt ?? 0);
+  for (const plan of plans) {
+    const at = nextStart(plan, now - plan.lasts + 1);
+    if (at <= now && at > plan.answeredAt && at >= ended) {
+      return withOpened(readSession({ ...plan.session, id: `plan-${plan.id}-${at}`, startedAt: at }));
+    }
+  }
+  return withOpened(session);
+}
+
+/** The next session that starts by itself, or null. */
+export function nextPlanned({ plans }, now) {
+  const starts = plans.map((plan) => ({ at: nextStart(plan, now + 1), name: String(plan.session.profileName) }));
+  return starts.sort((a, b) => a.at - b.at)[0] ?? null;
+}
+
+export const empty = { session: null, plans: [], lastEnd: 0, opened: null };
+
+/** What was stored, also by version 1.1, which kept only the session. */
+export function usable({ state, session }) {
+  if (state?.plans) return state;
+  return session?.focus && session.opened ? { ...empty, session, opened: { id: session.id, list: session.opened } } : empty;
+}
 
 /** When focus happens: between the breaks so far, then in rounds with a break after each. */
 function focusSpans({ startedAt, minutes, rounds = 1, breakAllowanceMs = 0, breaks = [], currentBreak }) {
@@ -137,14 +198,10 @@ export function siteOf(session, url) {
 /** How many times a site can still be opened. A key lock means what it says, so none. */
 export const opensLeft = (session) => (session.keyLocked ? 0 : Math.max(0, openLimit - session.opened.length));
 
-/** Returns the session with the site open, or null if that isn't allowed. */
+/** Returns what's open in this session with the site added, or null if that isn't allowed. */
 export function openSite(session, site, reason, now) {
   const why = String(reason ?? "").trim().slice(0, 140);
   if (!isBlocking(session, now) || !opensLeft(session) || why.length < minReason) return null;
   if (typeof site !== "string" || !isBlockedUrl(session, `https://${site}/`, now)) return null;
-  return { ...session, opened: [...session.opened, { site, reason: why, until: now + openMs }] };
+  return { id: session.id, list: [...session.opened, { site, reason: why, until: now + openMs }] };
 }
-
-/** The app sends the session again after every change. Sites already opened in it stay counted. */
-export const keepOpened = (next, previous) =>
-  next && previous?.id === next.id ? { ...next, opened: previous.opened ?? [] } : next;

@@ -1,8 +1,10 @@
 import { computed, signal } from "@preact/signals";
 import { comeBack, reconcile, startSession } from "./core/session";
+import { startPlanned } from "./core/plans";
 import { read, save, storageKey } from "./core/storage";
 import { onTimeMs, startTogether } from "./core/together";
 import type { AppState, Profile } from "./core/types";
+import { blockerStarts } from "./platform/device";
 
 function openStorage(): Storage {
   try {
@@ -85,7 +87,11 @@ export function tick() {
   const { session: running, waiting } = app.value;
   if (outdated.value) return;
   if (waiting && !running && t >= waiting.at && t - waiting.at < onTimeMs) update((state, at) => startTogether(state, at, watching(state)));
-  if (!running) return;
+  if (!running) {
+    const start = (state: AppState, at: number) => startPlanned(state, at, blockerStarts.value, watching(state));
+    if (start(app.value, t) !== app.value) update(start);
+    return;
+  }
   const visible = document.visibilityState === "visible";
   if (reconcile(app.value, t) !== app.value || (visible && running.hiddenSince !== null)) {
     update((state, at) => (visible ? comeBack(state, at) : state));

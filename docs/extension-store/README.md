@@ -23,6 +23,7 @@ Everything needed to list the [website blocker](../../extension/) in the Chrome 
 > The Offline Key is a free focus timer that runs at https://armaanmalhotra.github.io/theofflinekey/. This extension adds website blocking to it. Start a session there, and the sites on your list are blocked in this browser until the timer ends.
 >
 > • Block a list of sites, or everything except the sites you allow
+> • Plan a time, and blocking starts by itself, even with the timer's tab closed
 > • Sites open again on breaks, and between rounds
 > • Need one after all? Say what for, and it opens for five minutes, up to three times a session
 > • Lock a session with a real key, like a card in another room, and there are no exceptions
@@ -41,10 +42,10 @@ Everything needed to list the [website blocker](../../extension/) in the Chrome 
 | Permission | Justification |
 |---|---|
 | `declarativeNetRequest` | Blocks the websites on the user's list during a session, without the extension seeing network traffic. |
-| `storage` | Remembers the current session and its website list on this device, so blocking survives a browser restart. |
-| `alarms` | Turns blocking off and on when the session ends or a break starts, even if the timer's tab is closed. |
+| `storage` | Remembers the current session, planned times and their website lists on this device, so blocking survives a browser restart. |
+| `alarms` | Turns blocking on and off at planned times, and when a session ends or a break starts, even if the timer's tab is closed. |
 | `scripting` | Connects to the timer's open tab after installing. With optional access, covers tabs that are already open on a blocked site. |
-| Host access to the timer's own page | Reads the current session, which the page keeps in its local storage. |
+| Host access to the timer's own page | Reads the current session and planned times, which the page keeps in its local storage. |
 | Optional access to all websites | Off until the user turns it on. Shows a reminder page instead of the browser's error, and covers tabs that were already open. The user picks which sites to block, so they can't be listed in advance. |
 
 **Remote code:** None.
