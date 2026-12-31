@@ -14,11 +14,11 @@ function axisTop(ms: number): number {
   return (hours + (hours % 2)) * 60 * MINUTE;
 }
 
-export function WeekChart({ days, goalMs }: { days: DayTotal[]; goalMs: number }) {
+export function WeekChart({ days, goalMs, title }: { days: DayTotal[]; goalMs: number; title: string }) {
   const top = axisTop(Math.max(goalMs, ...days.map((d) => d.ms)));
   return (
     <figure class="chart">
-      <figcaption>Focus time, last 7 days</figcaption>
+      <figcaption>{title}</figcaption>
       <div class="week">
         <div class="axis" aria-hidden="true"><span>{duration(top)}</span><span>{duration(top / 2)}</span><span>0</span></div>
         <div class="plot">

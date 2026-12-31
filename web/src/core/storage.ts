@@ -123,6 +123,7 @@ export function parseState(json: string): AppState | null {
     history,
     emergencies: Array.isArray(raw.emergencies) ? raw.emergencies.filter((t) => typeof t === "number") : [],
     summaryId: typeof raw.summaryId === "string" ? raw.summaryId : null,
+    reviewedWeek: /^\d{4}-\d\d-\d\d$/.test(text(raw.reviewedWeek)) ? text(raw.reviewedWeek) : "",
     settings: readSettings(raw.settings),
   };
   if (!state.profiles.some((p) => p.id === state.selectedProfileId)) state.selectedProfileId = state.profiles[0]!.id;

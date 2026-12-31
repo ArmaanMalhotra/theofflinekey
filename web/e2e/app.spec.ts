@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { seed } from "./seed";
 
 const start = new Date(2026, 0, 6, 9, 0, 0);
 const problems = new WeakMap<Page, string[]>();
@@ -91,6 +92,44 @@ test("a reminder for a profile that isn't here says so", async ({ page }) => {
   await page.goto("/#start=%E0%A4%A");
   await expect(page.getByText("That reminder's profile isn't in this browser")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("last week is offered once, and becomes a picture made on the device", async ({ page }) => {
+  // Today is Tuesday 6 January, so last week ran from 29 December to 4 January.
+  await seed(page, [{ days: 12, minutes: 30 }, { days: 6, minutes: 60 }, { days: 4, minutes: 90 }]);
+  const usual = page.viewportSize()!;
+  for (const size of [{ width: 320, height: 568 }, { width: 390, height: 664 }, usual]) {
+    await page.setViewportSize(size);
+    await expect(button(page, "Start Focus")).toBeInViewport({ ratio: 1 });
+    expect((await page.locator(".home-top").boundingBox())!.height).toBeLessThan(56);
+  }
+  await button(page, "Last week").click();
+  const dialog = page.getByRole("dialog", { name: "Last week" });
+  await expect(dialog).toContainText("2 h 30 min");
+  await expect(dialog).toContainText("2 h more than the week before");
+  await button(page, "Make a picture").click();
+  await expect(page.getByRole("img", { name: /2 h 30 min of focus\. 2 sessions on 2 days/ })).toBeVisible();
+  const [file] = await Promise.all([page.waitForEvent("download"), button(page, "Save the picture").click()]);
+  const png = readFileSync(await file.path());
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
+  await button(page, "Close").click();
+  await expect(button(page, "Start Focus")).toBeVisible();
+  await expect(button(page, "Last week")).toHaveCount(0);
+});
+
+test("reaching a milestone is part of the summary", async ({ page }) => {
+  await seed(page, [{ days: 2, minutes: 20 }, { days: 1, minutes: 20 }]);
+  await button(page, "Start Focus").click();
+  await page.clock.runFor("25:01");
+  const summary = page.getByRole("dialog", { name: "Session finished" });
+  await expect(summary).toContainText("Milestone: 1 hour of focus");
+  await expect(summary).toContainText("Milestone: 3 days in a row");
+  await button(page, "Make a picture").click();
+  await expect(page.getByRole("img", { name: /3 days in a row/ })).toBeVisible();
+  await button(page, "Close").click();
+  await page.goto("/#/insights");
+  await expect(page.getByRole("progressbar", { name: "5 hours of focus" })).toBeVisible();
 });
 
 test("the wait lock makes ending take thirty seconds", async ({ page }) => {

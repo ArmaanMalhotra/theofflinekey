@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { seed } from "./seed";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 
@@ -18,6 +19,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.locator("h1")).toHaveCount(1);
       await check(page, name);
     }
+    await page.goto("/#/focus");
+    await seed(page, [{ days: 8, minutes: 50 }, { days: 7, minutes: 60 }, { days: 1, minutes: 90 }]);
+    await button(page, "Last week").click();
+    await check(page, "week review");
+    await button(page, "Make a picture").click();
+    await check(page, "picture");
+    await button(page, "Close").click();
+    await page.goto("/#/insights");
+    await check(page, "insights with history");
     await page.goto("/#/focus");
     await button(page, "Plan a time").click();
     await check(page, "plan a time");
