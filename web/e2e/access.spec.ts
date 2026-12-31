@@ -47,11 +47,14 @@ for (const colorScheme of ["light", "dark"] as const) {
     const code = (await page.locator(".big-code").innerText()).replace(/\s/g, "");
     await button(page, "I've written it down").click();
     await page.getByLabel("Key code").fill(code);
-    await button(page, "Check it").click();
-    await check(page, "where it lives");
-    await button(page, "Next").click();
+    await page.getByText("Name it or note where it is").click();
     await check(page, "key ready");
-    await button(page, "Lock Focus with it").click();
+    await button(page, "Not now").click();
+    await page.goto("/#/keys");
+    await button(page, "Edit Paper key").click();
+    await check(page, "edit key");
+    await button(page, "Done").click();
+    await page.goto("/#/focus");
     await button(page, "Edit Focus").click();
     await check(page, "edit profile");
     await button(page, "Close").click();

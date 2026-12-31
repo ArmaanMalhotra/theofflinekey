@@ -123,7 +123,7 @@ export function Home() {
       </div>
 
       {editing && <ProfileEditor profile={editing === "new" ? null : editing} onClose={() => { setEditing(null); override.value = null; }} />}
-      {makingKey && <AddKeyDialog onClose={() => setMakingKey(false)} />}
+      {makingKey && <AddKeyDialog onClose={() => setMakingKey(false)} starting={{ minutes, intention }} />}
       {planning && <PlanDialog onClose={() => setPlanning(false)} />}
       {scanning && <KeyScanDialog onClose={() => setScanning(false)} />}
     </main>

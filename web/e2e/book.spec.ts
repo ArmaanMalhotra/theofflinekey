@@ -6,12 +6,9 @@ test("the barcode on a book becomes a key, starts a session and ends it", async 
   await page.goto("/");
   await page.getByRole("button", { name: "With a key" }).click();
   await page.getByRole("button", { name: /Scan something at home/ }).click();
-  await page.getByLabel("What is it?").fill("Blue book");
-  await page.getByRole("button", { name: "Upstairs" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Lock Focus with it" }).click();
-  await page.getByRole("button", { name: "Start Focus" }).click();
-  await expect(page.getByText("Blue book (Upstairs)")).toBeVisible();
+  // Three taps in all: the camera does the rest.
+  await page.getByRole("dialog").getByRole("button", { name: "Start Focus" }).click();
+  await expect(page.getByText("My barcode (Another room)")).toBeVisible();
   await page.getByRole("button", { name: "Unlock with key" }).click();
   await expect(page.locator(".lock")).toHaveCount(0);
 });
