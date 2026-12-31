@@ -63,12 +63,12 @@ test("the wait lock makes ending take thirty seconds", async ({ page }) => {
 
 test("a key link adds the key, starts a session and ends it", async ({ page }) => {
   await page.goto("/#key=7F3K9Q2M1ABC");
-  await expect(page.getByRole("dialog", { name: "New key" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "This key is new here" })).toBeVisible();
   expect(page.url()).not.toContain("7F3K");
   await button(page, "Add and start Focus").click();
   await page.clock.runFor("02:00");
   await page.evaluate(() => (location.hash = "#key=ZZZZZZZZZZZZ"));
-  await expect(page.getByText("That key doesn't fit")).toBeVisible();
+  await expect(page.getByText("That's not one of your keys")).toBeVisible();
   await page.evaluate(() => (location.hash = "#key=7f3k-9q2m-1abc"));
   await expect(page.getByRole("dialog", { name: "Session ended" })).toContainText("You walked to your key");
   const saved = await page.evaluate(() => JSON.stringify(localStorage));
@@ -113,8 +113,60 @@ test("making a key card shows it once and checks it by typing the code", async (
   await expect(page.getByText("That's a different code")).toBeVisible();
   await page.getByLabel("Key code").fill(code.toLowerCase());
   await button(page, "Use").click();
+  await expect(page.getByText("It works, and it's saved")).toBeVisible();
+  await button(page, "Upstairs").click();
+  await button(page, "Next").click();
+  await button(page, "Not yet").click();
   await expect(page.locator(".list li")).toHaveCount(1);
-  await expect(page.locator(".list")).toContainText("Printed card");
+  await expect(page.locator(".list")).toContainText("Upstairs");
+});
+
+test("a newcomer with one device and no printer locks a session and unlocks it", async ({ page }) => {
+  await button(page, "With a key").click();
+  await button(page, /Write it on paper/).click();
+  const code = (await page.locator(".big-code").innerText()).replace(/\s/g, "");
+  await button(page, "I've written it down").click();
+  await expect(page.getByText(code.slice(0, 4))).toHaveCount(0);
+  await page.getByLabel("Key code").fill("0000-0000-0000");
+  await button(page, "Check it").click();
+  await expect(page.getByText("That doesn't match")).toBeVisible();
+  await page.getByLabel("Key code").fill(code);
+  await button(page, "Check it").click();
+  await button(page, "Kitchen").click();
+  await button(page, "Next").click();
+  await button(page, "Lock Focus with it").click();
+  await expect(button(page, "With a key")).toHaveAttribute("aria-pressed", "true");
+  await button(page, "Start Focus").click();
+  await expect(page.getByText("Paper key (Kitchen)")).toBeVisible();
+  await page.clock.runFor("03:00");
+  await button(page, "Unlock with key").click();
+  await page.getByLabel("Key code").fill("9780201379624");
+  await button(page, "Use").click();
+  await expect(page.getByText("This session opens with Paper key (Kitchen)")).toBeVisible();
+  await page.getByLabel("Key code").fill(code.toLowerCase());
+  await button(page, "Use").click();
+  await expect(page.getByRole("dialog", { name: "Session ended" })).toBeVisible();
+});
+
+test("a lost key leads to the emergency unlock", async ({ page }) => {
+  await page.goto("/#key=7F3K9Q2M1ABC");
+  await button(page, "Just add it").click();
+  await button(page, "With a key").click();
+  await button(page, "Start Focus").click();
+  await button(page, "Unlock with key").click();
+  await button(page, "I can't get to my key").click();
+  await expect(button(page, "Start the minute")).toBeVisible();
+});
+
+test("a key opened in the wrong browser can be carried to the right one", async ({ page, context, browserName }) => {
+  test.skip(browserName === "webkit", "Playwright can't grant clipboard access in WebKit");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/#key=7F3K9Q2M1ABC");
+  await page.getByText("I'm trying to end a session").click();
+  await button(page, "Copy the key").click();
+  await expect(button(page, /^Copied/)).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/#key=7F3K9Q2M1ABC$/);
 });
 
 test("profiles can be made, edited and deleted", async ({ page }) => {

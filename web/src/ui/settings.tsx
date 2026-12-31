@@ -70,6 +70,7 @@ export function Settings() {
 
       <h2>Your data</h2>
       <p>Everything stays in this browser. There's no account and nothing is sent anywhere. Clearing your browser's site data erases it, so keep a backup if your history matters to you.</p>
+      {isIOS && !isInstalled() && <p class="notice">Safari can clear this data if you don't open the page for about a week. The Home Screen app keeps it. To move over, save a backup here, then restore it in the app.</p>}
       <div class="pair">
         <button class="button quiet" onClick={backUp}>Save a backup</button>
         <button class="button quiet" onClick={() => file.current!.click()}>Restore</button>
@@ -95,7 +96,7 @@ function Install() {
       <p>It opens full screen and works with no internet.</p>
       {prompt
         ? <button class="button" onClick={() => void prompt.prompt().then(() => (installPrompt.value = null))}>Install</button>
-        : <p>In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The installed app keeps its own data, separate from Safari's. If you tap NFC tags or use the Camera app for keys, stay in Safari.</p>}
+        : <p>In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The installed app keeps its own data, separate from Safari's. Tags and the Camera app open Safari, so in the installed app you unlock with its own scanner.</p>}
     </section>
   );
 }

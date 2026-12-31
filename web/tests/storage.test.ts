@@ -46,7 +46,7 @@ describe("storage", () => {
 
   it("can't be used to slip a new key into a running session", () => {
     const base = initialState();
-    const key = { id: "k", name: "K", kind: "card" as const, hash: "c".repeat(64), createdAt: 0 };
+    const key = { id: "k", name: "K", kind: "card" as const, place: "", hash: "c".repeat(64), createdAt: 0 };
     const backup = { ...base, keys: [key], emergencies: [5] };
     const running = startSession(base, base.profiles[0]!, { now: 1, id: "s", watch: false }).state;
     expect(mergeBackup(running, backup).keys).toEqual([]);

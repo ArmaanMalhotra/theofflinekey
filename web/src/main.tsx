@@ -67,6 +67,7 @@ function Summary() {
         <ul>
           {streak > 0 && <li><Icon name="streak" size={20} />{streak === 1 ? "Day one of a new streak" : `${streak} days in a row`}</li>}
           {record.timesLeft > 0 && <li><Icon name="phone" size={20} />You left {record.timesLeft === 1 ? "once" : `${record.timesLeft} times`}</li>}
+          {record.outcome === "emergency" && <li><a href="#/keys" onClick={close}>Lost your key? Replace it</a></li>}
           {record.outcome === "key" && <li><Icon name="key" size={20} />You walked to your key to stop</li>}
         </ul>
         <button class="button" onClick={close}>Done</button>

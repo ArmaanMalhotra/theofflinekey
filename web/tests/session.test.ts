@@ -13,7 +13,7 @@ function begin(patch: Partial<Profile> = {}, watch = true, base = initialState()
   return result.state;
 }
 const withKey = (): AppState => ({
-  ...initialState(), keys: [{ id: "k", name: "Door", kind: "card", hash, createdAt: t0 }],
+  ...initialState(), keys: [{ id: "k", name: "Door", kind: "card", place: "", hash, createdAt: t0 }],
 });
 
 describe("timer", () => {
