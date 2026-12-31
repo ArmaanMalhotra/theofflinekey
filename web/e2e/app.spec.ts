@@ -149,6 +149,21 @@ test("a backup restores history", async ({ page }) => {
   await expect(page.locator(".tile").first()).toContainText("25 min");
 });
 
+test("starting and stopping never need a scroll, even on small or sideways phones", async ({ page }) => {
+  for (const [width, height] of [[320, 568], [375, 553], [667, 375], [390, 664], [390, 844], [1280, 720]] as const) {
+    await page.setViewportSize({ width, height });
+    const start = button(page, "Start Focus");
+    const tabs = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+    const box = (await start.boundingBox())!;
+    expect(box.y + box.height, `Start at ${width}x${height}`).toBeLessThanOrEqual(width >= 800 ? height : tabs.y);
+    await start.click();
+    await expect(button(page, "End early")).toBeInViewport({ ratio: 1 });
+    await button(page, "End early").click();
+    await expect(button(page, "End session")).toBeInViewport({ ratio: 1 });
+    await button(page, "End session").click();
+  }
+});
+
 test("nothing overflows and every control has a name", async ({ page }) => {
   for (const name of ["focus", "insights", "keys", "settings", "about", "blocker"]) {
     await page.goto(`/#/${name}`);
