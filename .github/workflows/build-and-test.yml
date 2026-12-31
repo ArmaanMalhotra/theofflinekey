@@ -3,11 +3,24 @@ name: iPhone app
 on:
   push:
     branches: [main]
-    paths-ignore: ["web/**", "extension/**", "**.md", ".github/workflows/web.yml"]
+    paths: &iphone
+      - "Foqos*/**"
+      - "foqos*/**"
+      - "Config/**"
+      - "Makefile"
+      - "scripts/check-logic.sh"
+      - "scripts/logic-check/**"
+      - ".github/workflows/build-and-test.yml"
+      - "!**/*.md"
   pull_request:
     branches: [main]
-    paths-ignore: ["web/**", "extension/**", "**.md", ".github/workflows/web.yml"]
+    paths: *iphone
   workflow_dispatch:
+
+# A newer push replaces the run before it, including one still waiting for a Mac.
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

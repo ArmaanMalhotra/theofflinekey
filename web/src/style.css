@@ -116,32 +116,42 @@ input:disabled { opacity: .5; }
 input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--accent); }
 
 /* Focus page */
-.home { justify-items: stretch; gap: 14px; }
+.home { justify-items: stretch; gap: 12px; padding-top: 16px; }
 .home-top { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; line-height: 1.25; }
+.brand small { display: block; font-weight: 400; }
 .profiles { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px; scrollbar-width: none; }
 .profile {
   display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 46px; padding: 8px 16px 8px 12px;
   border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-weight: 600;
 }
 .profile.on { background: var(--main); border-color: var(--main); color: var(--on-main); }
-.profile.add { border-style: dashed; border-color: var(--control); background: none; }
-.dial { position: relative; width: min(256px, 64vw, 34dvh); min-width: 190px; aspect-ratio: 1; margin: 2px auto; }
+.profile.add { padding: 0; width: 46px; justify-content: center; border-style: dashed; border-color: var(--control); background: none; }
+@media (min-width: 800px) { .home { max-width: 640px; } .profiles { flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; } }
+.dial { position: relative; width: min(236px, 60vw, 21dvh); min-width: 136px; aspect-ratio: 1; margin: 2px auto; }
 .dial svg { width: 100%; display: block; }
 .dial circle { fill: none; stroke-width: 14; }
 .dial .track { stroke: var(--line); }
 .dial .fill { stroke: var(--gold); stroke-linecap: round; }
 .dial-text { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; }
-.dial-text strong { font-size: 4.25rem; line-height: 1; letter-spacing: -.03em; }
+.dial-text strong { font-size: clamp(3rem, 7dvh, 4rem); line-height: 1; letter-spacing: -.03em; }
 .dial-text span { font-weight: 600; }
-.dial-text small { margin-top: 6px; }
+.dial-text small { margin-top: 2px; font-size: .8125rem; }
 .lengths { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .lengths button { min-width: 46px; min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: 12px; background: none; font-weight: 600; }
 .lengths button.on { background: var(--card); border-color: var(--control); }
-.start { min-height: 64px; font-size: 1.25rem; border-radius: 20px; background: var(--gold); border-color: var(--gold); color: #14213d; }
-.under-start { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.ends { display: grid; gap: 4px; }
+.ends > span { font-size: .875rem; color: var(--muted); }
+.ends > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--line); }
+.ends button {
+  display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 2px 4px; border: 0; border-radius: 10px;
+  background: none; font-size: .9375rem; font-weight: 600; white-space: nowrap;
+}
+.ends .on { background: var(--card); box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.start { min-height: 60px; font-size: 1.25rem; border-radius: 20px; background: var(--gold); border-color: var(--gold); color: #14213d; }
+.under-start { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 12px; }
 .under-start .link { font-size: .9375rem; text-decoration: none; color: var(--muted); }
-.limits { display: flex; gap: 10px; font-size: .9375rem; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--line); }
+.limits { font-size: .875rem; color: var(--muted); text-align: center; }
 
 /* Session */
 .lock {
@@ -170,8 +180,11 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 @media (max-width: 359px) { .lengths { gap: 2px; } .lengths button { min-width: 44px; padding: 0; } }
 @media (max-height: 620px) {
   .home { gap: 10px; padding-top: 12px; }
-  .home .dial { width: 128px; min-width: 0; margin: 0 auto; }
-  .home .dial strong { font-size: 2.5rem; }
+  .home .dial { width: 104px; min-width: 0; margin: 0 auto; }
+  .home .dial circle { stroke-width: 18; }
+  .home .ends > span { display: none; }
+  .brand small { font-size: .75rem; }
+  .home .dial strong { font-size: 2rem; }
   .home .dial small { display: none; }
   .lock { gap: 8px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   .lock .dial { width: min(320px, 30dvh); min-width: 150px; }
@@ -181,6 +194,8 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 @media (max-height: 480px) and (orientation: landscape) {
   .home .dial { display: none; }
   .home > .intention, .home > .under-start, .home > .limits { order: 1; }
+  .home { gap: 6px; padding-top: 6px; }
+  .home-top { display: none; }
   .lock { grid-template: auto 1fr / 1fr 1fr; align-items: center; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .lock > header { grid-column: 1 / -1; }
   .lock-middle { gap: 8px; }

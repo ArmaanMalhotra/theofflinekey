@@ -1,23 +1,21 @@
 import { signal } from "@preact/signals";
 import { useState } from "preact/hooks";
-import { duration } from "../core/format";
+
 import { MINUTE } from "../core/session";
 import { currentStreak, lastDays } from "../core/stats";
-import type { Profile } from "../core/types";
+import type { LockLevel, Profile } from "../core/types";
 import { blockerVersion, enterFullscreen } from "../platform/device";
 import { unlockAudio } from "../platform/sound";
 import { app, begin, isTouch, now, profile, update } from "../store";
 import { Icon, Mark } from "./icons";
 import { ProfileEditor } from "./profile-editor";
 import { go } from "./route";
-import { KeyScanDialog } from "./key-dialogs";
+import { AddKeyDialog, KeyScanDialog } from "./key-dialogs";
 
 const lengths = [15, 25, 45, 60, 90, null];
-const lockText = {
-  easy: "Ends any time",
-  wait: "Ends after a wait",
-  key: "Ends with my key",
-};
+const locks: { value: LockLevel; label: string }[] = [
+  { value: "easy", label: "Any time" }, { value: "wait", label: "After a wait" }, { value: "key", label: "With a key" },
+];
 
 /** The length picked for the next session, if it differs from the profile's. */
 const override = signal<{ id: string; minutes: number | null } | null>(null);
@@ -30,6 +28,7 @@ export function Home() {
   const [editing, setEditing] = useState<Profile | "new" | null>(null);
   const [scanning, setScanning] = useState(false);
   const [needsKey, setNeedsKey] = useState(false);
+  const [makingKey, setMakingKey] = useState(false);
 
   const today = lastDays(state.history, 1, now.value)[0]!.ms;
   const goal = state.settings.goalMinutes * MINUTE;
@@ -41,6 +40,11 @@ export function Home() {
     setNeedsKey(!ok);
     if (ok && isTouch()) void enterFullscreen();
   };
+  const setLock = (lock: LockLevel) => {
+    if (lock === "key" && state.keys.length === 0) return setMakingKey(true);
+    update((s) => ({ ...s, profiles: s.profiles.map((p) => (p.id === chosen.id ? { ...p, lock } : p)) }));
+    setNeedsKey(false);
+  };
   const pick = (value: number | null) => {
     override.value = { id: chosen.id, minutes: value };
     setNeedsKey(false);
@@ -50,7 +54,7 @@ export function Home() {
     <main class="home">
       <h1 class="visually-hidden">Start a focus session</h1>
       <div class="home-top">
-        <span class="brand"><Mark size={30} />The Offline Key</span>
+        <span class="brand"><Mark size={36} /><span>The Offline Key<small>A focus timer you lock with a real key</small></span></span>
         {streak > 0 && (
           <button class="chip" onClick={() => go("insights")} aria-label={`${streak} day streak. See insights`}>
             <Icon name="streak" size={18} />{streak}
@@ -65,13 +69,13 @@ export function Home() {
             <Icon name={p.icon} size={22} />{p.name}
           </button>
         ))}
-        <button class="profile add" onClick={() => setEditing("new")}><Icon name="plus" size={20} />New</button>
+        <button class="profile add" onClick={() => setEditing("new")} aria-label="New profile"><Icon name="plus" size={20} /></button>
       </div>
 
       <Dial share={goal ? today / goal : 0}>
         <strong>{minutes ?? "∞"}</strong>
         <span>{minutes === null ? "no timer" : "minutes"}</span>
-        <small>{duration(today)} of {duration(goal)} today</small>
+        <small>{Math.round(today / MINUTE)} of {goal / MINUTE} min</small>
       </Dial>
 
       <div class="lengths" role="group" aria-label="Length">
@@ -79,6 +83,17 @@ export function Home() {
           <button key={String(m)} class={m === minutes ? "on" : ""} aria-pressed={m === minutes} onClick={() => pick(m)}
             aria-label={m === null ? "No timer" : `${m} minutes`}>{m ?? "∞"}</button>
         ))}
+      </div>
+
+      <div class="ends" role="group" aria-label="How it ends early">
+        <span aria-hidden="true">End it early</span>
+        <div>
+          {locks.map((l) => (
+            <button key={l.value} class={l.value === chosen.lock ? "on" : ""} aria-pressed={l.value === chosen.lock} onClick={() => setLock(l.value)}>
+              {l.value === "key" && <Icon name="key" size={18} />}{l.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <input class="intention" value={intention} maxLength={140} onInput={(e) => setIntention(e.currentTarget.value)}
@@ -93,32 +108,30 @@ export function Home() {
         </p>
       )}
 
-      <div class="under-start">
-        <button class="link" onClick={() => setEditing(chosen)} aria-label={`Edit ${chosen.name}. ${lockText[chosen.lock]}`}><Icon name="edit" size={18} />{lockText[chosen.lock]}</button>
-        {state.keys.length > 0
-          ? <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Start with a key</button>
-          : <a class="link" href="#/keys"><Icon name="key" size={18} />Make a key</a>}
-      </div>
-
       <Limits />
 
+      <div class="under-start">
+        <button class="link" onClick={() => setEditing(chosen)}><Icon name="edit" size={18} />Edit {chosen.name}</button>
+        {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Start with a key</button>}
+      </div>
+
       {editing && <ProfileEditor profile={editing === "new" ? null : editing} onClose={() => { setEditing(null); override.value = null; }} />}
+      {makingKey && <AddKeyDialog onClose={() => {
+        setMakingKey(false);
+        if (app.value.keys.length > 0) update((s) => ({ ...s, profiles: s.profiles.map((p) => (p.id === chosen.id ? { ...p, lock: "key" } : p)) }));
+      }} />}
       {scanning && <KeyScanDialog onClose={() => setScanning(false)} />}
     </main>
   );
 }
 
+/** The limit, said where nobody can miss it. */
 function Limits() {
-  if (blockerVersion.value) {
-    return <p class="limits good"><Icon name="shield" size={20} /><span>Website blocker connected. This profile's sites are blocked in this browser while a session runs.</span></p>;
-  }
+  if (blockerVersion.value) return <p class="limits">Website blocker connected. Your list is blocked in this browser during a session.</p>;
   return (
     <p class="limits">
-      <Icon name="shield" size={20} />
-      <span>
-        A web page can't block your other apps. This one keeps a timer in front of you and notices when you leave.{" "}
-        {isTouch() ? <a href="#/about">What it can and can't do</a> : <a href="#/blocker">Block websites on this computer</a>}
-      </span>
+      This page can't block other apps.{" "}
+      {isTouch() ? <a href="#/about">How it helps</a> : <a href="#/blocker">Add site blocking</a>}
     </p>
   );
 }
