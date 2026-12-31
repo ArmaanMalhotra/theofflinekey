@@ -5,6 +5,7 @@ import { elapsedMs, leave, remainingMs, roundNumber } from "./core/session";
 import { chime, playSound } from "./platform/sound";
 import { exitFullscreen, keepAwake, notify } from "./platform/device";
 import { app, now, session, tick, update } from "./store";
+import { reloading } from "./sw-client";
 
 /** Everything that happens around a session but isn't part of its state. */
 export function runEffects() {
@@ -65,6 +66,6 @@ export function runEffects() {
   window.addEventListener("pagehide", () => { if (session.value) update(leave); });
   // A speed bump before closing the tab on a locked session.
   window.addEventListener("beforeunload", (event) => {
-    if (session.value && session.value.lock !== "easy") event.preventDefault();
+    if (!reloading && session.value && session.value.lock !== "easy") event.preventDefault();
   });
 }

@@ -6,16 +6,16 @@ import { currentStreak } from "./core/stats";
 import { runEffects } from "./effects";
 import { handleKeyLink } from "./keyturn";
 import { handleStartLink } from "./planlink";
-import { app, now, saveFailed, session, toast, update } from "./store";
+import { app, now, outdated, saveFailed, session, toast, update } from "./store";
 import "./style.css";
-import { applyUpdate, registerWorker, updateReady } from "./sw-client";
+import { applyUpdate, getLatest, registerWorker, updateReady, watchVersions } from "./sw-client";
 import { Dialog } from "./ui/dialog";
 import { Home } from "./ui/home";
 import { Icon } from "./ui/icons";
 import { Insights } from "./ui/insights";
 import { NewKeyDialog } from "./ui/key-dialogs";
 import { Keys } from "./ui/keys";
-import { LockView } from "./ui/lock-view";
+import { LockView, OlderTabNotice } from "./ui/lock-view";
 import { About, Blocker } from "./ui/pages";
 import { PlanPrompt } from "./ui/plans";
 import { milestoneText, ShareDialog } from "./ui/progress";
@@ -33,6 +33,16 @@ const tabs = [
 function App() {
   const current = session.value;
   const View = views[page.value];
+  if (outdated.value) {
+    return (
+      <main>
+        <h1>Reload to carry on</h1>
+        <p>A newer version of The Offline Key is open in another tab. Your data{current && " and your running session"} {current ? "are" : "is"} safe, and this tab won't change anything.</p>
+        <button class="button" onClick={() => void getLatest()}>Reload</button>
+        <p class="muted">Still here after reloading? Check you're online and try again.</p>
+      </main>
+    );
+  }
   return (
     <>
       {current ? <LockView session={current} /> : (
@@ -45,6 +55,7 @@ function App() {
             ))}
           </nav>
           {saveFailed.value && <p class="notice bad" role="alert">This browser isn't letting the app save. Sessions work, but they'll be gone when you close the tab.</p>}
+          <OlderTabNotice />
           {updateReady.value && <p class="notice">A new version is ready. <button class="link" onClick={applyUpdate}>Update now</button></p>}
           <View />
           <Summary />
@@ -103,3 +114,4 @@ readLink();
 window.addEventListener("hashchange", readLink);
 render(<App />, document.getElementById("app")!);
 registerWorker();
+watchVersions();

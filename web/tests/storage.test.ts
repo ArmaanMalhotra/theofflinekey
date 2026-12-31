@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialState } from "../src/core/defaults";
 import { startBreak, startSession } from "../src/core/session";
-import { load, mergeBackup, parseState, save, storageKey } from "../src/core/storage";
+import { mergeBackup, parseState, read, save, storageKey } from "../src/core/storage";
 
 function memory(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
@@ -18,12 +18,12 @@ describe("storage", () => {
     const state = startBreak(startSession(start, start.profiles[1]!, { now: 1000, id: "s", watch: true, intention: "Essay" }).state, 90_000);
     const storage = memory();
     save(storage, state);
-    expect(load(storage)).toEqual(state);
+    expect(read(storage)).toEqual({ state, from: "this" });
   });
 
   it("sets damaged data aside instead of dropping it", () => {
     const storage = memory({ [storageKey]: "{oops" });
-    expect(load(storage)).toEqual(initialState());
+    expect(read(storage).state).toEqual(initialState());
     expect(storage.getItem("offlinekey.damaged")).toBe("{oops");
   });
 
