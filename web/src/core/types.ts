@@ -1,6 +1,8 @@
 /** How hard it is to end a session before its timer runs out. */
 export type LockLevel = "easy" | "wait" | "key";
 
+export type SiteMode = "block" | "allow";
+
 export const iconNames = [
   "key", "book", "laptop", "moon", "pen", "phone", "leaf", "people", "music", "dumbbell",
 ] as const;
@@ -19,8 +21,10 @@ export interface Profile {
   breakMinutes: number;
   /** Shown during the session. */
   message: string;
-  /** Domains the browser extension blocks during a session. */
+  /** What the browser extension does during a session: block `sites`, or everything except `allowed`. */
+  siteMode: SiteMode;
   sites: string[];
+  allowed: string[];
 }
 
 export interface KeyItem {
@@ -53,7 +57,10 @@ export interface Session {
   message: string;
   intention: string;
   lock: LockLevel;
+  siteMode: SiteMode;
+  /** Empty when only `allowed` is open, so an older extension blocks nothing rather than the wrong sites. */
   sites: string[];
+  allowed: string[];
   startedAt: number;
   /** Length of one round. */
   minutes: number | null;

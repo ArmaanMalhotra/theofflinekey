@@ -28,7 +28,7 @@ export default defineConfig({
     { name: "iphone", use: { ...devices["iPhone 14"] }, testMatch: "app.spec.ts" },
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: ["app.spec.ts", "offline.spec.ts"] },
     { name: "access", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: "access.spec.ts" },
-    { name: "extension", testMatch: "extension.spec.ts" },
+    { name: "extension", testMatch: "extension.spec.ts", timeout: 45_000 },
     { name: "camera", testMatch: "camera.spec.ts", use: looking(card) },
     { name: "book", testMatch: "book.spec.ts", use: looking(book) },
   ],

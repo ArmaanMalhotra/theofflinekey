@@ -1,4 +1,7 @@
-import { blockerVersion } from "../platform/device";
+import { useState } from "preact/hooks";
+import { blockerOutdated, blockerVersion } from "../platform/device";
+import { copy } from "../clipboard";
+import { isTouch } from "../store";
 import { Icon } from "./icons";
 
 const repo = "https://github.com/ArmaanMalhotra/theofflinekey";
@@ -21,7 +24,7 @@ export function About() {
       <h2>Want real app blocking on iPhone?</h2>
       <p>This project includes an iPhone app that uses Apple's Screen Time, but it isn't released. <a href="https://github.com/foqos-community/foqos">Foqos</a>, the project it's built on, is on the App Store.</p>
       <h2>Privacy</h2>
-      <p>No account, no tracking and no ads. Your sessions, keys and settings are stored in this browser only. Your key's code is stored scrambled (as a one-way hash), and it's never sent to a server, even when you open it as a link. GitHub hosts the page and can see that it was loaded, like any web host.</p>
+      <p>No account, no tracking and no ads. Your sessions, keys and settings are stored in this browser only. Your key's code is stored scrambled (as a one-way hash), and it's never sent to a server, even when you open it as a link. GitHub hosts the page and can see that it was loaded, like any web host. If you choose Google Calendar for a reminder, that opens Google with the profile's name and time.</p>
       <h2>Credits</h2>
       <p>The Offline Key is free and open source under the MIT License. It's an independent fork of <a href="https://github.com/foqos-community/foqos">Foqos</a> by Ali Waseem, and isn't affiliated with it. The web app is new code. It uses <a href="https://preactjs.com">Preact</a>, <a href="https://github.com/cozmo/jsQR">jsQR</a> and <a href="https://github.com/kazuhikoarase/qrcode-generator">qrcode-generator</a>.</p>
       <p><a href={repo}>Source code</a> · <a href={`${repo}/issues`}>Report a problem</a> · <a href="licenses.txt">Licenses</a></p>
@@ -29,23 +32,35 @@ export function About() {
   );
 }
 
+/** The page where extensions are managed. Browsers don't let a web page link to it. */
+const extensionsPage = /\bEdg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions";
+
 export function Blocker() {
+  const connected = blockerVersion.value !== null && !blockerOutdated.value;
+  const [copied, setCopied] = useState(false);
   return (
     <main class="prose">
       <h1>Block websites on your computer</h1>
-      {blockerVersion.value
-        ? <p class="notice good"><Icon name="check" size={20} /> Connected. Start a session and its websites are blocked in this browser until it ends.</p>
-        : <p>A small browser extension blocks the sites on your profile's list while a session runs, and unblocks them on breaks and when it ends.</p>}
-      <a class="button" href="offline-key-blocker.zip" download>Download the extension</a>
-      <p class="muted">Works in Chrome, Edge, Brave and other Chromium browsers on a computer. Not on phones. It isn't in the Chrome Web Store yet, so you add it by hand:</p>
-      <ol class="steps">
-        <li>Unzip the download. Keep the folder: the browser loads the extension from it.</li>
-        <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and turn on <strong>Developer mode</strong>.</li>
-        <li>Choose <strong>Load unpacked</strong> and pick the unzipped folder.</li>
-        <li>Come back here and reload this page.</li>
-      </ol>
+      {connected
+        ? <p class="notice good"><Icon name="check" size={20} /> Connected. Start a session and it takes effect in this browser until it ends.</p>
+        : blockerOutdated.value
+          ? <p class="notice">You have an old version. Download the new one, replace the files in your folder with it, then press the reload arrow on the extension's card.</p>
+          : <p>A free browser extension blocks the sites on your profile's list during a session, or everything except the ones you allow. For Chrome, Edge, Brave and similar browsers. Not for phones, Safari or Firefox.</p>}
+      {!connected && !isTouch() && (
+        <ol class="steps">
+          <li><strong>Download and unzip it.</strong> Keep the folder somewhere it can stay.
+            <a class="button" href="offline-key-blocker.zip" download>Download</a></li>
+          <li><strong>Open the extensions page.</strong> Paste <code>{extensionsPage}</code> into a new tab, then turn on <strong>Developer mode</strong>.
+            <button class="button quiet" onClick={() => void copy(extensionsPage).then(setCopied)}>{copied ? "Copied" : "Copy the address"}</button></li>
+          <li><strong>Choose Load unpacked</strong> and pick the folder. This page says “Connected” by itself.</li>
+        </ol>
+      )}
+      {!connected && isTouch() && <p class="notice">Open this page on your computer to add it.</p>}
+      {!connected && <p class="muted">It isn't in the Chrome Web Store yet, which is why you add it by hand.</p>}
+      <h2>When you need a site after all</h2>
+      <p>Say what for, and the extension opens it for five minutes, up to three times a session. A session locked with a key doesn't offer this.</p>
       <h2>What it can see</h2>
-      <p>It reads your current session from this page and nothing else. It has no server and never records which sites you visit. If you allow access to websites, it can also show a reminder page and cover tabs that are already open.</p>
+      <p>It reads your current session from this page. It has no server and never records which sites you visit. What you type when opening a site stays on this computer until your next session. If you allow it access to websites, it can also show a reminder page and cover tabs that are already open.</p>
       <h2>What it can't do</h2>
       <p>It covers this browser only. Another browser, a private window (unless you allow it there) or removing the extension gets around it.</p>
     </main>

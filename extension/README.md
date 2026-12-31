@@ -1,15 +1,17 @@
 # Website blocker extension
 
-Blocks the websites on your profile while a session runs in [The Offline Key](https://armaanmalhotra.github.io/theofflinekey/). For Chrome, Edge, Brave and other Chromium browsers on a computer. Plain JavaScript, no build step.
+Blocks the websites on your profile, or everything except the ones you allow, while a session runs in [The Offline Key](https://armaanmalhotra.github.io/theofflinekey/). For Chrome, Edge, Brave and other Chromium browsers on a computer. Plain JavaScript, no build step.
 
-**Install:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick this folder.
+**Install:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick this folder. It isn't in a store; the [listing](../docs/extension-store/) is ready for when it is.
 
 | Permission | Why |
 |---|---|
-| Access to the app's own page | Reads the current session from the app's saved data |
+| Access to the app's own page | Reads the current session from the app's saved data, and connects to a tab that's already open |
 | `declarativeNetRequest` | Blocks websites without seeing your traffic |
 | `storage`, `alarms` | Remembers the session and stops on time, even if the app's tab is closed |
-| `scripting` | Does nothing until you allow access to websites |
+| `scripting` | Connects to the app's open tab. Does nothing else until you allow access to websites |
 | All websites (optional, off by default) | Covers tabs that are already open and shows a reminder page |
+
+A blocked site can be opened for five minutes with a reason, three times a session, unless the session is locked with a key. The reasons stay on the device until the next session starts.
 
 It makes no network requests. `rules.js` holds every decision and is unit-tested from `web/tests`; `web/e2e/extension.spec.ts` runs the real extension in Chromium.

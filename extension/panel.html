@@ -7,15 +7,26 @@
   <link rel="stylesheet" href="pages.css">
 </head>
 <body class="panel">
+<main>
   <img src="icons/128.png" width="56" height="56" alt="">
   <h1 id="title"></h1>
   <p id="text"></p>
   <ul id="sites"></ul>
   <a id="open" class="button" target="_blank">Open The Offline Key</a>
+  <details id="open-site" hidden>
+    <summary>I need a site for a moment</summary>
+    <form id="open-form">
+      <label id="site-row">Website <select id="site"></select></label>
+      <label>What for? <input id="reason" minlength="3" maxlength="140" required autocomplete="off"></label>
+      <button id="open-button" class="button quiet"></button>
+    </form>
+  </details>
+  <p id="open-note" class="note" hidden></p>
   <section id="access">
     <p><strong>Optional:</strong> allow access to websites to cover tabs that are already open and to show a reminder page. Your browser words this as "read and change all your data", but this extension never reads or records what you visit.</p>
     <button id="allow" class="button quiet">Allow</button>
   </section>
+</main>
   <script type="module" src="pages.js"></script>
 </body>
 </html>

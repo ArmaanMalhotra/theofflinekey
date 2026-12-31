@@ -4,6 +4,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 
@@ -26,18 +27,22 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => void server.close());
 
-/** The real extension, pointed at the local app. `access` stands in for the permission prompt. */
-async function open(access: boolean, use: (context: BrowserContext, app: Page) => Promise<void>) {
+/** A copy of the real extension, pointed at the local app. `access` stands in for the permission prompt. */
+function localCopy(access: boolean): string {
   const folder = mkdtempSync(join(tmpdir(), "offline-key-"));
   cpSync("../extension", folder, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
   manifest.content_scripts[0].matches = ["http://127.0.0.1/*"];
-  if (access) manifest.host_permissions = manifest.optional_host_permissions;
+  manifest.host_permissions = access ? manifest.optional_host_permissions : ["http://127.0.0.1/*"];
   delete manifest.optional_host_permissions;
   writeFileSync(join(folder, "manifest.json"), JSON.stringify(manifest));
   const rules = readFileSync(join(folder, "rules.js"), "utf8");
   writeFileSync(join(folder, "rules.js"), rules.replace(liveUrl, localUrl));
+  return folder;
+}
 
+async function open(access: boolean, use: (context: BrowserContext, app: Page) => Promise<void>) {
+  const folder = localCopy(access);
   const context = await chromium.launchPersistentContext("", {
     channel: "chromium", serviceWorkers: "allow", args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`],
   });
@@ -47,7 +52,7 @@ async function open(access: boolean, use: (context: BrowserContext, app: Page) =
     await app.goto(localUrl);
     await expect(app.getByText("Website blocker connected")).toBeVisible();
     await app.getByRole("button", { name: /^Edit / }).click();
-    await app.getByText("Websites to block on a computer").click();
+    await app.getByText("Websites on a computer").click();
     await app.getByLabel("One per line").fill("fun.localhost");
     await app.getByRole("button", { name: "Save" }).click();
     await use(context, app);
@@ -55,6 +60,11 @@ async function open(access: boolean, use: (context: BrowserContext, app: Page) =
     await context.close();
     rmSync(folder, { recursive: true, force: true });
   }
+}
+
+async function scan(page: Page, where: string) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), where).toEqual([]);
 }
 
 const reach = async (page: Page) => {
@@ -83,6 +93,45 @@ test("blocks a site during a session, opens it on a break and afterwards", async
   });
 });
 
+test("opens a site for five minutes when asked, from the reminder page or the toolbar", async () => {
+  await open(true, async (context, app) => {
+    await app.getByRole("button", { name: "Start Focus" }).click();
+    const page = await context.newPage();
+    const address = `${site}watch?v=1&t=2#part`;
+    await expect.poll(async () => { await page.goto(address).catch(() => {}); return page.url(); }).toContain("blocked.html#http://fun.localhost");
+    await page.getByText("I need a site for a moment").click();
+    await scan(page, "reminder page");
+    await page.getByLabel("What for?").fill("Lecture notes");
+    await page.getByRole("button", { name: "Open fun.localhost for 5 minutes" }).click();
+    await expect(page.getByRole("heading", { name: "Fun site" })).toBeVisible();
+    expect(page.url()).toContain("/watch?v=1&t=2");
+
+    const id = new URL(context.serviceWorkers()[0]!.url()).host;
+    const panel = await context.newPage();
+    await panel.goto(`chrome-extension://${id}/panel.html`);
+    await expect(panel.getByText(/fun\.localhost \(open until/)).toBeVisible();
+    await expect(panel.getByText("I need a site for a moment")).toBeHidden();
+    await scan(panel, "toolbar panel");
+  });
+});
+
+test("can open only the sites on the list", async () => {
+  await open(true, async (context, app) => {
+    await app.getByRole("button", { name: /^Edit / }).click();
+    await app.getByText("Websites on a computer").click();
+    await app.getByLabel("During a session").selectOption("allow");
+    await app.getByLabel("One per line").fill("work.localhost");
+    await app.getByRole("button", { name: "Save" }).click();
+    await app.getByRole("button", { name: "Start Focus" }).click();
+    const page = await context.newPage();
+    await expect.poll(async () => { await page.goto(site).catch(() => {}); return page.url(); }).toContain("blocked.html");
+    await page.goto(site.replace("fun.", "work."));
+    await expect(page.getByRole("heading", { name: "Fun site" })).toBeVisible();
+    await page.goto(localUrl);
+    await expect(page.getByRole("button", { name: "End early" })).toBeVisible();
+  });
+});
+
 test("with access, shows its own page and covers tabs that were already open", async () => {
   await open(true, async (context, app) => {
     const page = await context.newPage();
@@ -104,4 +153,22 @@ test("with access, shows its own page and covers tabs that were already open", a
     await expect(page.locator("#offline-key-cover")).toHaveCount(0);
     await expect(fresh.getByRole("heading", { name: "Your session is over" })).toBeVisible();
   });
+});
+
+test("connects to the app's open tab as soon as it's added", async () => {
+  const folder = localCopy(false);
+  const context = await chromium.launchPersistentContext("", {
+    channel: "chromium", serviceWorkers: "allow", args: ["--enable-unsafe-extension-debugging"], ignoreDefaultArgs: ["--disable-extensions"],
+  });
+  try {
+    const app = await context.newPage();
+    await app.goto(`${localUrl}#/blocker`);
+    await expect(app.getByRole("link", { name: "Download" })).toBeVisible();
+    const browser = await context.browser()!.newBrowserCDPSession();
+    await browser.send("Extensions.loadUnpacked" as never, { path: folder } as never);
+    await expect(app.getByText("Connected. Start a session")).toBeVisible();
+  } finally {
+    await context.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

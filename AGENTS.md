@@ -12,6 +12,7 @@ extension and an iOS app forked from [Foqos](https://github.com/foqos-community/
 - State lives in `localStorage` under `offlinekey.state`. People have real data there: extend `parseState` in `storage.ts` so old data still loads, and never drop it. Other sites share this origin, so touch only keys and caches that start with `offlinekey` or `offline-key`.
 - `extension/` reads that same saved state. If you change the session's shape, update `extension/rules.js`; `web/tests/extension.test.ts` checks the two agree.
 - Never claim the web page blocks apps. Never send anything off the device.
+- New pages, dialogs and steps go in `web/e2e/access.spec.ts`, the accessibility scan.
 - Before pushing: `npm test && npm run build && npm run e2e`. Merging to `main` deploys.
 
 ## Fork rules

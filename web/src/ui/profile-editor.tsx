@@ -6,7 +6,7 @@ import { totalMinutes } from "../core/plans";
 import { parseSites } from "../core/sites";
 import { maxRounds } from "../core/storage";
 import { iconNames } from "../core/types";
-import type { LockLevel, Profile } from "../core/types";
+import type { LockLevel, Profile, SiteMode } from "../core/types";
 import { app, say, update } from "../store";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
@@ -18,20 +18,21 @@ const locks: { value: LockLevel; title: string; text: string }[] = [
 ];
 
 const blank = (): Profile => ({
-  id: crypto.randomUUID(), name: "", icon: "leaf", minutes: 30, rounds: 1, lock: "easy", breakMinutes: 5, message: "", sites: [...suggestedSites],
+  id: crypto.randomUUID(), name: "", icon: "leaf", minutes: 30, rounds: 1, lock: "easy", breakMinutes: 5, message: "", siteMode: "block", sites: [...suggestedSites], allowed: [],
 });
 
 export function ProfileEditor({ profile, onClose }: { profile: Profile | null; onClose: () => void }) {
   const [draft, setDraft] = useState<Profile>(profile ?? blank);
-  const [sites, setSites] = useState(draft.sites.join("\n"));
+  const [lists, setLists] = useState({ block: draft.sites.join("\n"), allow: draft.allowed.join("\n") });
+  const mode = draft.siteMode;
   const [confirming, setConfirming] = useState(false);
   const set = (patch: Partial<Profile>) => setDraft({ ...draft, ...patch });
-  const { rejected } = parseSites(sites);
+  const { rejected } = parseSites(lists[mode]);
   const only = app.value.profiles.length === 1;
 
   const store = (event: Event) => {
     event.preventDefault();
-    const saved = { ...draft, name: draft.name.trim() || "Focus", sites: parseSites(sites).sites };
+    const saved = { ...draft, name: draft.name.trim() || "Focus", sites: parseSites(lists.block).sites, allowed: parseSites(lists.allow).sites };
     update((state) => ({
       ...state,
       selectedProfileId: saved.id,
@@ -97,10 +98,19 @@ export function ProfileEditor({ profile, onClose }: { profile: Profile | null; o
         </fieldset>
         <label>Message during the session<input value={draft.message} maxLength={140} onInput={(e) => set({ message: e.currentTarget.value })} /></label>
         <details>
-          <summary>Websites to block on a computer</summary>
-          <label>One per line
-            <textarea rows={5} value={sites} onInput={(e) => setSites(e.currentTarget.value)} spellcheck={false} />
-          </label>
+          <summary>Websites on a computer</summary>
+          <div class="stack">
+            <label>During a session
+              <select value={mode} onChange={(e) => set({ siteMode: e.currentTarget.value as SiteMode })}>
+                <option value="block">Block these websites</option>
+                <option value="allow">Block everything except these</option>
+              </select>
+            </label>
+            <label>One per line
+              <textarea rows={5} value={lists[mode]} onInput={(e) => setLists({ ...lists, [mode]: e.currentTarget.value })} spellcheck={false} />
+            </label>
+          </div>
+          {mode === "allow" && <p class="muted">Include the sites you sign in through, such as accounts.google.com.</p>}
           {rejected.length > 0 && <p class="notice">Not website addresses, so they'll be left out: {rejected.join(", ")}</p>}
           <p class="muted">Needs the free <a href="#/blocker">browser extension</a>. Without it, this list does nothing.</p>
         </details>

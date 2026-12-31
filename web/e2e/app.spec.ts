@@ -256,7 +256,7 @@ test("profiles can be made, edited and deleted", async ({ page }) => {
   await button(page, "New profile").click();
   await page.getByLabel("Name").fill("Guitar");
   await page.getByLabel("Length in minutes").fill("20");
-  await page.getByText("Websites to block on a computer").click();
+  await page.getByText("Websites on a computer").click();
   await page.getByLabel("One per line").fill("https://www.youtube.com/watch\nnonsense");
   await expect(page.getByText("they'll be left out: nonsense")).toBeVisible();
   await button(page, "Save").click();
