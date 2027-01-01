@@ -1,0 +1,22 @@
+name: Correct a translation
+description: Something in the web app reads wrong in your language. / Algo está mal traducido. / Algo está mal traduzido.
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language / Idioma
+      options: [Español, Português (Brasil), Another language]
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What does it say now? / ¿Qué dice ahora? / O que diz agora?
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say? / ¿Qué debería decir? / O que deveria dizer?
+    validations:
+      required: true

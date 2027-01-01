@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { clock, duration, plural } from "../core/format";
+import { clock, duration } from "../core/format";
 import * as s from "../core/session";
 import type { Session, SoundName } from "../core/types";
 import { canFullscreen, enterFullscreen } from "../platform/device";
@@ -10,24 +10,26 @@ import { Dial } from "./home";
 import { Icon } from "./icons";
 import { KeyScanDialog } from "./key-dialogs";
 import { WaitPuzzle } from "./wait-puzzle";
+import { locale, plural, t } from "../core/words";
+import { tx } from "./tx";
 
-const sounds: { value: SoundName; label: string }[] = [
-  { value: "off", label: "No sound" }, { value: "brown", label: "Low hum" },
-  { value: "rain", label: "Rain" }, { value: "waves", label: "Waves" },
+const sounds = (): { value: SoundName; label: string }[] => [
+  { value: "off", label: t`No sound` }, { value: "brown", label: t`Low hum` },
+  { value: "rain", label: t`Rain` }, { value: "waves", label: t`Waves` },
 ];
 
 export function LockView({ session }: { session: Session }) {
-  const t = now.value;
+  const at = now.value;
   const { settings } = app.value;
   const [panel, setPanel] = useState<"none" | "end" | "key" | "emergency">("none");
   const onBreak = session.currentBreak;
-  const left = s.remainingMs(session, t);
-  const elapsed = s.elapsedMs(session, t);
-  const breakLeft = s.breakLeftMs(session, t);
+  const left = s.remainingMs(session, at);
+  const elapsed = s.elapsedMs(session, at);
+  const breakLeft = s.breakLeftMs(session, at);
   const unexplained = session.aways.filter((a) => a.reason === null);
-  const time = onBreak ? clock(onBreak.end - t) : left === null ? clock(elapsed, "down") : clock(left);
+  const time = onBreak ? clock(onBreak.end - at) : left === null ? clock(elapsed, "down") : clock(left);
   const share = onBreak
-    ? (onBreak.end - t) / Math.max(1, onBreak.end - onBreak.start)
+    ? (onBreak.end - at) / Math.max(1, onBreak.end - onBreak.start)
     : left === null ? 1 : 1 - left / (session.minutes! * s.MINUTE);
   const round = s.roundNumber(session);
   const hasKeys = app.value.keys.length > 0;
@@ -40,60 +42,60 @@ export function LockView({ session }: { session: Session }) {
       <header>
         <span class="lock-name"><Icon name={session.icon} size={20} />{session.profileName}</span>
         <span class="lock-tools">
-          <label class="sound"><Icon name="sound" size={20} /><span class="visually-hidden">Background sound</span>
+          <label class="sound"><Icon name="sound" size={20} /><span class="visually-hidden">{t`Background sound`}</span>
             <select value={settings.sound} onChange={(e) => setSound(e.currentTarget.value as SoundName)}>
-              {sounds.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {sounds().map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>
-          {canFullscreen() && <button class="round" onClick={() => void enterFullscreen()} aria-label="Full screen"><Icon name="expand" /></button>}
+          {canFullscreen() && <button class="round" onClick={() => void enterFullscreen()} aria-label={t`Full screen`}><Icon name="expand" /></button>}
         </span>
       </header>
 
       <div class="lock-middle">
         <Dial share={share}>
-          <button class="time" onClick={toggleTime} aria-label={settings.hideTime ? "Show the time" : `${time}. Hide the time`}>
+          <button class="time" onClick={toggleTime} aria-label={settings.hideTime ? t`Show the time` : t`${time}. Hide the time`}>
             {settings.hideTime && !onBreak ? <Icon name="key" size={72} /> : time}
           </button>
-          <span>{onBreak ? "break left" : left === null ? "so far" : "left"}</span>
+          <span>{onBreak ? t`break left` : left === null ? t`so far` : t`left`}</span>
         </Dial>
         {session.rounds > 1 && (
-          <p class="rounds">{onBreak ? `Round ${round} of ${session.rounds} done` : `Round ${round} of ${session.rounds}`}
+          <p class="rounds">{onBreak ? t`Round ${round} of ${session.rounds} done` : t`Round ${round} of ${session.rounds}`}
             <span aria-hidden="true">{Array.from({ length: session.rounds }, (_, i) => <i key={i} class={i < round - (onBreak ? 0 : 1) ? "done" : i === round - 1 ? "now" : ""} />)}</span>
           </p>
         )}
-        <h1>{onBreak ? "Take your break" : session.intention || session.message || "Stay with it."}</h1>
+        <h1>{onBreak ? t`Take your break` : session.intention || session.message || t`Stay with it.`}</h1>
         {!onBreak && session.intention && session.message && <p class="message">{session.message}</p>}
         {!onBreak && session.lock === "key" && (
-          <p class="message key-line"><Icon name="key" size={18} />{hasKeys ? keyNames() : "Ends when the timer does"}</p>
+          <p class="message key-line"><Icon name="key" size={18} />{hasKeys ? keyNames() : t`Ends when the timer does`}</p>
         )}
         <OlderTabNotice />
       </div>
 
       {unexplained.length > 0 && !onBreak && panel === "none" ? (
-        <section class="panel" role="alertdialog" aria-label="Welcome back">
-          <h2>Welcome back</h2>
-          <p>You were away for {duration(Math.max(s.MINUTE, unexplained.reduce((sum, a) => sum + a.end - a.start, 0)))}. What happened?</p>
+        <section class="panel" role="alertdialog" aria-label={t`Welcome back`}>
+          <h2>{t`Welcome back`}</h2>
+          <p>{t`You were away for ${duration(Math.max(s.MINUTE, unexplained.reduce((sum, a) => sum + a.end - a.start, 0)))}. What happened?`}</p>
           <div class="pair">
-            <button class="button" onClick={() => update((state) => s.explainAway(state, "offline"))}>I stayed focused</button>
-            <button class="button quiet" onClick={() => update((state) => s.explainAway(state, "distracted"))}>I got distracted</button>
+            <button class="button" onClick={() => update((state) => s.explainAway(state, "offline"))}>{t`I stayed focused`}</button>
+            <button class="button quiet" onClick={() => update((state) => s.explainAway(state, "distracted"))}>{t`I got distracted`}</button>
           </div>
         </section>
       ) : panel === "end" ? (
-        <EndPanel session={session} t={t} onBack={() => { update(s.cancelStop); setPanel("none"); }} />
+        <EndPanel session={session} at={at} onBack={() => { update(s.cancelStop); setPanel("none"); }} />
       ) : panel === "emergency" ? (
-        <EmergencyPanel session={session} t={t} onBack={() => { update(s.cancelStop); setPanel("none"); }} />
+        <EmergencyPanel session={session} at={at} onBack={() => { update(s.cancelStop); setPanel("none"); }} />
       ) : (
         <div class="lock-actions">
           {onBreak ? (
-            <button class="button" onClick={() => update(s.endBreak)}>{session.rounds > 1 ? `Start round ${round + 1} now` : "Back to it"}</button>
+            <button class="button" onClick={() => update(s.endBreak)}>{session.rounds > 1 ? t`Start round ${round + 1} now` : t`Back to it`}</button>
           ) : session.breakAllowanceMs > 0 && session.rounds === 1 && (
             <button class="button quiet" disabled={breakLeft < 1000} onClick={() => update(s.startBreak)}>
-              <Icon name="cup" size={20} />{breakLeft < 1000 ? "No break time left" : `Break (${clock(breakLeft)} left)`}
+              <Icon name="cup" size={20} />{breakLeft < 1000 ? t`No break time left` : t`Break (${clock(breakLeft)} left)`}
             </button>
           )}
-          {hasKeys && <button class={session.lock === "key" && !onBreak ? "button" : "button quiet"} onClick={() => setPanel("key")}><Icon name="scan" size={20} />Unlock with key</button>}
-          {session.lock !== "key" && <button class="link center" onClick={() => setPanel("end")}>End early</button>}
-          {session.lock === "key" && <button class="link center" onClick={() => setPanel("emergency")}>Emergency unlock</button>}
+          {hasKeys && <button class={session.lock === "key" && !onBreak ? "button" : "button quiet"} onClick={() => setPanel("key")}><Icon name="scan" size={20} />{t`Unlock with key`}</button>}
+          {session.lock !== "key" && <button class="link center" onClick={() => setPanel("end")}>{t`End early`}</button>}
+          {session.lock === "key" && <button class="link center" onClick={() => setPanel("emergency")}>{t`Emergency unlock`}</button>}
         </div>
       )}
       {panel === "key" && <KeyScanDialog onClose={() => setPanel("none")} onLost={session.lock === "key" ? () => setPanel("emergency") : undefined} />}
@@ -102,39 +104,39 @@ export function LockView({ session }: { session: Session }) {
 }
 
 export const OlderTabNotice = () => olderTabOpen.value
-  ? <p class="notice" role="alert">An older version of this app is open in another tab. Please close that tab. Your data here is safe.</p> : null;
+  ? <p class="notice" role="alert">{t`An older version of this app is open in another tab. Please close that tab. Your data here is safe.`}</p> : null;
 
-function EndPanel({ session, t, onBack }: { session: Session; t: number; onBack: () => void }) {
-  const status = s.stopStatus(session, t);
+function EndPanel({ session, at, onBack }: { session: Session; at: number; onBack: () => void }) {
+  const status = s.stopStatus(session, at);
   const wait = Math.min(s.maxWaitMs, s.waitStepMs * (session.stopRequests + 1));
-  const short = t - session.startedAt - session.missedMs < s.minRecordedMs;
+  const short = at - session.startedAt - session.missedMs < s.minRecordedMs;
   return (
-    <section class="panel" aria-label="End early">
+    <section class="panel" aria-label={t`End early`}>
       {status === "ask" && (
         <>
-          <h2>End early?</h2>
-          <p>You set this profile to make you wait first: {duration(wait) === "1 min" ? "1 minute" : clock(wait)} this time.</p>
+          <h2>{t`End early?`}</h2>
+          <p>{t`You set this profile to make you wait first: ${wait === s.MINUTE ? t`1 minute` : clock(wait)} this time.`}</p>
           <div class="pair">
-            <button class="button" onClick={onBack}>Keep going</button>
-            <button class="button quiet" onClick={() => update(s.requestStop)}>Start the wait</button>
+            <button class="button" onClick={onBack}>{t`Keep going`}</button>
+            <button class="button quiet" onClick={() => update(s.requestStop)}>{t`Start the wait`}</button>
           </div>
         </>
       )}
       {status === "waiting" && (
         <>
-          <h2>{clock(session.stopReadyAt! - t)}</h2>
-          <p>Take a slow breath. Do you still want to stop?</p>
-          <button class="button" onClick={onBack}>I'll keep going</button>
+          <h2>{clock(session.stopReadyAt! - at)}</h2>
+          <p>{t`Take a slow breath. Do you still want to stop?`}</p>
+          <button class="button" onClick={onBack}>{t`I'll keep going`}</button>
           <WaitPuzzle key={session.stopRequests} requests={session.stopRequests} />
         </>
       )}
       {status === "ready" && (
         <>
-          <h2>End {session.profileName}?</h2>
-          <p>{short ? "It's been under a minute, so this won't be saved." : `You've done ${duration(Math.max(0, s.elapsedMs(session, t) - session.missedMs))}. It still counts.`}</p>
+          <h2>{t`End ${session.profileName}?`}</h2>
+          <p>{short ? t`It's been under a minute, so this won't be saved.` : t`You've done ${duration(Math.max(0, s.elapsedMs(session, at) - session.missedMs))}. It still counts.`}</p>
           <div class="pair">
-            <button class="button" onClick={onBack}>Keep going</button>
-            <button class="button quiet" onClick={() => update(s.stopSession)}>End session</button>
+            <button class="button" onClick={onBack}>{t`Keep going`}</button>
+            <button class="button quiet" onClick={() => update(s.stopSession)}>{t`End session`}</button>
           </div>
         </>
       )}
@@ -142,29 +144,29 @@ function EndPanel({ session, t, onBack }: { session: Session; t: number; onBack:
   );
 }
 
-function EmergencyPanel({ session, t, onBack }: { session: Session; t: number; onBack: () => void }) {
-  const left = s.emergenciesLeft(app.value, t);
+function EmergencyPanel({ session, at, onBack }: { session: Session; at: number; onBack: () => void }) {
+  const left = s.emergenciesLeft(app.value, at);
   const readyAt = session.emergencyReadyAt;
-  const next = s.nextEmergencyAt(app.value, t);
+  const next = s.nextEmergencyAt(app.value, at);
   return (
-    <section class="panel" aria-label="Emergency unlock">
-      <h2>Emergency unlock</h2>
+    <section class="panel" aria-label={t`Emergency unlock`}>
+      <h2>{t`Emergency unlock`}</h2>
       {left === 0 ? (
-        <p>You've used all three. The next one comes back on {new Date(next!).toLocaleDateString(undefined, { day: "numeric", month: "long" })}.
-          {session.minutes === null ? " This session ends by itself after 12 hours." : " The timer will still end this session."}</p>
+        <p>{t`You've used all three. The next one comes back on ${new Date(next!).toLocaleDateString(locale(), { day: "numeric", month: "long" })}.`}
+          {session.minutes === null ? t` This session ends by itself after 12 hours.` : t` The timer will still end this session.`}</p>
       ) : readyAt === null ? (
-        <p>For when you've lost your key or really need to stop. You have {plural(left, "unlock")} left in this four-week period. It takes one minute.</p>
-      ) : t < readyAt ? (
-        <p>You can unlock in <strong>{clock(readyAt - t)}</strong>. Keep this page open.</p>
+        <p>{t`For when you've lost your key or really need to stop. You have ${plural(left, "unlock")} left in this four-week period. It takes one minute.`}</p>
+      ) : at < readyAt ? (
+        <p>{tx`You can unlock in ${[<strong>{clock(readyAt - at)}</strong>]}. Keep this page open.`}</p>
       ) : (
-        <p>Ready. This uses one of your {plural(left, "unlock")}.</p>
+        <p>{t`Ready. This uses one of your ${plural(left, "unlock")}.`}</p>
       )}
       <div class="pair">
-        <button class="button" onClick={onBack}>Keep going</button>
-        {left > 0 && readyAt === null && <button class="button quiet" onClick={() => update(s.requestEmergency)}>Start the minute</button>}
-        {left > 0 && readyAt !== null && t >= readyAt && <button class="button danger" onClick={() => update(s.useEmergency)}>Unlock now</button>}
+        <button class="button" onClick={onBack}>{t`Keep going`}</button>
+        {left > 0 && readyAt === null && <button class="button quiet" onClick={() => update(s.requestEmergency)}>{t`Start the minute`}</button>}
+        {left > 0 && readyAt !== null && at >= readyAt && <button class="button danger" onClick={() => update(s.useEmergency)}>{t`Unlock now`}</button>}
       </div>
-      {left > 0 && readyAt !== null && t < readyAt && <WaitPuzzle requests={1} />}
+      {left > 0 && readyAt !== null && at < readyAt && <WaitPuzzle requests={1} />}
     </section>
   );
 }

@@ -6,6 +6,7 @@ import { chime, playSound } from "./platform/sound";
 import { blockerStarts, blockerVersion, exitFullscreen, keepAwake, notify } from "./platform/device";
 import { app, now, saveStart, session, tick, update } from "./store";
 import { reloading } from "./sw-client";
+import { t } from "./core/words";
 
 /** Everything that happens around a session but isn't part of its state. */
 export function runEffects() {
@@ -21,20 +22,20 @@ export function runEffects() {
       exitFullscreen();
       if (record?.id === previous!.id && (record.outcome === "completed" || record.outcome === "limit")) {
         if (settings.chime) chime();
-        if (settings.notify) void notify("Session finished", `${record.profileName} is done. Nice work.`);
+        if (settings.notify) void notify(t`Session finished`, t`${record.profileName} is done. Nice work.`);
       }
     }
     if (startedItself) {
       if (settings.chime) chime();
-      if (settings.notify) void notify(`${current.profileName} has started`, "It started by itself, as planned.");
+      if (settings.notify) void notify(t`${current.profileName} has started`, t`It started by itself, as planned.`);
     }
     if (breakOver) {
       if (settings.chime) chime();
-      if (settings.notify) void notify("Break's over", current.rounds > 1 ? `${current.profileName}, round ${roundNumber(current)} of ${current.rounds}.` : `Back to ${current.profileName}.`);
+      if (settings.notify) void notify(t`Break's over`, current.rounds > 1 ? t`${current.profileName}, round ${roundNumber(current)} of ${current.rounds}.` : t`Back to ${current.profileName}.`);
     }
     if (current && current.rounds > 1 && current.currentBreak && !previous?.currentBreak) {
       if (settings.chime) chime();
-      if (settings.notify) void notify(`Round ${roundNumber(current)} done`, "Take your break.");
+      if (settings.notify) void notify(t`Round ${roundNumber(current)} done`, t`Take your break.`);
     }
     previous = current;
     keepAwake(app.value.waiting !== null || (current !== null && !current.currentBreak));
@@ -48,17 +49,17 @@ export function runEffects() {
     if (due && id !== asked) {
       const { settings } = app.peek();
       if (settings.chime) chime();
-      if (settings.notify) void notify(`Time for ${due.profile.name}`, "Open The Offline Key to start.");
+      if (settings.notify) void notify(t`Time for ${due.profile.name}`, t`Open The Offline Key to start.`);
     }
     asked = id;
   });
 
   effect(() => {
     const current = session.value;
-    if (!current) return void (document.title = "The Offline Key");
+    if (!current) return void (document.title = t`The Offline Key`);
     const left = remainingMs(current, now.value);
     const time = clock(left ?? elapsedMs(current, now.value), left === null ? "down" : "up");
-    document.title = `${current.currentBreak ? "Break" : time} · ${current.profileName}`;
+    document.title = `${current.currentBreak ? t`Break` : time} · ${current.profileName}`;
   });
 
   effect(() => { if (blockerVersion.value !== null) saveStart(); });

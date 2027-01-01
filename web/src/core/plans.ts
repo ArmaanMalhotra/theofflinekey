@@ -1,5 +1,6 @@
 import { DAY, elapsedMs, MINUTE, possibleRounds, reconcile, startSession } from "./session";
 import type { AppState, Plan, Profile } from "./types";
+import { t } from "./words";
 
 /** How long after the planned time the app still asks. */
 export const planWindowMs = 15 * MINUTE;
@@ -150,7 +151,7 @@ const rule = (plan: Plan) => `RRULE:FREQ=WEEKLY;BYDAY=${plan.days.map((d) => day
 /** Opens the app ready to start this profile. */
 export const startLink = (profileId: string, appUrl: string) => `${appUrl}#start=${encodeURIComponent(profileId)}`;
 
-const details = (profile: Profile, link: string) => `Start ${profile.name}: ${link}\nIf you use the Home Screen app, open that instead.`;
+const details = (profile: Profile, link: string) => `${t`Start ${profile.name}`}: ${link}\n${t`If you use the Home Screen app, open that instead.`}`;
 
 /** Lines can be 75 bytes at most; longer ones continue after a line break and a space. */
 function fold(line: string): string {
@@ -179,7 +180,7 @@ export function calendarFile(plan: Plan, profile: Profile, appUrl: string, now: 
     `UID:${plan.id}@offline-key`, `DTSTAMP:${new Date(now).toISOString().replace(/[-:]|\.\d+/g, "")}`,
     `DTSTART:${localStamp(nextStart(plan, now))}`, `DURATION:PT${totalMinutes(profile)}M`, rule(plan),
     `SUMMARY:${escape(profile.name)}`, `DESCRIPTION:${escape(details(profile, link))}`, `URL:${link}`,
-    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escape(`Time for ${profile.name}`)}`, "TRIGGER:PT0M", "END:VALARM",
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escape(t`Time for ${profile.name}`)}`, "TRIGGER:PT0M", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR",
   ].map(fold).join("\r\n") + "\r\n";
 }

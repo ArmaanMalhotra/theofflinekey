@@ -1,6 +1,5 @@
 import { signal } from "@preact/signals";
 import { useState } from "preact/hooks";
-
 import { MINUTE, possibleRounds } from "../core/session";
 import { upcoming } from "../core/plans";
 import { currentStreak, lastDays } from "../core/stats";
@@ -15,10 +14,12 @@ import { ProfilePicker } from "./profile-picker";
 import { TogetherDialog, Waiting } from "./share";
 import { go } from "./route";
 import { AddKeyDialog, KeyScanDialog } from "./key-dialogs";
+import { t } from "../core/words";
+import { tx } from "./tx";
 
 const lengths = [15, 25, 45, 60];
-const locks: { value: LockLevel; label: string }[] = [
-  { value: "easy", label: "Any time" }, { value: "wait", label: "After a wait" }, { value: "key", label: "With a key" },
+const locks = (): { value: LockLevel; label: string }[] => [
+  { value: "easy", label: t`Any time` }, { value: "wait", label: t`After a wait` }, { value: "key", label: t`With a key` },
 ];
 
 /** People who use what's under "More" find it open next time. */
@@ -69,40 +70,40 @@ export function Home() {
 
   return (
     <main class="home">
-      <h1 class="visually-hidden">Start a focus session</h1>
+      <h1 class="visually-hidden">{t`Start a focus session`}</h1>
       <div class="home-top">
-        <span class="brand"><Mark size={36} /><span>The Offline Key<small>A focus timer you lock with a real key</small></span></span>
+        <span class="brand"><Mark size={36} /><span>{t`The Offline Key`}<small>{t`A focus timer you lock with a real key`}</small></span></span>
         <span class="chips">
           <WeekChip />
           {streak > 0 && (
-            <button class="chip" onClick={() => go("insights")} aria-label={`${streak} day streak. See insights`}>
+            <button class="chip" onClick={() => go("insights")} aria-label={t`${streak} day streak. See insights`}>
               <Icon name="streak" size={18} />{streak}
             </button>
           )}
         </span>
       </div>
 
-      <button class="profile-button" onClick={() => setChoosing(true)} aria-label={`${chosen.name}, change profile`}>
+      <button class="profile-button" onClick={() => setChoosing(true)} aria-label={t`${chosen.name}, change profile`}>
         <Icon name={chosen.icon} size={22} />{chosen.name}<Icon name="down" size={18} />
       </button>
 
       <Dial share={goal ? today / goal : 0}>
         <strong>{minutes ?? "∞"}</strong>
-        <span>{minutes === null ? "no timer" : rounds > 1 ? `min × ${rounds} rounds` : "minutes"}</span>
-        {state.history.length > 0 && <small>{Math.round(today / MINUTE)} of {goal / MINUTE} min</small>}
+        <span>{minutes === null ? t`no timer` : rounds > 1 ? t`min × ${rounds} rounds` : t`minutes`}</span>
+        {state.history.length > 0 && <small>{t`${Math.round(today / MINUTE)} of ${goal / MINUTE} min`}</small>}
       </Dial>
 
-      <div class="lengths" role="group" aria-label="Length">
+      <div class="lengths" role="group" aria-label={t`Length`}>
         {[...new Set([...lengths, chosen.minutes])].sort((a, b) => (a ?? 1e9) - (b ?? 1e9)).map((m) => (
           <button key={String(m)} class={m === minutes ? "on" : ""} aria-pressed={m === minutes} onClick={() => pick(m)}
-            aria-label={m === null ? "No timer" : `${m} minutes`}>{m ?? "∞"}</button>
+            aria-label={m === null ? t`No timer` : t`${m} minutes`}>{m ?? "∞"}</button>
         ))}
       </div>
 
-      <div class="ends" role="group" aria-label="How it ends early">
-        <span aria-hidden="true">End it early</span>
+      <div class="ends" role="group" aria-label={t`How it ends early`}>
+        <span aria-hidden="true">{t`End it early`}</span>
         <div>
-          {locks.map((l) => (
+          {locks().map((l) => (
             <button key={l.value} class={l.value === chosen.lock ? "on" : ""} aria-pressed={l.value === chosen.lock} onClick={() => setLock(l.value)}>
               {l.value === "key" && <Icon name="key" size={18} />}{l.label}
             </button>
@@ -110,28 +111,28 @@ export function Home() {
         </div>
       </div>
 
-      <button class="button start" onClick={start}>Start {chosen.name}</button>
+      <button class="button start" onClick={start}>{t`Start ${chosen.name}`}</button>
 
       {needsKey && (
         <p class="notice" role="alert">
-          With no timer and no key, nothing could end this session. Pick a length, or <a href="#/keys">make a key</a>.
+          {tx`With no timer and no key, nothing could end this session. Pick a length, or ${<a href="#/keys">make a key</a>}.`}
         </p>
       )}
 
       <Limits />
 
-      {next && <button class="link center" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />Next: {next.profile.name}, {whenText(next.at, now.value)}</button>}
+      {next && <button class="link center" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />{t`Next: ${next.profile.name}, ${whenText(next.at, now.value)}`}</button>}
 
       <details class="more" open={startsOpen}>
-        <summary onClick={(e) => rememberMore(!e.currentTarget.parentElement!.hasAttribute("open"))}>More</summary>
+        <summary onClick={(e) => rememberMore(!e.currentTarget.parentElement!.hasAttribute("open"))}>{t`More`}</summary>
         <div class="stack">
           <input class="intention" value={intention} maxLength={140} onInput={(e) => setIntention(e.currentTarget.value)}
             onKeyDown={(e) => { if (e.key === "Enter") start(); }}
-            placeholder="What are you working on? (optional)" aria-label="What are you working on? Optional" />
+            placeholder={t`What are you working on? (optional)`} aria-label={t`What are you working on? Optional`} />
           <div class="under-start">
-            {!next && <button class="link" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />Plan a time</button>}
-            <button class="link" onClick={() => setTogether(true)}><Icon name="people" size={18} />Start together</button>
-            {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />Scan to start</button>}
+            {!next && <button class="link" onClick={() => setPlanning(true)}><Icon name="calendar" size={18} />{t`Plan a time`}</button>}
+            <button class="link" onClick={() => setTogether(true)}><Icon name="people" size={18} />{t`Start together`}</button>
+            {state.keys.length > 0 && <button class="link" onClick={() => setScanning(true)}><Icon name="scan" size={18} />{t`Scan to start`}</button>}
           </div>
         </div>
       </details>
@@ -147,12 +148,14 @@ export function Home() {
 
 /** The limit, said where nobody can miss it. */
 function Limits() {
-  if (blockerOutdated.value) return <p class="limits">Your website blocker is out of date. <a href="#/blocker">Update it</a></p>;
-  if (blockerVersion.value) return <p class="limits">Website blocker connected. {profile.value.siteMode === "allow" ? "Only your allowed sites open" : "Your list is blocked"} in this browser during a session.</p>;
+  if (blockerOutdated.value) return <p class="limits">{tx`Your website blocker is out of date. ${<a href="#/blocker">Update it</a>}`}</p>;
+  if (blockerVersion.value) return <p class="limits">{profile.value.siteMode === "allow"
+    ? t`Website blocker connected. Only your allowed sites open in this browser during a session.`
+    : t`Website blocker connected. Your list is blocked in this browser during a session.`}</p>;
   return (
     <p class="limits">
-      This page can't block other apps.{" "}
-      {isTouch() ? <a href="#/about">How it helps</a> : <a href="#/blocker">Add site blocking</a>}
+      {t`This page can't block other apps.`}{" "}
+      {isTouch() ? <a href="#/about">{t`How it helps`}</a> : <a href="#/blocker">{t`Add site blocking`}</a>}
     </p>
   );
 }
