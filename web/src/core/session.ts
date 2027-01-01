@@ -95,6 +95,7 @@ export function startSession(
     currentBreak: null,
     watch: options.watch,
     hiddenSince: null,
+    missedMs: 0,
     aways: [],
     stopReadyAt: null,
     stopRequests: 0,
@@ -144,7 +145,7 @@ function finish(state: AppState, outcome: Outcome, endedAt: number): AppState {
   }
   session = closeAway(session, endedAt);
   const span = Math.max(0, endedAt - session.startedAt);
-  if (span < minRecordedMs) return { ...state, session: null, summaryId: null };
+  if (span - session.missedMs < minRecordedMs) return { ...state, session: null, summaryId: null };
 
   const breakMs = Math.min(span, total(session.breaks));
   const distractedMs = total(session.aways.filter((a) => a.reason === "distracted"));
@@ -157,7 +158,7 @@ function finish(state: AppState, outcome: Outcome, endedAt: number): AppState {
     startedAt: session.startedAt,
     endedAt,
     plannedMinutes: session.minutes === null ? null : session.minutes * session.rounds,
-    focusMs: Math.max(0, span - breakMs - distractedMs),
+    focusMs: Math.max(0, span - breakMs - distractedMs - session.missedMs),
     breakMs,
     distractedMs,
     timesLeft: session.aways.filter((a) => a.reason !== "offline").length,

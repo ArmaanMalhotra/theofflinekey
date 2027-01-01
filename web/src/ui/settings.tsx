@@ -1,6 +1,6 @@
 import { useRef } from "preact/hooks";
 import { plural } from "../core/format";
-import { mergeBackup, parseState } from "../core/storage";
+import { backupFile, mergeBackup, readBackup } from "../core/storage";
 import type { Settings as Values, SoundName } from "../core/types";
 import { allowNotifications, blockerVersion, download, installPrompt, isIOS, isInstalled } from "../platform/device";
 import { chime, playSound } from "../platform/sound";
@@ -17,15 +17,16 @@ export function Settings() {
     set({ notify: on });
   };
   const backUp = () =>
-    download("offline-key-backup.json", new Blob([JSON.stringify(app.value, null, 1)], { type: "application/json" }));
+    download("offline-key-backup.json", new Blob([backupFile(app.value)], { type: "application/json" }));
   const restore = async (input: HTMLInputElement) => {
     const chosen = input.files?.[0];
     input.value = "";
     if (!chosen) return;
-    const backup = parseState(await chosen.text());
+    const backup = readBackup(await chosen.text());
     if (!backup) return say("That file isn't an Offline Key backup.", "bad");
+    if (backup === "newer") return say("That backup is from a newer version of this app. Reload this page to update, then try again.", "bad");
     const before = app.value.history.length;
-    update((state) => mergeBackup(state, backup));
+    update((state, at) => mergeBackup(state, backup, at));
     say(`Restored. ${plural(app.value.history.length - before, "session")} added.`, "good");
   };
 

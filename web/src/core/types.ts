@@ -74,6 +74,8 @@ export interface Session {
   /** Whether leaving this screen is noticed. */
   watch: boolean;
   hiddenSince: number | null;
+  /** Focus time that had already passed, with nothing blocked, when this session was joined. */
+  missedMs: number;
   aways: Away[];
   /** "Wait" lock: when ending becomes possible, and how many times it was asked for. */
   stopReadyAt: number | null;

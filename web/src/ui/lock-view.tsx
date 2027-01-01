@@ -107,7 +107,7 @@ export const OlderTabNotice = () => olderTabOpen.value
 function EndPanel({ session, t, onBack }: { session: Session; t: number; onBack: () => void }) {
   const status = s.stopStatus(session, t);
   const wait = Math.min(s.maxWaitMs, s.waitStepMs * (session.stopRequests + 1));
-  const short = t - session.startedAt < s.minRecordedMs;
+  const short = t - session.startedAt - session.missedMs < s.minRecordedMs;
   return (
     <section class="panel" aria-label="End early">
       {status === "ask" && (
@@ -131,7 +131,7 @@ function EndPanel({ session, t, onBack }: { session: Session; t: number; onBack:
       {status === "ready" && (
         <>
           <h2>End {session.profileName}?</h2>
-          <p>{short ? "It's been under a minute, so this won't be saved." : `You've done ${duration(s.elapsedMs(session, t))}. It still counts.`}</p>
+          <p>{short ? "It's been under a minute, so this won't be saved." : `You've done ${duration(Math.max(0, s.elapsedMs(session, t) - session.missedMs))}. It still counts.`}</p>
           <div class="pair">
             <button class="button" onClick={onBack}>Keep going</button>
             <button class="button quiet" onClick={() => update(s.stopSession)}>End session</button>

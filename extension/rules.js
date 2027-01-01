@@ -3,6 +3,7 @@
 export const appUrl = "https://armaanmalhotra.github.io/theofflinekey/";
 
 const minute = 60_000;
+const day = 1440 * minute;
 const maxOpenMs = 12 * 60 * minute;
 
 /** Reduces the app's saved state to what blocking needs. */
@@ -17,7 +18,7 @@ export function readState(json) {
   return {
     session: readSession(state?.session),
     plans: items(state?.plans).flatMap((plan) => readPlan(plan, items(state.profiles).find((p) => p.id === plan.profileId)) ?? []),
-    lastEnd: Number(items(state?.history).at(-1)?.endedAt) || 0,
+    ends: items(state?.history).map((r) => r.endedAt).filter(Number.isFinite).sort((a, b) => b - a).slice(0, 50),
   };
 }
 
@@ -68,19 +69,27 @@ function nextStart({ days, time }, from) {
   return Infinity;
 }
 
+function startsBetween(plan, from, to) {
+  const starts = [];
+  for (let next = nextStart(plan, from + 1); next <= to; next = nextStart(plan, next + 1)) starts.push(next);
+  return starts;
+}
+
 /**
  * The session to act on now: the app's own, or one that a plan has started since.
  * The app makes the same planned session, with the same id, when it's next open.
  */
-export function current({ session, plans, lastEnd, opened }, now) {
+export function current({ session, plans, ends = [], opened }, now) {
   const withOpened = (s) => s && { ...s, opened: opened?.id === s.id ? opened.list : [] };
   if (session && now < session.endsAt) return withOpened(session);
-  const ended = Math.max(lastEnd, session?.endsAt ?? 0);
-  for (const plan of plans) {
-    const at = nextStart(plan, now - plan.lasts + 1);
-    if (at <= now && at > plan.answeredAt && at >= ended) {
-      return withOpened(readSession({ ...plan.session, id: `plan-${plan.id}-${at}`, startedAt: at }));
-    }
+  // A time in the future means the clock was wrong then, so it says nothing.
+  let busyUntil = Math.max(session?.endsAt ?? 0, ends.find((t) => t <= now) ?? 0);
+  const starts = plans.flatMap((plan) => startsBetween(plan, now - 2 * day, now).map((at) => ({ plan, at }))).sort((a, b) => a.at - b.at);
+  // Where plans overlap, the first to start runs and the others are skipped.
+  for (const { plan, at } of starts) {
+    if ((plan.answeredAt <= now && at <= plan.answeredAt) || at < busyUntil) continue;
+    busyUntil = at + plan.lasts;
+    if (now < busyUntil) return withOpened(readSession({ ...plan.session, id: `plan-${plan.id}-${at}`, startedAt: at }));
   }
   return withOpened(session);
 }
@@ -91,7 +100,7 @@ export function nextPlanned({ plans }, now) {
   return starts.sort((a, b) => a.at - b.at)[0] ?? null;
 }
 
-export const empty = { session: null, plans: [], lastEnd: 0, opened: null };
+export const empty = { session: null, plans: [], ends: [], opened: null };
 
 /** What was stored, also by version 1.1, which kept only the session. */
 export function usable({ state, session }) {

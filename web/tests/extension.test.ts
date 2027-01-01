@@ -64,7 +64,7 @@ describe("extension rules", () => {
   });
 
   it("treats missing or damaged data as no session", () => {
-    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, plans: [], lastEnd: 0 });
+    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, plans: [], ends: [] });
     expect(rules.readState(null)).toMatchObject({ session: null });
     for (const plan of [null, 7, {}, { id: "p", profileId: "focus", auto: true, days: [9], time: "16:00" }, { id: "p", profileId: "focus", auto: true, days: [1], time: {} }]) {
       expect(stored({ ...initialState(), plans: [plan as Plan] }).plans).toEqual([]);
@@ -140,7 +140,7 @@ describe("sessions planned to start by themselves", () => {
       const known = stored(state);
       for (let m = -5; m < 130; m += 0.5) {
         const now = four + m * min;
-        const app = startPlanned(state, now, true, false).session;
+        const app = startPlanned(state, now, false, () => 0).session;
         const session = rules.current(known, now);
         expect(session?.id, `minute ${m}`).toBe(app?.id);
         expect(rules.isBlocking(session, now), `minute ${m}`).toBe(!!app && !app.currentBreak);
@@ -157,7 +157,7 @@ describe("sessions planned to start by themselves", () => {
   });
 
   it("stay over once they've been ended, and don't follow a session that ran past the start", () => {
-    const running = startPlanned(planned({ lock: "easy" }), four + 5 * min, true, false);
+    const running = startPlanned(planned({ lock: "easy" }), four + 5 * min, false, () => 0);
     const ended = stopSession(running, four + 10 * min);
     expect(ended.session).toBeNull();
     expect(rules.isBlocking(rules.current(stored(ended), four + 11 * min), four + 11 * min)).toBe(false);
@@ -170,7 +170,7 @@ describe("sessions planned to start by themselves", () => {
     const known = stored(planned());
     const session = rules.current(known, four + min);
     const opened = rules.openSite(session, "x.com", "one message", four + min);
-    const joined = startPlanned(planned(), four + 2 * min, true, false);
+    const joined = startPlanned(planned(), four + 2 * min, false, () => 0);
     expect(rules.opensLeft(rules.current({ ...stored(joined), opened }, four + 2 * min))).toBe(2);
   });
 });

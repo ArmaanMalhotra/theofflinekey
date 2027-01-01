@@ -43,9 +43,16 @@ export function fitsInLink(p: Profile): boolean {
 export const togetherLink = (p: Profile, minutes: number, at: number, appUrl: string) =>
   pack("together", { at: Math.round(at / 1000), ...basics(p, minutes) }, appUrl);
 
-/** Removes control characters and the invisible ones that reorder text. */
-const clean = (text: string | null, max: number) =>
-  (text ?? "").replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, " ").replace(/\s+/g, " ").trim().slice(0, max);
+/** Characters that look like nothing, though Unicode calls some of them letters. */
+const blank = /[\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0]/g;
+
+/** Removes control characters and invisible ones, which can hide or reorder text. Joiners stay: emoji and some languages need them. */
+function clean(text: string | null, max: number): string {
+  const seen = (text ?? "").replace(/[\p{Cc}\s]+/gu, " ").replace(/(?![\u200c\u200d])\p{Cf}/gu, "").replace(blank, "").trim();
+  // Not through the middle of a character that takes two places.
+  const short = seen.slice(0, max).replace(/[\ud800-\udbff]$/, "").trim();
+  return /[^\s\u200c\u200d]/.test(short) ? short : "";
+}
 
 /** A whole number within limits, null if it isn't one. */
 const whole = (text: string | null, min: number, max: number) => {

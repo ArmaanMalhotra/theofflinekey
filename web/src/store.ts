@@ -4,7 +4,7 @@ import { startPlanned } from "./core/plans";
 import { read, save, storageKey } from "./core/storage";
 import { onTimeMs, startTogether } from "./core/together";
 import type { AppState, Profile } from "./core/types";
-import { blockerStarts } from "./platform/device";
+import { blockedSince, blockerStarts } from "./platform/device";
 
 function openStorage(): Storage {
   try {
@@ -88,7 +88,7 @@ export function tick() {
   if (outdated.value) return;
   if (waiting && !running && t >= waiting.at && t - waiting.at < onTimeMs) update((state, at) => startTogether(state, at, watching(state)));
   if (!running) {
-    const start = (state: AppState, at: number) => startPlanned(state, at, blockerStarts.value, watching(state));
+    const start = (state: AppState, at: number) => startPlanned(state, at, watching(state), blockerStarts.value ? blockedSince : null);
     if (start(app.value, t) !== app.value) update(start);
     return;
   }
