@@ -66,12 +66,18 @@ describe("extension rules", () => {
   });
 
   it("treats missing or damaged data as no session", () => {
-    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, plans: [], ends: [], pausedUntil: 0 });
+    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, lists: { sites: [], allowOnly: [] }, plans: [], ends: [], pausedUntil: 0 });
     expect(rules.readState(null)).toMatchObject({ session: null });
     for (const plan of [null, 7, {}, { id: "p", profileId: "focus", auto: true, days: [9], time: "16:00" }, { id: "p", profileId: "focus", auto: true, days: [1], time: {} }]) {
       expect(stored({ ...initialState(), plans: [plan as Plan] }).plans).toEqual([]);
     }
     expect(rules.networkRules(null, t0, everywhere, page)).toEqual([]);
+  });
+
+  it("asks for access only to websites on someone's lists", () => {
+    const start = initialState();
+    const profiles = start.profiles.map((p, i) => (i === 0 ? { ...p, sites: ["x.com", "github.io"] } : i === 1 ? { ...p, sites: ["x.com", "chess.com"] } : i === 2 ? { ...p, name: "Exam", siteMode: "allow" as const, allowed: ["wikipedia.org"] } : { ...p, sites: [] }));
+    expect(stored({ ...start, profiles }).lists).toEqual({ sites: ["x.com", "chess.com"], allowOnly: ["Exam"] });
   });
 
   it("shows its own page where it has access, and the plain browser block elsewhere", () => {

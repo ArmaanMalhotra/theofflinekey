@@ -48,11 +48,11 @@ export function Blocker() {
           : <p>A free browser extension blocks the sites on your profile's list during a session, or everything except the ones you allow. For Chrome, Edge, Brave and similar browsers. Not for phones, Safari or Firefox.</p>}
       {!connected && !isTouch() && (
         <ol class="steps">
-          <li><strong>Download and unzip it.</strong> Keep the folder somewhere it can stay.
+          <li><strong>Download it</strong>, then double-click the file to unzip it. You get a folder called offline-key-blocker. Keep it: the browser uses it from there.
             <a class="button" href="offline-key-blocker.zip" download>Download</a></li>
-          <li><strong>Open the extensions page.</strong> Paste <code>{extensionsPage}</code> into a new tab, then turn on <strong>Developer mode</strong>.
+          <li><strong>Open the extensions page.</strong> Paste <code>{extensionsPage}</code> into a new tab. Turn on <strong>Developer mode</strong>, at the top right in Chrome.
             <button class="button quiet" onClick={() => void copy(extensionsPage).then(setCopied)}>{copied ? "Copied" : "Copy the address"}</button></li>
-          <li><strong>Choose Load unpacked</strong> and pick the folder. This page says “Connected” by itself.</li>
+          <li><strong>Choose Load unpacked</strong> and pick the folder. A welcome page opens, and this one says “Connected”.</li>
         </ol>
       )}
       {!connected && isTouch() && <p class="notice">Open this page on your computer to add it.</p>}

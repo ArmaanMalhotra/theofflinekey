@@ -122,6 +122,11 @@ export const isTouch = () => matchMedia("(pointer: coarse)").matches;
 
 const watching = ({ settings: { watch } }: AppState) => watch === "on" || (watch === "auto" && isTouch());
 
+/** On a first visit nothing is saved yet, and then the website blocker can't see which sites are on the lists. */
+export function saveStart() {
+  if (!saveFailed.value && storage.getItem(storageKey) === null) update((state) => ({ ...state }));
+}
+
 /** Starts a session. Returns false if this profile needs a key or a timer first. */
 export function begin(chosen: Profile, options: { minutes?: number | null; intention?: string } = {}): boolean {
   let ok = true;
