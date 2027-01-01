@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>Daily limits: The Offline Key</title>
+  <title data-t>Daily limits: The Offline Key</title>
   <link rel="stylesheet" href="pages.css">
 </head>
 <body class="limits">
 <main>
   <img src="icons/128.png" width="56" height="56" alt="">
-  <h1>Daily limits</h1>
-  <p>Use a website for so many minutes or so many times a day. After that it's blocked until midnight, with or without a session.</p>
+  <h1 data-t>Daily limits</h1>
+  <p data-t>Use a website for so many minutes or so many times a day. After that it's blocked until midnight, with or without a session.</p>
   <ul id="list"></ul>
   <form id="form" novalidate>
-    <label>Website <input id="site" placeholder="youtube.com" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <label><span data-t>Website</span> <input id="site" placeholder="youtube.com" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
     <div class="two">
-      <label>Minutes a day <input id="minutes" type="number" inputmode="numeric" min="1" max="1439" value="30"></label>
-      <label>Times a day <input id="opens" type="number" inputmode="numeric" min="1" max="999" placeholder="any"></label>
+      <label><span data-t>Minutes a day</span> <input id="minutes" type="number" inputmode="numeric" min="1" max="1439" value="30"></label>
+      <label><span data-t>Times a day</span> <input id="opens" type="number" inputmode="numeric" min="1" max="999" placeholder="any" data-t-placeholder></label>
     </div>
     <p id="problem" role="alert" hidden></p>
-    <button class="button">Set the limit</button>
-    <p class="note">Your browser will ask for access to that one website. It's used to see when the site is in front of you, and nothing on the page is read. The minutes and times are counted here and never leave this browser.</p>
+    <button class="button" data-t>Set the limit</button>
+    <p class="note" data-t>Your browser will ask for access to that one website. It's used to see when the site is in front of you, and nothing on the page is read. The minutes and times are counted here and never leave this browser.</p>
   </form>
-  <p class="note">A page counts while it's the one in front, even if you've walked away. Limits cover this browser only, and you can always change them here.</p>
+  <p class="note" data-t>A page counts while it's the one in front, even if you've walked away. Limits cover this browser only, and you can always change them here.</p>
 </main>
   <script type="module" src="limits-page.js"></script>
 </body>

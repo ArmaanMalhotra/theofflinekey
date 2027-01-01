@@ -2,7 +2,7 @@
 const send = () => {
   // An older copy of this script outlives an extension update, with nothing left to talk to.
   if (!chrome.runtime?.id) return;
-  chrome.runtime.sendMessage({ type: "state", json: localStorage.getItem("offlinekey.state") }).catch(() => {});
+  chrome.runtime.sendMessage({ type: "state", json: localStorage.getItem("offlinekey.state"), language: document.documentElement.dataset.offlineKeyLanguage }).catch(() => {});
 };
 /** Tells the app when blocking began for a planned session it's about to join. */
 const showSince = (since) => { if (since) document.documentElement.dataset.offlineKeySince = since; };

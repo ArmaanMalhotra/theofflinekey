@@ -3,7 +3,8 @@ import { createServer } from "node:http";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
@@ -312,3 +313,43 @@ test("connects to the app's open tab as soon as it's added", async () => {
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+for (const language of ["es", "pt"]) {
+  test(`its pages follow the app into another language (${language})`, async () => {
+    // Playwright turns this file into CommonJS, which adds a second "default".
+    const file = (await import(pathToFileURL(resolve(`../extension/words/${language}.js`)).href)).default;
+    const words: Record<string, string> = file.default ?? file;
+    await open(true, async (context, app) => {
+      const settled = async (page: Page, where: string) => {
+        await page.setViewportSize({ width: where === "toolbar" ? 340 : 390, height: 700 });
+        await scan(page, where);
+        const { texts, wide } = await page.evaluate(() => ({
+          texts: [...document.querySelectorAll("title, body *")].flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3).map((n) => n.textContent!.trim()),
+          wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }));
+        expect(texts.filter((text) => text in words && !Object.values(words).includes(text)), where).toEqual([]);
+        expect(wide, where).toBeLessThanOrEqual(0);
+      };
+      const id = new URL(context.serviceWorkers()[0]!.url()).host;
+      const panel = await context.newPage();
+      await panel.goto(`chrome-extension://${id}/panel.html`);
+      await expect(panel.getByRole("heading", { name: "Ready" })).toBeVisible();
+      await app.goto("/#/settings");
+      await app.getByLabel("Language").selectOption(language);
+      // An open page of the extension changes too.
+      await expect(panel.getByRole("heading", { name: words["Ready"] })).toBeVisible();
+      await settled(panel, "toolbar");
+      await app.goto("/#/focus");
+      await app.locator(".button.start").click();
+      const page = await context.newPage();
+      await expect.poll(() => reach(page)).toBe(words["Not right now"]);
+      await settled(page, "blocked");
+      await expect(page.locator("#text")).toContainText("Focus");
+      await expect(panel.locator("#open-button")).toHaveText(words["Open {0} for 5 minutes"]!.replace("{0}", "fun.localhost"));
+      await settled(panel, "toolbar in a session");
+      await page.goto(`chrome-extension://${id}/limits.html`);
+      await expect(page.getByRole("heading", { name: words["Daily limits"] })).toBeVisible();
+      await settled(page, "limits");
+    });
+  });
+}

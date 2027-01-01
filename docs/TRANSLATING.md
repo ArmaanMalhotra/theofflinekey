@@ -1,6 +1,6 @@
-# Translating the web app
+# Translating the web app and extension
 
-The app is written in English. Spanish and Brazilian Portuguese were translated by a machine, and no fluent speaker has
+Both are written in English. Spanish and Brazilian Portuguese were translated by a machine, and no fluent speaker has
 checked them yet. Corrections are very welcome, even for a single word.
 
 ## Correct a word
@@ -10,6 +10,8 @@ checked them yet. Corrections are very welcome, even for a single word.
 1. Open [`web/src/words/es.ts`](../web/src/words/es.ts) or [`web/src/words/pt.ts`](../web/src/words/pt.ts).
 2. Find the English sentence. Its translation comes after the colon. Change only that.
 3. Open a pull request.
+
+The browser extension has its own short list: [`extension/words/`](../extension/words/).
 
 | You'll see | What to do |
 | --- | --- |
@@ -22,9 +24,10 @@ Buttons are short, so keep their translations short too. When a sentence names a
 ## Add a language
 
 1. Copy `web/src/words/es.ts` to a file named after the [language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes), such as `fr.ts`, and translate it.
-2. Add it to the three lists at the top of [`web/src/platform/language.ts`](../web/src/platform/language.ts).
-3. Add it to the list in `web/e2e/language.spec.ts`.
-4. In `web/`, run `npm test && npm run build && npm run e2e`.
+2. Do the same in `extension/words/`, and add it to `extension/words.js`.
+3. Add it to the three lists at the top of [`web/src/platform/language.ts`](../web/src/platform/language.ts).
+4. Add it to the list in `web/e2e/language.spec.ts`.
+5. In `web/`, run `npm test && npm run build && npm run e2e`.
 
 The tests name any sentence that's missing, any lost `{0}`, any English left on screen and anything too wide for a small phone.
 Counted words have two forms, so a language that needs more, such as Polish or Arabic, needs a small change to `plural` in
@@ -34,6 +37,4 @@ Counted words have two forms, so a language that needs more, such as Polish or A
 
 Put the English where it's used, inside `` t`…` `` or, if it holds a link or bold words, `` tx`…` ``. Write whole sentences,
 not pieces joined together, because word order differs between languages. Then add the translation to each file in
-`web/src/words/`, and say in the pull request if a machine wrote it.
-
-The browser extension's own pages aren't translated yet.
+`web/src/words/`, and say in the pull request if a machine wrote it. In the extension's HTML, mark text with `data-t`.

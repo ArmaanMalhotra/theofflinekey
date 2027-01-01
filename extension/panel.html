@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>The Offline Key: website blocker</title>
+  <title data-t>The Offline Key: website blocker</title>
   <link rel="stylesheet" href="pages.css">
 </head>
 <body class="panel">
@@ -12,17 +12,17 @@
   <h1 id="title"></h1>
   <p id="text"></p>
   <ul id="sites"></ul>
-  <a id="open" class="button" target="_blank">Open The Offline Key</a>
+  <a id="open" class="button" target="_blank" data-t>Open The Offline Key</a>
   <details id="open-site" hidden>
-    <summary>I need a site for a moment</summary>
+    <summary data-t>I need a site for a moment</summary>
     <form id="open-form">
-      <label id="site-row">Website <select id="site"></select></label>
-      <label>What for? <input id="reason" minlength="3" maxlength="140" required autocomplete="off"></label>
+      <label id="site-row"><span data-t>Website</span> <select id="site"></select></label>
+      <label><span data-t>What for?</span> <input id="reason" minlength="3" maxlength="140" required autocomplete="off"></label>
       <button id="open-button" class="button quiet"></button>
     </form>
   </details>
   <p id="open-note" class="note" hidden></p>
-  <a class="link" href="limits.html" target="_blank">Daily limits</a>
+  <a class="link" href="limits.html" target="_blank" data-t>Daily limits</a>
   <section id="access" hidden>
     <h2 id="access-title"></h2>
     <p id="access-text"></p>

@@ -44,7 +44,7 @@ npm run build && npm run e2e                  # browser tests, with the real ext
 
 - [`web/`](web/) is the app: TypeScript, Preact and Vite. The rules are plain functions in [`web/src/core`](web/src/core).
 - [`extension/`](extension/) is the website blocker for Chromium browsers. Its [store listing](docs/extension-store/) is ready but not submitted.
-- [`docs/TRANSLATING.md`](docs/TRANSLATING.md): the web app is in English, Spanish and Brazilian Portuguese. A machine translated the last two, and corrections are welcome.
+- [`docs/TRANSLATING.md`](docs/TRANSLATING.md): the web app and extension are in English, Spanish and Brazilian Portuguese. A machine translated the last two, and corrections are welcome.
 - [`docs/PHONE_TEST.md`](docs/PHONE_TEST.md) is a five-minute check on a real phone.
 - **The other folders are an unreleased iPhone app** built from the Foqos code. It passes its tests in the Simulator but has never run on a device. See [its status](docs/ios/README.md).
 

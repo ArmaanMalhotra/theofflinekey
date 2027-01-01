@@ -12,14 +12,22 @@ const clean = (text: string) => {
 /** Attributes people read or hear. */
 const spokenAttributes = new Set(["aria-label", "title", "placeholder", "hint", "label", "note", "alt", "text", "line"]);
 
-/** Every sentence in the app, and anything that would never be translated. */
-export function messages() {
+/** Every sentence in a folder's code and pages, and anything that would never be translated. */
+export function messages(folder: string) {
   const found = new Set<string>();
   const problems: string[] = [];
-  const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.startsWith("words/"));
+  const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|js|html)$/.test(f) && !/words[/.]|^sw\.js$/.test(f));
   for (const file of files) {
-    const source = readFileSync(`src/${file}`, "utf8");
+    const source = readFileSync(`${folder}/${file}`, "utf8");
     const problem = (node: Node, what: string) => problems.push(`${file}:${source.slice(0, node.start).split("\n").length} ${what}`);
+    if (file.endsWith(".html")) {
+      for (const [, attributes, text] of source.matchAll(/<([^<>!]+)>([^<>]*\p{L}[^<>]*)</gu)) {
+        if (/ data-t\b/.test(attributes!)) found.add(text!);
+        else problems.push(`${file} isn't marked data-t: ${text!.trim()}`);
+      }
+      for (const [, text] of source.matchAll(/placeholder="([^"]+)" data-t-placeholder/g)) found.add(text!);
+      continue;
+    }
     const visit = (node: Node, inFunction: boolean): void => {
       if (!node || typeof node !== "object") return;
       if (Array.isArray(node)) return node.forEach((n) => visit(n, inFunction));
@@ -40,6 +48,10 @@ export function messages() {
       if (node.type === "JSXAttribute" && spokenAttributes.has(node.name.name) && node.value?.type === "Literal" && /\p{Ll}/u.test(node.value.value)) {
         problem(node, `isn't in t\`…\`: ${node.value.value}`);
       }
+      if (node.type === "CallExpression" && source.slice(node.start, node.end).startsWith("console.")) return;
+      if (node.type === "NewExpression" && node.callee.name === "Error") return;
+      const words = node.type === "Literal" ? node.value : node.type === "TemplateLiteral" ? node.quasis[0].value.cooked : "";
+      if (typeof words === "string" && /^[A-Z][a-z']* [a-z]/.test(words)) problem(node, `isn't in t\`…\`: ${words}`);
       const inner = inFunction || /Function/.test(node.type);
       for (const key in node) if (key !== "type") visit(node[key], inner);
     };

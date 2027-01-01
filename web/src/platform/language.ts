@@ -43,4 +43,7 @@ export async function loadLanguage() {
   const region = base(navigator.language) === language ? undefined : navigator.languages.find((tag) => base(tag) === language) ?? tags[language];
   setWords({ language, region, words });
   document.documentElement.lang = tags[language];
+  // The website blocker uses the same language, and passes it on when told something changed.
+  document.documentElement.dataset.offlineKeyLanguage = language;
+  window.dispatchEvent(new Event("offlinekey:change"));
 }

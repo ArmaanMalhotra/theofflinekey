@@ -1,5 +1,6 @@
 import { limitFor, limitText, reached } from "./limits.js";
 import { applyLimits, loadLimits, noteTab, noteTabs } from "./limits-watch.js";
+import { loadLanguage, t } from "./words.js";
 import { appUrl, current, isBlockedUrl, isBlocking, networkRules, nextChange, nextPlanned, openSite, readState, siteAccess, usable } from "./rules.js";
 
 const load = async () => usable(await chrome.storage.local.get(["state", "session"]));
@@ -38,7 +39,7 @@ async function noteStart(session, now) {
 
 // One change at a time, in order. Overlapping rule updates would fail on repeated ids.
 let queue = Promise.resolve();
-const inOrder = (job) => (queue = queue.then(job).catch((error) => console.error("Offline Key:", error)));
+const inOrder = (job) => (queue = queue.then(loadLanguage).then(job).catch((error) => console.error("Offline Key:", error)));
 const refresh = () => inOrder(apply);
 
 /** Covers a tab that was already open. Nothing in it is closed or lost. */
@@ -47,9 +48,9 @@ async function coverTab(tab, session, { limits, usage, tabs = {} }) {
   const limit = limitFor(limits, tab.url);
   const why = limit && reached(limit, usage);
   const cover = blockedBy(session)(tab.url)
-    ? { title: "Not right now", text: `Your ${session.name} session is running. This tab will be as you left it when it ends.` }
+    ? { title: t`Not right now`, text: t`Your ${session.name} session is running. This tab will be as you left it when it ends.` }
     : why === "time" || (why === "opens" && !tabs[tab.id])
-      ? { title: "That's it for today", text: `${limitText(limit, why)} This tab will be as you left it tomorrow.` } : null;
+      ? { title: t`That's it for today`, text: `${limitText(limit, why)} ${t`This tab will be as you left it tomorrow.`}` } : null;
   await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: setCover, args: [cover] }).catch(() => {});
 }
 
@@ -83,7 +84,7 @@ chrome.runtime.onMessage.addListener((message, sender, answer) => {
     void inOrder(async () => {
       // Sites already opened in a session stay counted.
       const { opened } = await load();
-      await chrome.storage.local.set({ state: { ...readState(message.json), opened } });
+      await chrome.storage.local.set({ state: { ...readState(message.json), opened }, ...(message.language && { language: String(message.language) }) });
       await chrome.storage.local.remove("session");
       await apply();
     });

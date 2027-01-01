@@ -3,7 +3,7 @@ import { blockerOutdated, blockerVersion } from "../platform/device";
 import { copy } from "../clipboard";
 import { isTouch } from "../store";
 import { Icon } from "./icons";
-import { spoken, t } from "../core/words";
+import { t } from "../core/words";
 import { tx } from "./tx";
 
 const repo = "https://github.com/ArmaanMalhotra/theofflinekey";
@@ -59,7 +59,6 @@ export function Blocker() {
       )}
       {!connected && isTouch() && <p class="notice">{t`Open this page on your computer to add it.`}</p>}
       {!connected && <p class="muted">{t`It isn't in the Chrome Web Store yet, which is why you add it by hand.`}</p>}
-      {spoken() !== "en" && <p class="muted">{t`The extension's own pages are in English for now.`}</p>}
       <h2>{t`At a planned time`}</h2>
       <p>{t`Under More on the Focus page, choose Plan a time and turn on “Start by itself”. The websites are blocked at that time while this browser is running, even with this page closed. Open this page during the session to count it in Insights, or to end it early.`}</p>
       <h2>{t`Daily limits`}</h2>
