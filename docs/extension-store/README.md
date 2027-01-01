@@ -25,6 +25,7 @@ Everything needed to list the [website blocker](../../extension/) in the Chrome 
 > • Block a list of sites, or everything except the sites you allow
 > • Plan a time, and blocking starts by itself, even with the timer's tab closed
 > • Sites open again on breaks, and between rounds
+> • Set daily limits: so many minutes or visits a day, then blocked until midnight
 > • Need one after all? Say what for, and it opens for five minutes, up to three times a session
 > • Lock a session with a real key, like a card in another room, and there are no exceptions
 > • Blocking stops on time even if you close the timer's tab

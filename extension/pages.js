@@ -1,3 +1,4 @@
+import { limitFor, limitText, reached, readLimits, usageToday } from "./limits.js";
 import { appUrl, breakEndsAt, current, isBlocking, isBlockedUrl, minReason, nextPlanned, openLimit, opensLeft, siteOf, usable } from "./rules.js";
 
 const byId = (id) => document.getElementById(id);
@@ -37,9 +38,15 @@ async function show() {
     byId("text").textContent = blockedPage
       ? "You can go back to the site now." : planned ? `${planned.name} starts by itself ${day(planned.at)} at ${time(planned.at)}.` : "Start a session in The Offline Key and its websites are blocked here.";
   }
+  const limit = blockedPage && wanted && !blocking ? await limitOn(wanted, now) : null;
+  if (limit) {
+    byId("title").textContent = "That's it for today";
+    byId("text").textContent = `${limit} It opens again at midnight.`;
+  }
+  if (byId("limits")) byId("limits").hidden = !limit;
   const back = byId("back");
   if (back) {
-    back.hidden = !wanted || (blocking && !free);
+    back.hidden = !wanted || (blocking && !free) || limit !== null;
     if (!back.hidden) back.href = wanted;
   }
   byId("sites")?.replaceChildren(...(blocking ? session.sites : []).map((site) => {
@@ -51,6 +58,15 @@ async function show() {
   showOpen(blocking && !free ? session : null, now);
   const access = byId("access");
   if (access) access.hidden = await chrome.permissions.contains(everywhere);
+}
+
+/** Why a daily limit blocks this address, or null. */
+async function limitOn(url, now) {
+  const { limits, usage: stored } = await chrome.storage.local.get(["limits", "usage"]);
+  const usage = usageToday(stored, now);
+  const limit = limitFor(readLimits(limits), url);
+  const why = limit && reached(limit, usage);
+  return why ? limitText(limit, why) : null;
 }
 
 /** "Open for 5 minutes", if this session allows it. */

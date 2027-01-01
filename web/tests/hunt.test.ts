@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import * as rules from "../../extension/rules.js";
 import { initialState } from "../src/core/defaults";
 import { addShared, readProfileLink } from "../src/core/links";
-import { overlaps, startPlanned } from "../src/core/plans";
+import { dayStart, duePlan, overlaps, startPlanned, upcoming } from "../src/core/plans";
 import { reconcile, startSession, stopSession } from "../src/core/session";
 import { dataFormat, mergeBackup, parseState } from "../src/core/storage";
 import { wait } from "../src/core/together";
@@ -140,6 +140,22 @@ describe("a planned start that nobody was there for", () => {
     expect(app(over, at(7, 16, 51))).toBeNull();
     expect(extension(over, at(7, 16, 51))).toBeNull();
     expect(extension(own, at(7, 16, 51))).toBeNull();
+  });
+});
+
+describe("a holiday", () => {
+  it("pauses every plan until the day they're back, in the app and the extension", () => {
+    const back = dayStart("2026-01-09")!;
+    const state = { ...withPlans([plan()]), pausedUntil: back };
+    const asking = { ...withPlans([plan({ auto: false })]), pausedUntil: back };
+    for (const [d, on] of [[7, false], [8, false], [9, true], [10, true]] as const) {
+      expect(app(state, at(d, 16, 1)) !== null, `app, day ${d}`).toBe(on);
+      expect(extension(state, at(d, 16, 1)) !== null, `extension, day ${d}`).toBe(on);
+      expect(duePlan(asking, at(d, 16, 1)) !== null, `asked, day ${d}`).toBe(on);
+    }
+    expect(upcoming(state, at(7, 9))!.at.getTime()).toBe(at(9, 16));
+    expect(rules.nextPlanned(rules.readState(JSON.stringify(state)), at(7, 9)).at).toBe(at(9, 16));
+    for (const bad of ["", "2026", "x-y-z", "2026-1-9"]) expect(dayStart(bad)).toBeNull();
   });
 });
 

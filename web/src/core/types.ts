@@ -135,6 +135,8 @@ export interface AppState {
   selectedProfileId: string;
   keys: KeyItem[];
   plans: Plan[];
+  /** Plans do nothing before this moment, for a holiday. */
+  pausedUntil: number;
   /** An agreed start with someone else. */
   waiting: { at: number; profile: Profile } | null;
   session: Session | null;

@@ -106,6 +106,26 @@ test("a planned time can start by itself while the page is open", async ({ page 
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("plans can be paused for a holiday", async ({ page }) => {
+  await more(page);
+  await button(page, "Plan a time").click();
+  await page.getByLabel("Time", { exact: true }).fill("09:30");
+  await button(page, "Save").click();
+  await button(page, "Done").click();
+  await button(page, /^Next: Focus, today/).click();
+  await page.getByText("Going away?").click();
+  await page.getByLabel(/^Pause every plan/).fill("2026-01-09");
+  await button(page, "Pause all plans").click();
+  await expect(page.getByText(/All plans are paused\. They're back on Friday/)).toBeVisible();
+  await button(page, "Close").click();
+  await expect(button(page, /^Next: Focus, Fri/)).toBeVisible();
+  await page.clock.runFor("30:20");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await button(page, /^Next: Focus, Fri/).click();
+  await button(page, "Turn them on now").click();
+  await expect(page.getByText("Going away?")).toBeVisible();
+});
+
 test("a reminder for a profile that isn't here says so", async ({ page }) => {
   await page.goto("/#start=%E0%A4%A");
   await expect(page.getByText("That reminder's profile isn't in this browser")).toBeVisible();

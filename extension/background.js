@@ -1,17 +1,20 @@
-import { appUrl, current, isBlockedUrl, isBlocking, networkRules, nextChange, nextPlanned, openSite, readState, usable } from "./rules.js";
+import { limitFor, limitText, reached } from "./limits.js";
+import { applyLimits, loadLimits, noteTab, noteTabs } from "./limits-watch.js";
+import { appUrl, current, isBlockedUrl, isBlocking, networkRules, nextChange, nextPlanned, openSite, readState, siteAccess, usable } from "./rules.js";
 
-const everywhere = { origins: ["*://*/*"] };
 const load = async () => usable(await chrome.storage.local.get(["state", "session"]));
+/** Whether the running session blocks an address right now. */
+const blockedBy = (session) => (url) => isBlockedUrl(session, url, Date.now());
 
-/** Makes the browser match the session. Always works from saved state, so it's safe to call any time. */
+/** Makes the browser match the session and the limits. Always works from saved state, so it's safe to call any time. */
 async function apply() {
-  const [state, hasAccess, old] = await Promise.all([
-    load(), chrome.permissions.contains(everywhere), chrome.declarativeNetRequest.getDynamicRules(),
+  const [state, permissions, old] = await Promise.all([
+    load(), chrome.permissions.getAll(), chrome.declarativeNetRequest.getDynamicRules(),
   ]);
   const now = Date.now();
   const session = current(state, now);
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: old.map((r) => r.id), addRules: networkRules(session, now, hasAccess, chrome.runtime.getURL("blocked.html")),
+    removeRuleIds: old.map((r) => r.id), addRules: networkRules(session, now, siteAccess(permissions.origins), chrome.runtime.getURL("blocked.html")),
   });
   await noteStart(session, now);
   // Travel and clock changes move a planned time, so it's looked at again every 15 minutes.
@@ -20,10 +23,10 @@ async function apply() {
   else await chrome.alarms.create("next", { when: next });
   await chrome.action.setBadgeBackgroundColor({ color: "#fca311" });
   await chrome.action.setBadgeText({ text: isBlocking(session, now) ? "on" : "" });
-  if (hasAccess) {
-    const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
-    await Promise.all(tabs.map((tab) => coverTab(tab, session)));
-  }
+  const limited = await applyLimits(blockedBy(session));
+  // Only finds tabs on websites it has been given access to.
+  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
+  await Promise.all(tabs.map((tab) => coverTab(tab, session, limited)));
 }
 
 /** Remembers when blocking really began for a planned session: late, if the computer was asleep. The app asks. */
@@ -39,19 +42,22 @@ const inOrder = (job) => (queue = queue.then(job).catch((error) => console.error
 const refresh = () => inOrder(apply);
 
 /** Covers a tab that was already open. Nothing in it is closed or lost. */
-async function coverTab(tab, session) {
+async function coverTab(tab, session, { limits, usage, tabs = {} }) {
   if (!tab.id || !tab.url || tab.url.startsWith(appUrl)) return;
-  const cover = isBlockedUrl(session, tab.url, Date.now());
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id }, func: setCover, args: [cover, session?.name ?? ""],
-  }).catch(() => {});
+  const limit = limitFor(limits, tab.url);
+  const why = limit && reached(limit, usage);
+  const cover = blockedBy(session)(tab.url)
+    ? { title: "Not right now", text: `Your ${session.name} session is running. This tab will be as you left it when it ends.` }
+    : why === "time" || (why === "opens" && !tabs[tab.id])
+      ? { title: "That's it for today", text: `${limitText(limit, why)} This tab will be as you left it tomorrow.` } : null;
+  await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: setCover, args: [cover] }).catch(() => {});
 }
 
 /** Runs inside the page. */
-function setCover(on, name) {
+function setCover(cover) {
   const id = "offline-key-cover";
   const existing = document.getElementById(id);
-  if (!on) return void existing?.remove();
+  if (!cover) return void existing?.remove();
   for (const media of document.querySelectorAll("video, audio")) media.pause();
   if (existing) return;
   const host = document.createElement("div");
@@ -62,9 +68,9 @@ function setCover(on, name) {
     "background:#14213d;color:#f7f3e8;font:600 20px/1.4 system-ui,sans-serif";
   const title = document.createElement("div");
   title.style.cssText = "font-size:32px;color:#fca311";
-  title.textContent = "Not right now";
+  title.textContent = cover.title;
   const text = document.createElement("div");
-  text.textContent = `Your ${name} session is running. This tab will be as you left it when it ends.`;
+  text.textContent = cover.text;
   box.append(title, text);
   host.attachShadow({ mode: "closed" }).append(box);
   document.documentElement.append(host);
@@ -97,13 +103,30 @@ chrome.runtime.onMessage.addListener((message, sender, answer) => {
   }
 });
 chrome.alarms.onAlarm.addListener(() => void refresh());
-chrome.runtime.onStartup.addListener(() => void refresh());
-chrome.permissions.onAdded.addListener(() => void refresh());
-chrome.permissions.onRemoved.addListener(() => void refresh());
-// Some sites load from their own offline copy, or change address without loading. Rules don't see that.
-chrome.tabs.onUpdated.addListener((_id, change, tab) => {
-  if (change.url || change.status === "complete") void load().then((state) => coverTab(tab, current(state, Date.now())));
+chrome.runtime.onStartup.addListener(() => void inOrder(async () => { await noteTabs(); await apply(); }));
+// The limits page saves straight to storage.
+chrome.storage.onChanged.addListener(({ limits }, area) => {
+  if (area === "local" && limits) void inOrder(async () => { await noteTabs(); await apply(); });
 });
+chrome.permissions.onAdded.addListener(() => void inOrder(async () => { await noteTabs(); await apply(); }));
+chrome.permissions.onRemoved.addListener(() => void refresh());
+
+// Some sites load from their own offline copy, or change address without loading. Rules don't see that.
+chrome.tabs.onUpdated.addListener((id, change, tab) => {
+  if (!change.url && !change.status) return;
+  void inOrder(async () => {
+    const session = current(await load(), Date.now());
+    await noteTab(id, tab.url, blockedBy(session));
+    const limited = await loadLimits();
+    if (limited.limits.length) await apply();
+    else if (change.url || change.status === "complete") await coverTab(tab, session, limited);
+  });
+});
+/** Limits follow what's in front. Without any, there's nothing to follow. */
+const moved = () => void inOrder(async () => { if ((await loadLimits()).limits.length) await apply(); });
+chrome.tabs.onActivated.addListener(moved);
+chrome.windows.onFocusChanged.addListener(moved);
+chrome.tabs.onRemoved.addListener((id) => void inOrder(async () => { await noteTab(id, null, () => false); moved(); }));
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   void refresh();
   // Connects the app's open tabs straight away, so nobody has to reload them.

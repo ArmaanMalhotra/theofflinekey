@@ -101,8 +101,8 @@ describe("tabs on different versions", () => {
     const keys = (o: object) => Object.keys(o).sort().join(" ");
     // If this fails, raise dataFormat, so older open tabs know not to write, then update this list.
     expect({ format: dataFormat, state: keys(state), profile: keys(state.profiles[0]!), session: keys(state.session!), record: keys(record), key: keys(state.keys[0]!), plan: keys(state.plans[0]!), settings: keys(state.settings) }).toEqual({
-      format: 7,
-      state: "emergencies history keys plans profiles reviewedWeek selectedProfileId session settings summaryId version waiting",
+      format: 8,
+      state: "emergencies history keys pausedUntil plans profiles reviewedWeek selectedProfileId session settings summaryId version waiting",
       profile: "allowed breakMinutes icon id lock message minutes name rounds siteMode sites",
       session: "allowed aways breakAllowanceMs breaks currentBreak emergencyReadyAt hiddenSince icon id intention lock message minutes missedMs profileId profileName rounds siteMode sites startedAt stopReadyAt stopRequests watch",
       record: "breakMs distractedMs endedAt focusMs icon id intention outcome plannedMinutes profileId profileName startedAt stayed timesLeft",
