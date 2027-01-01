@@ -25,10 +25,14 @@ what changed and how you verified the behavior, including any checks you could n
 
 ## Development checks
 
-Follow the repository's existing Swift conventions and update documentation when behavior changes.
-Run `make lint` (or `make lint-fix`) and `make build` before submitting. Include any environment or
-signing limitation in the pull request. Without Xcode, run `scripts/check-logic.sh` to compile and test
-the session logic. See [README.md](README.md#building) for setup and commands.
+**Web app and extension** (`web/`, `extension/`): run `npm test` and `npm run build && npm run e2e` in `web/`. Look at
+the change at phone and desktop width, and with the keyboard only. [AGENTS.md](AGENTS.md) has the rules about saved data,
+privacy and accessibility.
+
+**iPhone app** (the other folders): follow the repository's Swift conventions, and run `make lint` (or `make lint-fix`)
+and `make build`. Without Xcode, `scripts/check-logic.sh` compiles and tests the session logic.
+
+Update documentation when behavior changes, and say what you couldn't check.
 
 Unverified reports, duplicate proposals, and contributions outside the project's scope may be closed
 without a detailed review. Contributions do not guarantee a response or acceptance.
