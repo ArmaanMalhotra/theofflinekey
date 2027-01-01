@@ -1,0 +1,6 @@
+# Leaves the unreleased iPhone app, which is built from the Foqos code, out of GitHub's language bar.
+# The bar then describes the web app people use. Nothing else changes.
+Foqos*/** linguist-vendored
+foqos*/** linguist-vendored
+scripts/** linguist-vendored
+website/** linguist-documentation
