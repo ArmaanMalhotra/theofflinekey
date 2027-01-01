@@ -1,8 +1,10 @@
-import { limitFor, limitText, reached, readLimits, usageToday } from "./limits.js";
-import { appUrl, breakEndsAt, current, isBlocking, isBlockedUrl, minReason, nextPlanned, openLimit, opensLeft, siteOf, usable } from "./rules.js";
+import { limitFor, limitText, originOf, reached, readLimits, usageToday } from "./limits.js";
+import { appUrl, breakEndsAt, current, isBlocking, isBlockedUrl, minReason, nextPlanned, openLimit, opensLeft, siteAccess, siteOf, usable } from "./rules.js";
 
 const byId = (id) => document.getElementById(id);
-const everywhere = { origins: ["*://*/*"] };
+const welcome = location.search === "?welcome";
+/** What the Allow button asks the browser for. */
+let wantedOrigins = [];
 const blockedPage = document.body.classList.contains("blocked");
 /** The address that was asked for. The network rule puts it after the #. */
 const wanted = /^#https?:\/\//.test(location.hash) ? location.hash.slice(1) : null;
@@ -34,7 +36,7 @@ async function show() {
     byId("title").textContent = "Nothing to block";
     byId("text").textContent = `${session.name} has no websites on its list. Edit the profile to add some.`;
   } else {
-    byId("title").textContent = blockedPage ? "Your session is over" : "Ready";
+    byId("title").textContent = blockedPage ? "Your session is over" : welcome ? "The website blocker is on" : "Ready";
     byId("text").textContent = blockedPage
       ? "You can go back to the site now." : planned ? `${planned.name} starts by itself ${day(planned.at)} at ${time(planned.at)}.` : "Start a session in The Offline Key and its websites are blocked here.";
   }
@@ -56,8 +58,33 @@ async function show() {
     return item;
   }));
   showOpen(blocking && !free ? session : null, now);
-  const access = byId("access");
-  if (access) access.hidden = await chrome.permissions.contains(everywhere);
+  if (byId("access")) await showAccess(state.lists);
+}
+
+const count = (n) => (n === 1 ? "1 website" : `${n} websites`);
+
+/** The sentence Chrome shows for this request. */
+function browserWords(all, sites) {
+  if (all) return "Read and change all your data on all websites";
+  if (sites.length > 3) return "Read and change your data on a number of websites";
+  const names = [...sites].sort().map((s) => `all ${s} sites`);
+  return `Read and change your data on ${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}`;
+}
+
+/** Offers access only to websites on someone's own lists, and says how the browser will put it. */
+async function showAccess({ sites, allowOnly }) {
+  const access = siteAccess((await chrome.permissions.getAll()).origins);
+  const missing = sites.filter((s) => !access.to(s));
+  const all = !missing.length && allowOnly.length > 0 && !access.all;
+  byId("access").hidden = !missing.length && !all;
+  if (byId("access").hidden) return;
+  wantedOrigins = all ? ["*://*/*"] : missing.map(originOf);
+  byId("access-title").textContent = welcome ? "One more step, if you like" : "Make blocking clearer";
+  byId("access-text").textContent = all
+    ? `${allowOnly.join(" and ")} blocks everything except a list. To show a reminder page there, the extension needs access to every website.`
+    : "Blocking works already. With access, it also covers tabs you have open, and shows a reminder instead of the browser's error page.";
+  byId("access-words").textContent = `Your browser will ask: “${browserWords(all, missing)}”. That's its standard wording. This extension never reads what's on a page${all ? "" : `, and asks only for the ${count(missing.length)} on your lists`}.`;
+  byId("allow").textContent = all ? "Allow on all websites" : `Allow on ${missing.length === 1 ? missing[0] : count(missing.length)}`;
 }
 
 /** Why a daily limit blocks this address, or null. */
@@ -101,7 +128,19 @@ byId("open-form").addEventListener("submit", async (event) => {
   else void show();
 });
 byId("open").href = appUrl;
-byId("allow")?.addEventListener("click", () => void chrome.permissions.request(everywhere).then(show));
+byId("allow")?.addEventListener("click", async () => {
+  const allowed = await chrome.permissions.request({ origins: wantedOrigins });
+  if (allowed && welcome) await backToApp();
+  void show();
+});
+/** After installing, goes back to the app's own tab, so nobody has to find it again. */
+async function backToApp() {
+  const [tab] = await chrome.tabs.query({ url: `${appUrl}*` });
+  if (!tab) return;
+  await chrome.tabs.update(tab.id, { active: true });
+  await chrome.windows.update(tab.windowId, { focused: true });
+}
+if (welcome) byId("open").addEventListener("click", (event) => { event.preventDefault(); void chrome.tabs.query({ url: `${appUrl}*` }).then(([tab]) => (tab ? backToApp() : open(appUrl, "_blank"))); });
 chrome.storage.onChanged.addListener(() => void show());
 setInterval(() => void show(), 5000);
 void show();

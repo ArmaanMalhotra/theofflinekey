@@ -15,13 +15,22 @@ export function readState(json) {
     // Treated as empty.
   }
   const items = (list) => (Array.isArray(list) ? list.filter((item) => item && typeof item === "object") : []);
+  const profiles = items(state?.profiles);
   return {
     session: readSession(state?.session),
-    plans: items(state?.plans).flatMap((plan) => readPlan(plan, items(state.profiles).find((p) => p.id === plan.profileId)) ?? []),
+    // What access is worth asking for: every website on a list, and who needs more than a list.
+    lists: {
+      sites: [...new Set(profiles.filter((p) => p.siteMode !== "allow").flatMap((p) => named(p.sites)))].filter((s) => !coversApp(s)),
+      allowOnly: profiles.filter((p) => p.siteMode === "allow").map((p) => String(p.name)),
+    },
+    plans: items(state?.plans).flatMap((plan) => readPlan(plan, profiles.find((p) => p.id === plan.profileId)) ?? []),
     pausedUntil: Number(state?.pausedUntil) || 0,
     ends: items(state?.history).map((r) => r.endedAt).filter(Number.isFinite).sort((a, b) => b - a).slice(0, 50),
   };
 }
+
+/** Only what the browser will accept as a website's name. */
+const named = (list) => (Array.isArray(list) ? list : []).filter((s) => typeof s === "string" && /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(s));
 
 /** Works out the end times itself, so blocking stops on time even if the app's tab has been closed. */
 export function readSession(session) {
@@ -35,7 +44,7 @@ export function readSession(session) {
     name: String(session.profileName ?? "Focus"),
     message: String(session.intention || session.message || ""),
     allowOnly,
-    sites: (Array.isArray(list) ? list : []).filter((s) => typeof s === "string" && /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(s) && (allowOnly || !coversApp(s))),
+    sites: named(list).filter((s) => allowOnly || !coversApp(s)),
     keyLocked: session.lock === "key",
     focus,
     endsAt: focus.at(-1).end,
@@ -101,11 +110,11 @@ export function nextPlanned({ plans, pausedUntil = 0 }, now) {
   return starts.sort((a, b) => a.at - b.at)[0] ?? null;
 }
 
-export const empty = { session: null, plans: [], ends: [], pausedUntil: 0, opened: null };
+export const empty = { session: null, lists: { sites: [], allowOnly: [] }, plans: [], ends: [], pausedUntil: 0, opened: null };
 
 /** What was stored, also by version 1.1, which kept only the session. */
 export function usable({ state, session }) {
-  if (state?.plans) return state;
+  if (state?.plans) return { ...empty, ...state };
   return session?.focus && session.opened ? { ...empty, session, opened: { id: session.id, list: session.opened } } : empty;
 }
 

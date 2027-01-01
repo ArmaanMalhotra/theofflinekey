@@ -30,7 +30,7 @@ Everything needed to list the [website blocker](../../extension/) in the Chrome 
 > • Lock a session with a real key, like a card in another room, and there are no exceptions
 > • Blocking stops on time even if you close the timer's tab
 >
-> No account, no ads, no tracking. The extension makes no network requests and never records what you visit.
+> No account, no ads, no tracking. The extension makes no network requests and keeps no record of where you go. For websites with a daily limit it counts today's minutes and visits, on your computer.
 >
 > It covers this browser only. It can't block other browsers or apps on your computer.
 >
@@ -42,16 +42,29 @@ Everything needed to list the [website blocker](../../extension/) in the Chrome 
 
 | Permission | Justification |
 |---|---|
-| `declarativeNetRequest` | Blocks the websites on the user's list during a session, without the extension seeing network traffic. |
-| `storage` | Remembers the current session, planned times and their website lists on this device, so blocking survives a browser restart. |
-| `alarms` | Turns blocking on and off at planned times, and when a session ends or a break starts, even if the timer's tab is closed. |
-| `scripting` | Connects to the timer's open tab after installing. With optional access, covers tabs that are already open on a blocked site. |
+| `declarativeNetRequest` | Blocks the websites on the user's list during a session, and those past a daily limit, without the extension seeing network traffic. |
+| `storage` | Remembers the current session, planned times, website lists, daily limits and today's minutes and visits on this device, so blocking survives a browser restart. |
+| `alarms` | Turns blocking on and off at planned times, when a session ends or a break starts, and at midnight for daily limits, even if the timer's tab is closed. |
+| `scripting` | Connects to the timer's open tab after installing. On websites the user has allowed, covers a tab that's already open. |
 | Host access to the timer's own page | Reads the current session and planned times, which the page keeps in its local storage. |
-| Optional access to all websites | Off until the user turns it on. Shows a reminder page instead of the browser's error, and covers tabs that were already open. The user picks which sites to block, so they can't be listed in advance. |
+| Optional host access | Off until the user turns it on. Asked for only on the websites on the user's own lists, or the one website a daily limit is for. Shows a reminder page instead of the browser's error, covers tabs that were already open, and counts time on websites with a limit. All websites are asked for only if a profile blocks everything except a list. The user picks the websites, so they can't be named in advance. |
+
+**Not asked for:** `tabs`, `history`, `webNavigation`, `webRequest`, `cookies` and `idle`. Everything works without them.
+
+### What people see
+
+Chrome writes these sentences, and the welcome page quotes the one that's coming. Checked with `chrome.management.getPermissionWarningsByManifest` in Chromium.
+
+| When | Chrome says |
+|---|---|
+| Installing | "Read and change your data on armaanmalhotra.github.io" and "Block content on any page" |
+| Allowing the eight starting websites | "Read and change your data on a number of websites" |
+| Setting a daily limit | "Read and change your data on all youtube.com sites" |
+| Allowing everything, for a profile that opens only a list | "Read and change all your data on all websites" |
 
 **Remote code:** None.
 
-**Data collected:** None. The session, website list and any reasons typed stay on the device.
+**Data collected:** None. The session, website lists, today's minutes and visits for websites with a daily limit, and any reasons typed stay on the device.
 
 **Privacy policy:** https://armaanmalhotra.github.io/theofflinekey/#/about
 

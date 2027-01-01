@@ -9,12 +9,13 @@ body {
 .panel { width: 340px; }
 .blocked { font-size: 1.125rem; }
 .blocked main { min-height: calc(100vh - 48px); align-content: center; }
-h1, p, ul { margin: 0; padding: 0; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h2 { font-size: 1.0625rem; }
 h1 { font-size: 1.5rem; line-height: 1.25; }
 .blocked h1 { font-size: 2.25rem; }
 p { max-width: 36em; color: #ccd3e0; }
 ul { list-style: none; color: #ccd3e0; font-size: .9375rem; }
-section { display: grid; gap: 12px; border-top: 1px solid #2c3d63; padding-top: 14px; font-size: .875rem; }
+section { display: grid; justify-items: center; gap: 12px; border-top: 1px solid #2c3d63; padding-top: 14px; font-size: .875rem; }
 details { width: 100%; max-width: 340px; }
 summary { padding: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 form { display: grid; gap: 12px; padding-top: 8px; text-align: left; font-size: 1rem; }

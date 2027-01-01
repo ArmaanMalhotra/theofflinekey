@@ -3,8 +3,8 @@ import { clock } from "./core/format";
 import { autoLateMs, duePlan } from "./core/plans";
 import { elapsedMs, leave, remainingMs, roundNumber } from "./core/session";
 import { chime, playSound } from "./platform/sound";
-import { blockerStarts, exitFullscreen, keepAwake, notify } from "./platform/device";
-import { app, now, session, tick, update } from "./store";
+import { blockerStarts, blockerVersion, exitFullscreen, keepAwake, notify } from "./platform/device";
+import { app, now, saveStart, session, tick, update } from "./store";
 import { reloading } from "./sw-client";
 
 /** Everything that happens around a session but isn't part of its state. */
@@ -61,6 +61,7 @@ export function runEffects() {
     document.title = `${current.currentBreak ? "Break" : time} · ${current.profileName}`;
   });
 
+  effect(() => { if (blockerVersion.value !== null) saveStart(); });
   setInterval(tick, 500);
   tick();
   document.addEventListener("visibilitychange", () => {

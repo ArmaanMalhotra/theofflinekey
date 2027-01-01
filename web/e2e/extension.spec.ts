@@ -297,6 +297,16 @@ test("connects to the app's open tab as soon as it's added", async () => {
     const browser = await context.browser()!.newBrowserCDPSession();
     await browser.send("Extensions.loadUnpacked" as never, { path: folder } as never);
     await expect(app.getByText("Connected. Start a session")).toBeVisible();
+    // The welcome page says what works already, and asks only for the websites on the lists.
+    const page = context.pages().find((p) => p.url().endsWith("panel.html?welcome")) ?? await context.waitForEvent("page");
+    await expect(page.getByRole("heading", { name: "The website blocker is on" })).toBeVisible();
+    await expect(page.getByText("Blocking works already.")).toBeVisible();
+    await expect(page.getByText("“Read and change your data on a number of websites”")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Allow on 8 websites" })).toBeVisible();
+    await scan(page, "welcome");
+    await page.getByRole("link", { name: "Open The Offline Key" }).click();
+    await expect.poll(() => app.evaluate(() => document.visibilityState)).toBe("visible");
+    expect(context.pages()).toHaveLength(3);
   } finally {
     await context.close();
     rmSync(folder, { recursive: true, force: true });

@@ -10,7 +10,7 @@ Blocks the websites on your profile, or everything except the ones you allow, wh
 | `declarativeNetRequest` | Blocks websites without seeing your traffic |
 | `storage`, `alarms` | Remembers the session and planned times, and starts and stops on time even if the app's tab is closed |
 | `scripting` | Connects to the app's open tab. Does nothing else until you allow access to websites |
-| All websites (optional, off by default) | Covers tabs that are already open and shows a reminder page |
+| Websites (optional, off by default) | Asked for only on the websites on your lists, or the one a daily limit is for. Shows a reminder page, covers tabs that are already open and counts time for limits. Everything is asked for only if a profile opens nothing but a list |
 
 A planned time set to start by itself is blocked on time even if the app's page is closed. The app joins that session when it's next open. The browser has to be running.
 
