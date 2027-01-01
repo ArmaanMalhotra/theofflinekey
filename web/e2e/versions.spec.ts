@@ -79,8 +79,11 @@ test("a tab that finds newer data stops writing and offers a reload", async ({ c
   await context.clock.runFor("01:00");
   expect(await page.evaluate(() => localStorage.getItem("offlinekey.state"))).toBe(before);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Reload to carry on" })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("offlinekey.state"))).toBe(before);
+  // A minute on, the page reloads itself once more before it asks the person. Look again once it has.
+  await expect(async () => {
+    await expect(page.getByRole("heading", { name: "Reload to carry on" })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("offlinekey.state"))).toBe(before);
+  }).toPass();
 });
 
 test("two tabs on this version share one session and keep each other's changes", async ({ context }) => {
