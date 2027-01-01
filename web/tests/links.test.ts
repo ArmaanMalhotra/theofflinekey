@@ -39,7 +39,7 @@ describe("profile links", () => {
       name: "<img src=x onerror=alert(1)>", icon: "people", minutes: 25, rounds: 1, breakMinutes: 0, lock: "easy", message: "", siteMode: "block", sites: ["youtube.com"], allowed: [],
     });
     const tidy = read(`name=${encodeURIComponent("A\u202Eevil\n\u0000B")}${"z".repeat(99)}&min=25`)!;
-    expect(tidy.name).toMatch(/^A evil Bz+$/);
+    expect(tidy.name).toMatch(/^Aevil Bz+$/);
     expect(tidy.name).toHaveLength(40);
     expect(read(`name=A&min=5&sites=${Array.from({ length: 300 }, (_, i) => `s${i}.com`).join(",")}`)!.sites).toHaveLength(100);
     expect(() => readProfileLink("#profile=%E0%A4%A&name=A")).not.toThrow();

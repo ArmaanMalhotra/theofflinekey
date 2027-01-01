@@ -13,7 +13,9 @@ async function apply() {
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: old.map((r) => r.id), addRules: networkRules(session, now, hasAccess, chrome.runtime.getURL("blocked.html")),
   });
-  const next = Math.min(nextChange(session, now) ?? Infinity, nextPlanned(state, now)?.at ?? Infinity);
+  await noteStart(session, now);
+  // Travel and clock changes move a planned time, so it's looked at again every 15 minutes.
+  const next = Math.min(nextChange(session, now) ?? Infinity, state.plans.length ? now + 15 * 60_000 : Infinity, nextPlanned(state, now)?.at ?? Infinity);
   if (next === Infinity) await chrome.alarms.clear("next");
   else await chrome.alarms.create("next", { when: next });
   await chrome.action.setBadgeBackgroundColor({ color: "#fca311" });
@@ -22,6 +24,13 @@ async function apply() {
     const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
     await Promise.all(tabs.map((tab) => coverTab(tab, session)));
   }
+}
+
+/** Remembers when blocking really began for a planned session: late, if the computer was asleep. The app asks. */
+async function noteStart(session, now) {
+  if (!session?.id.startsWith("plan-") || !isBlocking(session, now)) return;
+  const { since } = await chrome.storage.local.get("since");
+  if (since?.split(" ")[0] !== session.id) await chrome.storage.local.set({ since: `${session.id} ${now}` });
 }
 
 // One change at a time, in order. Overlapping rule updates would fail on repeated ids.
@@ -62,7 +71,8 @@ function setCover(on, name) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, answer) => {
-  if (sender.id !== chrome.runtime.id) return;
+  // A private window has its own empty copy of the app, which would end the real session.
+  if (sender.id !== chrome.runtime.id || sender.tab?.incognito) return;
   if (message?.type === "state" && sender.url?.startsWith(appUrl)) {
     void inOrder(async () => {
       // Sites already opened in a session stay counted.

@@ -61,8 +61,8 @@ describe("storage", () => {
     const key = { id: "k", name: "K", kind: "card" as const, place: "", hash: "c".repeat(64), createdAt: 0 };
     const backup = { ...base, keys: [key], emergencies: [5] };
     const running = startSession(base, base.profiles[0]!, { now: 1, id: "s", watch: false }).state;
-    expect(mergeBackup(running, backup).keys).toEqual([]);
-    expect(mergeBackup(base, backup).keys).toEqual([key]);
-    expect(mergeBackup({ ...base, emergencies: [5, 9] }, backup).emergencies).toEqual([5, 9]);
+    expect(mergeBackup(running, backup, 0).keys).toEqual([]);
+    expect(mergeBackup(base, backup, 0).keys).toEqual([key]);
+    expect(mergeBackup({ ...base, emergencies: [5, 9] }, backup, 0).emergencies).toEqual([5, 9]);
   });
 });

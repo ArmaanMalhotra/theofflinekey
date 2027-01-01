@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { duration } from "../core/format";
-import { answerPlan, calendarFile, duePlan, googleCalendarLink, nextStart, startsItself, totalMinutes } from "../core/plans";
+import { answerPlan, calendarFile, duePlan, googleCalendarLink, nextStart, overlaps, startsItself, totalMinutes } from "../core/plans";
 import { MINUTE } from "../core/session";
 import type { Plan, Profile } from "../core/types";
 import { launch } from "../launch";
@@ -46,6 +46,11 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
     update((state) => ({ ...state, plans: [...state.plans, plan] }));
     setMade(plan);
     setAdding(false);
+  };
+  const clash = (plan: Plan) => {
+    const other = overlaps(app.value, plan);
+    const name = other && profiles.find((p) => p.id === other.profileId)?.name;
+    return name ? <p class="notice">This runs into {name} at {timeText(nextStart(other, now.value))}. Whichever starts first runs, and the other is skipped.</p> : null;
   };
   const setPlanAuto = (plan: Plan, on: boolean) =>
     update((state) => ({ ...state, plans: state.plans.map((p) => (p.id === plan.id ? { ...p, auto: on, answeredAt: Date.now() } : p)) }));
@@ -101,6 +106,7 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
             <div>
               <label class="switch"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />Start by itself</label>
               <p class="muted"><AutoNote /></p>
+              {auto && days.length > 0 && time && clash({ id: "", profileId, days, time, auto, answeredAt: 0 })}
             </div>
           )}
           <button class="button" disabled={!days.length || !time}>Save</button>

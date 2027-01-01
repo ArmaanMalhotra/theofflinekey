@@ -1,4 +1,4 @@
-import { MINUTE, possibleRounds, reconcile, startSession } from "./session";
+import { DAY, elapsedMs, MINUTE, possibleRounds, reconcile, startSession } from "./session";
 import type { AppState, Plan, Profile } from "./types";
 
 /** How long after the planned time the app still asks. */
@@ -19,43 +19,98 @@ export function nextStart(plan: Plan, from: number): Date {
 
 interface Due { plan: Plan; profile: Profile; at: number }
 
-/** Plans that came due within their window, with nothing started or answered since. */
-function due(state: AppState, now: number, windowMs: (plan: Plan, profile: Profile) => number): Due | null {
-  if (state.session || state.waiting) return null;
-  const lastEnd = state.history.at(-1)?.endedAt ?? 0;
-  for (const plan of state.plans) {
-    const profile = state.profiles.find((p) => p.id === plan.profileId);
-    const from = profile ? now - windowMs(plan, profile) : now;
-    const at = nextStart(plan, from + 1).getTime();
-    if (profile && at <= now && at > plan.answeredAt && lastEnd <= at) return { plan, profile, at };
-  }
-  return null;
+/** Every start time after `from`, up to and including `to`. */
+function startsBetween(plan: Plan, from: number, to: number): number[] {
+  const starts: number[] = [];
+  for (let next = nextStart(plan, from + 1).getTime(); next <= to; next = nextStart(plan, next + 1).getTime()) starts.push(next);
+  return starts;
 }
+
+/** When the last session ended. A time in the future means the clock was wrong then, so it says nothing. */
+const lastEnded = (state: AppState, now: number) =>
+  state.history.reduce((last, r) => (r.endedAt > last && r.endedAt <= now ? r.endedAt : last), 0);
+const answered = (plan: Plan, at: number, now: number) => plan.answeredAt <= now && at <= plan.answeredAt;
 
 /** Without a timer, a session nobody was there to start could run for hours. */
 export const startsItself = (plan: Plan, profile: Profile) => plan.auto && profile.minutes !== null;
+
+/** Longer than any session, breaks included. */
+const longestMs = 2 * DAY;
+
+/**
+ * The session that should have started by itself by now. Where plans overlap, the first to start runs and the
+ * others are skipped. `extension/rules.js` has the same rule, so the two always agree.
+ */
+function autoDue(state: AppState, now: number, blocker: boolean): Due | null {
+  const ended = lastEnded(state, now);
+  const starts = state.plans.flatMap((plan): Due[] => {
+    const profile = state.profiles.find((p) => p.id === plan.profileId);
+    return profile && startsItself(plan, profile) ? startsBetween(plan, now - longestMs, now).map((at) => ({ plan, profile, at })) : [];
+  }).sort((a, b) => a.at - b.at);
+  let busyUntil = ended;
+  for (const start of starts) {
+    if (answered(start.plan, start.at, now) || start.at < busyUntil) continue;
+    // Without the blocker, a start that nobody was here for never happened.
+    if (!blocker && now - start.at >= autoLateMs) continue;
+    busyUntil = start.at + totalMinutes(start.profile) * MINUTE;
+    if (now < busyUntil) return start;
+  }
+  return null;
+}
 
 /**
  * The plan to ask about now. `blocker` is whether the website blocker starts sessions too.
  * Those that start by themselves are only asked about if they were missed.
  */
 export function duePlan(state: AppState, now: number, blocker = false): Due | null {
-  const found = due(state, now, (plan, profile) => (blocker && startsItself(plan, profile) ? 0 : planWindowMs));
-  return found && startsItself(found.plan, found.profile) && now - found.at < autoLateMs ? null : found;
+  if (state.session || state.waiting) return null;
+  const ended = lastEnded(state, now);
+  for (const plan of state.plans) {
+    const profile = state.profiles.find((p) => p.id === plan.profileId);
+    const at = startsBetween(plan, now - planWindowMs, now).at(-1);
+    if (!profile || at === undefined || answered(plan, at, now) || at < ended) continue;
+    if (startsItself(plan, profile) && (blocker || now - at < autoLateMs)) continue;
+    return { plan, profile, at };
+  }
+  return null;
 }
+
+/** When the website blocker began blocking for a session, or null while it hasn't said. */
+export type BlockedSince = (sessionId: string) => number | null;
 
 /**
  * Starts a session planned to start by itself. With the website blocker, websites have been blocked since the
- * planned time even if this page was closed, so opening it later joins that session. `extension/rules.js` works
- * out the same session, with the same id.
+ * planned time even if this page was closed, so opening it later joins that session. Time before the blocker
+ * began, such as while a laptop was asleep, doesn't count as focus.
  */
-export function startPlanned(state: AppState, now: number, blocker: boolean, watch: boolean): AppState {
-  const found = due(state, now, (plan, profile) =>
-    !startsItself(plan, profile) ? 0 : blocker ? totalMinutes(profile) * MINUTE : autoLateMs);
+export function startPlanned(state: AppState, now: number, watch: boolean, blockedSince: BlockedSince | null): AppState {
+  if (state.session || (state.waiting && now < state.waiting.at + MINUTE)) return state;
+  const found = autoDue(state, now, blockedSince !== null);
   if (!found) return state;
   const { plan, profile, at } = found;
-  const started = startSession(state, profile, { now: at, id: `plan-${plan.id}-${at}`, watch });
-  return started.error ? state : reconcile(answerPlan(started.state, plan.id, at), now);
+  const id = `plan-${plan.id}-${at}`;
+  const since = blockedSince && now - at >= autoLateMs ? blockedSince(id) : at;
+  if (since === null) return state;
+  const started = startSession({ ...state, waiting: null }, profile, { now: at, id, watch });
+  if (started.error) return state;
+  const then = reconcile(started.state, Math.min(now, Math.max(at, since)));
+  const session = { ...then.session!, missedMs: elapsedMs(then.session!, Math.min(now, Math.max(at, since))) };
+  return reconcile(answerPlan({ ...then, session }, plan.id, at), now);
+}
+
+/** A plan whose sessions would run into this one's, when both start by themselves. */
+export function overlaps(state: AppState, plan: Plan): Plan | null {
+  const week = 7 * 1440;
+  const spans = (p: Plan) => {
+    const profile = state.profiles.find((x) => x.id === p.profileId);
+    if (!profile || !startsItself(p, profile)) return [];
+    const [hour, minute] = p.time.split(":").map(Number) as [number, number];
+    return p.days.map((d) => ({ start: d * 1440 + hour * 60 + minute, length: totalMinutes(profile) }));
+  };
+  const mine = spans(plan);
+  const after = (from: number, to: number) => (to - from + week) % week;
+  return state.plans.find((other) => other.id !== plan.id && spans(other).some((b) =>
+    mine.some((a) => after(a.start, b.start) < a.length || after(b.start, a.start) < b.length))) ?? null;
 }
 
 export const answerPlan = (state: AppState, id: string, at: number): AppState =>

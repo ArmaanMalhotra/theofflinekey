@@ -90,9 +90,21 @@ const blockerOlderThan = ([needMajor, needMinor]: number[]) => {
 export const blockerOutdated = computed(() => blockerVersion.value !== null && blockerOlderThan(neededBlocker));
 /** Whether it blocks at a planned time with this page closed. Added in 1.2. */
 export const blockerStarts = computed(() => blockerVersion.value !== null && !blockerOlderThan([1, 2]));
+/** "<session id> <time>": when the extension began blocking for a planned session. */
+const began = signal(document.documentElement.dataset.offlineKeySince ?? "");
 new MutationObserver(() => {
   blockerVersion.value = document.documentElement.dataset.offlineKeyBlocker ?? null;
-}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-offline-key-blocker"] });
+  began.value = document.documentElement.dataset.offlineKeySince ?? "";
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-offline-key-blocker", "data-offline-key-since"] });
+
+let asked = { id: "", at: 0 };
+/** Waits a moment for the extension's answer. Version 1.2 never gives one, so then only time from now on counts. */
+export function blockedSince(id: string): number | null {
+  const [theirs, time] = began.value.split(" ");
+  if (theirs === id && Number(time) > 0) return Number(time);
+  if (asked.id !== id) asked = { id, at: Date.now() };
+  return Date.now() - asked.at >= 3000 ? Date.now() : null;
+}
 
 /** Downloads a file, or offers the share sheet inside an installed iPhone app, where downloads don't reliably open. */
 export async function saveOrShare(name: string, content: Blob) {

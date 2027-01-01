@@ -35,7 +35,7 @@ describe("plans", () => {
 
   it("starts by itself on time, and only asks if that was missed", () => {
     const auto = { ...state, plans: [{ ...plan, auto: true }] };
-    const go = (now: number, blocker = false, from = auto) => plans.startPlanned(from, now, blocker, false);
+    const go = (now: number, blocker = false, from = auto) => plans.startPlanned(from, now, false, blocker ? () => 0 : null);
     expect(go(wednesday - 1)).toBe(auto);
     expect(plans.duePlan(auto, wednesday + min)).toBeNull();
     const started = go(wednesday + min);

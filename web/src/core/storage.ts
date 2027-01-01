@@ -1,4 +1,4 @@
-import { defaultSettings, initialState } from "./defaults";
+import { defaultProfiles, defaultSettings, initialState } from "./defaults";
 import { toDomain } from "./sites";
 import { possibleRounds } from "./session";
 import { iconNames } from "./types";
@@ -81,7 +81,7 @@ function readSession(v: unknown): Session | null {
     intention: text(v.intention, "", 140), lock: profile.lock, siteMode: profile.siteMode, sites: profile.sites, allowed: profile.allowed, startedAt: v.startedAt,
     minutes: profile.minutes, rounds: possibleRounds(profile.rounds, profile.minutes), breakAllowanceMs: Math.max(0, number(v.breakAllowanceMs)),
     breaks: list(v.breaks).flatMap((b) => span(b) ?? []), currentBreak: span(v.currentBreak),
-    watch: v.watch === true, hiddenSince: timeOrNull(v.hiddenSince),
+    watch: v.watch === true, hiddenSince: timeOrNull(v.hiddenSince), missedMs: Math.max(0, number(v.missedMs)),
     aways: list(v.aways).flatMap((a) => {
       const s = span(a);
       return s ? { ...s, reason: a.reason === "offline" || a.reason === "distracted" ? a.reason : null } : [];
@@ -153,7 +153,7 @@ function readState(raw: Raw): AppState {
  * Goes up whenever the saved data gains or changes a field (`tests/versions.test.ts` checks).
  * A tab that finds a higher number than its own is out of date: it must not write.
  */
-export const dataFormat = 6;
+export const dataFormat = 7;
 /** The last state this version wrote, without its history. Versions before 3 drop fields they don't know. */
 export const keptKey = "offlinekey.kept";
 
@@ -214,17 +214,46 @@ export function save(storage: Storage, state: AppState) {
   storage.setItem(keptKey, JSON.stringify({ ...state, history: [], format: dataFormat }));
 }
 
+const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
+const isDefault = (profile: Profile) => defaultProfiles().some((d) => same(d, profile));
+
 /**
- * Merges a backup into this device: adds what's missing, changes nothing that's already here.
+ * Merges a backup into this device: adds what's missing, and changes nothing that someone has set here.
  * A running session and used emergency unlocks can't be escaped by importing.
  */
-export function mergeBackup(state: AppState, backup: AppState): AppState {
+export function mergeBackup(state: AppState, backup: AppState, now: number): AppState {
+  const profiles = [...state.profiles];
+  // Where a backup's profile ended up, if its id was already taken by a different one.
+  const moved = new Map<string, string>();
+  for (const theirs of backup.profiles) {
+    const index = profiles.findIndex((p) => p.id === theirs.id);
+    if (index < 0) profiles.push(theirs);
+    else if (isDefault(profiles[index]!)) profiles[index] = theirs;
+    else if (!isDefault(theirs) && !same(profiles[index]!, theirs)) {
+      const copy = profiles.find((p) => same({ ...p, id: theirs.id }, theirs));
+      let n = 2;
+      while (profiles.some((p) => p.id === `${theirs.id}-${n}`)) n++;
+      moved.set(theirs.id, copy?.id ?? `${theirs.id}-${n}`);
+      if (!copy) profiles.push({ ...theirs, id: `${theirs.id}-${n}` });
+    }
+  }
   return {
     ...state,
-    profiles: unique([...state.profiles, ...backup.profiles]),
+    profiles,
     keys: state.session ? state.keys : [...new Map([...backup.keys, ...state.keys].map((k) => [k.hash, k])).values()],
-    plans: unique([...state.plans, ...backup.plans]),
+    // Counted as answered until now, so restoring never starts a session.
+    plans: unique([...state.plans, ...backup.plans.map((p) => ({ ...p, profileId: moved.get(p.profileId) ?? p.profileId, answeredAt: now }))]),
+    settings: same(state.settings, defaultSettings) ? backup.settings : state.settings,
     history: unique([...state.history, ...backup.history]).sort((a, b) => a.startedAt - b.startedAt),
     emergencies: [...new Set([...state.emergencies, ...backup.emergencies])],
   };
+}
+
+/** What a backup file holds. */
+export const backupFile = (state: AppState) => JSON.stringify({ ...state, format: dataFormat }, null, 1);
+
+/** Reads a backup file. Restoring one from a newer version would quietly lose what this one doesn't know. */
+export function readBackup(json: string): AppState | "newer" | null {
+  const raw = parseRaw(json);
+  return raw && (number(raw.format) > dataFormat ? "newer" : readState(raw));
 }

@@ -126,6 +126,43 @@ test("a planned time blocks on the minute with the app closed, and the app joins
   });
 });
 
+test("joining a planned session late counts only the time since blocking began", async () => {
+  await open(false, async (context, app) => {
+    await app.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("offlinekey.state")!);
+      const start = new Date(Date.now() - 10 * 60_000).toTimeString().slice(0, 5);
+      state.plans = [{ id: "p", profileId: "focus", days: [0, 1, 2, 3, 4, 5, 6], time: start, answeredAt: 0, auto: true }];
+      localStorage.setItem("offlinekey.state", JSON.stringify(state));
+    });
+    await app.reload();
+    await expect(app.getByRole("button", { name: "End early" })).toBeVisible();
+    const session = await app.evaluate(() => JSON.parse(localStorage.getItem("offlinekey.state")!).session);
+    expect(session.missedMs).toBeGreaterThan(9 * 60_000);
+    expect(await app.evaluate(() => document.documentElement.dataset.offlineKeySince)).toContain(session.id);
+    const page = await context.newPage();
+    await expect.poll(() => reach(page)).not.toBe("Fun site");
+  });
+});
+
+test("two tabs of the app and the extension stay in step", async () => {
+  await open(false, async (context, app) => {
+    const second = await context.newPage();
+    await second.goto(localUrl);
+    const page = await context.newPage();
+    await app.getByRole("button", { name: "Start Focus" }).click();
+    await expect.poll(() => reach(page)).not.toBe("Fun site");
+    await second.getByRole("button", { name: /^Break/ }).click();
+    await expect.poll(() => reach(page)).toBe("Fun site");
+    await app.getByRole("button", { name: "Back to it" }).click();
+    await expect.poll(() => reach(page)).not.toBe("Fun site");
+    await app.close();
+    expect(await reach(page)).not.toBe("Fun site");
+    await second.getByRole("button", { name: "End early" }).click();
+    await second.getByRole("button", { name: "End session" }).click();
+    await expect.poll(() => reach(page)).toBe("Fun site");
+  });
+});
+
 test("opens a site for five minutes when asked, from the reminder page or the toolbar", async () => {
   await open(true, async (context, app) => {
     await app.getByRole("button", { name: "Start Focus" }).click();
