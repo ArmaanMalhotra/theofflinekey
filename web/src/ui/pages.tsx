@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { blockerOutdated, blockerVersion } from "../platform/device";
+import { blockerBehind, blockerOutdated, blockerVersion, version } from "../platform/device";
 import { copy } from "../clipboard";
 import { isTouch } from "../store";
 import { Icon } from "./icons";
@@ -29,7 +29,7 @@ export function About() {
       <p>{t`No account, no tracking and no ads. Your sessions, keys and settings are stored in this browser only. Your key's code is stored scrambled (as a one-way hash), and it's never sent to a server, even when you open it as a link. GitHub hosts the page and can see that it was loaded, like any web host. If you choose Google Calendar for a reminder, that opens Google with the profile's name and time. If you share a profile or an invitation, everything in it is inside the link you send, and it goes only where you send it.`}</p>
       <h2>{t`Credits`}</h2>
       <p>{tx`The Offline Key is free and open source under the MIT License. It's an independent fork of ${<a href="https://github.com/foqos-community/foqos">Foqos</a>} by Ali Waseem, and isn't affiliated with it. The web app is new code. It uses ${<a href="https://preactjs.com">Preact</a>}, ${<a href="https://github.com/cozmo/jsQR">jsQR</a>} and ${<a href="https://github.com/kazuhikoarase/qrcode-generator">qrcode-generator</a>}.`}</p>
-      <p><a href={repo}>{t`Source code`}</a> · <a href={`${repo}/issues`}>{t`Report a problem`}</a> · <a href="licenses.txt">{t`Licenses`}</a></p>
+      <p><a href={`${repo}/releases`}>{t`Version ${version}`}</a> · <a href={repo}>{t`Source code`}</a> · <a href={`${repo}/issues`}>{t`Report a problem`}</a> · <a href="licenses.txt">{t`Licenses`}</a></p>
     </main>
   );
 }
@@ -48,6 +48,12 @@ export function Blocker() {
         : blockerOutdated.value
           ? <p class="notice">{t`You have an old version. Download the new one, replace the files in your folder with it, then press the reload arrow on the extension's card.`}</p>
           : <p>{t`A free browser extension blocks the sites on your profile's list during a session, or everything except the ones you allow. For Chrome, Edge, Brave and similar browsers. Not for phones, Safari or Firefox.`}</p>}
+      {connected && blockerBehind.value && (
+        <>
+          <p>{t`Version ${version} is out, and you have ${blockerVersion.value!}. To update, download it, replace the files in your folder with it, then press the reload arrow on the extension's card.`}</p>
+          <a class="button quiet" href="offline-key-blocker.zip" download>{t`Download`}</a>
+        </>
+      )}
       {!connected && !isTouch() && (
         <ol class="steps">
           <li>{tx`${<strong>Download it</strong>}, then double-click the file to unzip it. You get a folder called offline-key-blocker. Keep it: the browser uses it from there.`}

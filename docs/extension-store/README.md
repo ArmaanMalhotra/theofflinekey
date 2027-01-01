@@ -2,7 +2,7 @@
 
 Everything needed to list the [website blocker](../../extension/) in the Chrome Web Store. **It hasn't been submitted.** Publishing needs a developer account, which costs a one-time registration fee.
 
-**The package:** [offline-key-blocker.zip](https://armaanmalhotra.github.io/theofflinekey/offline-key-blocker.zip), built from `extension/` on every deploy. Raise `version` in `extension/manifest.json` before each upload.
+**The package:** [offline-key-blocker.zip](https://armaanmalhotra.github.io/theofflinekey/offline-key-blocker.zip), built from `extension/` on every deploy. Each [release](https://github.com/ArmaanMalhotra/theofflinekey/releases) has the same file.
 
 **Pictures:** [1](1-start.png), [2](2-choose-sites.png) and [3](3-reminder.png) are screenshots at 1280 × 800. The [small tile](tile-440x280.png) is 440 × 280. The store icon is `extension/icons/128.png`.
 
