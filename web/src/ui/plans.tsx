@@ -9,23 +9,25 @@ import { appUrl, blockerStarts, blockerVersion, saveOrShare } from "../platform/
 import { app, isTouch, now, profile, say, update } from "../store";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
+import { locale, t } from "../core/words";
+import { tx } from "./tx";
 
 // 4 January 2026 was a Sunday.
-const dayName = (day: number) => new Date(2026, 0, 4 + day).toLocaleDateString(undefined, { weekday: "short" });
+const dayName = (day: number) => new Date(2026, 0, 4 + day).toLocaleDateString(locale(), { weekday: "short" });
 const weekOrder = [1, 2, 3, 4, 5, 6, 0];
-const timeText = (date: Date) => date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const timeText = (date: Date) => date.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
 
 /** "today 16:00", "Mon 16:00" */
 export function whenText(at: Date, from: number): string {
   const today = new Date(from).toDateString() === at.toDateString();
-  return `${today ? "today" : dayName(at.getDay())} ${timeText(at)}`;
+  return `${today ? t`today` : dayName(at.getDay())} ${timeText(at)}`;
 }
 
 function daysText(days: number[]): string {
   const key = [...days].sort().join("");
-  if (key === "0123456") return "Every day";
-  if (key === "12345") return "Weekdays";
-  if (key === "06") return "Weekends";
+  if (key === "0123456") return t`Every day`;
+  if (key === "12345") return t`Weekdays`;
+  if (key === "06") return t`Weekends`;
   return weekOrder.filter((d) => days.includes(d)).map((d) => dayName(d)).join(", ");
 }
 
@@ -50,50 +52,50 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
   const clash = (plan: Plan) => {
     const other = overlaps(app.value, plan);
     const name = other && profiles.find((p) => p.id === other.profileId)?.name;
-    return name ? <p class="notice">This runs into {name} at {timeText(nextStart(other, now.value))}. Whichever starts first runs, and the other is skipped.</p> : null;
+    return name ? <p class="notice">{t`This runs into ${name} at ${timeText(nextStart(other, now.value))}. Whichever starts first runs, and the other is skipped.`}</p> : null;
   };
   const setPlanAuto = (plan: Plan, on: boolean) =>
     update((state) => ({ ...state, plans: state.plans.map((p) => (p.id === plan.id ? { ...p, auto: on, answeredAt: Date.now() } : p)) }));
   const remove = (plan: Plan) => {
     update((state) => ({ ...state, plans: state.plans.filter((p) => p.id !== plan.id) }));
-    say("Removed here. If it's in your calendar, delete it there too.");
+    say(t`Removed here. If it's in your calendar, delete it there too.`);
     if (plans.length === 1) setAdding(true);
   };
 
   if (made) {
     const chosen = profiles.find((p) => p.id === made.profileId)!;
-    const when = `${chosen.name}, ${daysText(made.days).toLowerCase()} at ${timeText(nextStart(made, now.value))}.`;
+    const when = t`${chosen.name}, ${daysText(made.days).toLowerCase()} at ${timeText(nextStart(made, now.value))}.`;
     if (startsItself(made, chosen) && blockerStarts.value) {
       return (
-        <Dialog key="made" title="Planned" onClose={onClose}>
-          <p>{when} Its websites are blocked on time in this browser, even with this page closed. Open this page during it to count it in Insights, or to end it early.</p>
-          <button class="button" onClick={onClose}>Done</button>
+        <Dialog key="made" title={t`Planned`} onClose={onClose}>
+          <p>{when} {t`Its websites are blocked on time in this browser, even with this page closed. Open this page during it to count it in Insights, or to end it early.`}</p>
+          <button class="button" onClick={onClose}>{t`Done`}</button>
           <details>
-            <summary>Get a calendar reminder too</summary>
+            <summary>{t`Get a calendar reminder too`}</summary>
             <CalendarButtons plan={made} chosen={chosen} />
           </details>
         </Dialog>
       );
     }
     return (
-      <Dialog key="made" title="Get reminded" onClose={onClose}>
-        <p>{when} A web page can't wake your phone, so let your calendar do it. The reminder has a link that opens straight to Start.</p>
+      <Dialog key="made" title={t`Get reminded`} onClose={onClose}>
+        <p>{when} {t`A web page can't wake your phone, so let your calendar do it. The reminder has a link that opens straight to Start.`}</p>
         <CalendarButtons plan={made} chosen={chosen} />
-        <button class="button quiet" onClick={onClose}>Done</button>
+        <button class="button quiet" onClick={onClose}>{t`Done`}</button>
       </Dialog>
     );
   }
   if (adding) {
     return (
-      <Dialog key="add" title="Plan a time" onClose={onClose}>
+      <Dialog key="add" title={t`Plan a time`} onClose={onClose}>
         <form class="form" onSubmit={add}>
-          <label>Profile
+          <label>{t`Profile`}
             <select value={profileId} onChange={(e) => setProfileId(e.currentTarget.value)}>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.minutes === null ? "no timer" : duration(totalMinutes(p) * MINUTE)})</option>)}
+              {profiles.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.minutes === null ? t`no timer` : duration(totalMinutes(p) * MINUTE)})</option>)}
             </select>
           </label>
           <fieldset>
-            <legend>Days</legend>
+            <legend>{t`Days`}</legend>
             <div class="days-pick">
               {weekOrder.map((d) => (
                 <button type="button" key={d} class={days.includes(d) ? "on" : ""} aria-pressed={days.includes(d)}
@@ -101,44 +103,44 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
               ))}
             </div>
           </fieldset>
-          <label>Time<input type="time" required value={time} onInput={(e) => setTime(e.currentTarget.value.slice(0, 5))} /></label>
+          <label>{t`Time`}<input type="time" required value={time} onInput={(e) => setTime(e.currentTarget.value.slice(0, 5))} /></label>
           {timed && (
             <div>
-              <label class="switch"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />Start by itself</label>
+              <label class="switch"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />{t`Start by itself`}</label>
               <p class="muted"><AutoNote /></p>
               {auto && days.length > 0 && time && clash({ id: "", profileId, days, time, auto, answeredAt: 0 })}
             </div>
           )}
-          <button class="button" disabled={!days.length || !time}>Save</button>
+          <button class="button" disabled={!days.length || !time}>{t`Save`}</button>
         </form>
       </Dialog>
     );
   }
   return (
-    <Dialog key="list" title="Planned times" onClose={onClose}>
+    <Dialog key="list" title={t`Planned times`} onClose={onClose}>
       <ul class="list">
         {plans.map((plan) => {
           const chosen = profiles.find((p) => p.id === plan.profileId);
-          const name = chosen?.name ?? "Deleted profile";
+          const name = chosen?.name ?? t`Deleted profile`;
           return (
             <li key={plan.id}>
               <Icon name={chosen?.icon ?? "calendar"} />
               <span><strong>{name}</strong><small>{daysText(plan.days)}, {timeText(nextStart(plan, now.value))}</small>
-                {chosen && chosen.minutes !== null && <label class="switch"><input type="checkbox" checked={plan.auto} onChange={(e) => setPlanAuto(plan, e.currentTarget.checked)} />Start by itself</label>}
+                {chosen && chosen.minutes !== null && <label class="switch"><input type="checkbox" checked={plan.auto} onChange={(e) => setPlanAuto(plan, e.currentTarget.checked)} />{t`Start by itself`}</label>}
               </span>
-              {chosen && <button class="round" onClick={() => setMade(plan)} aria-label={`Add ${name} to a calendar`}><Icon name="calendar" size={20} /></button>}
-              <button class="round" onClick={() => remove(plan)} aria-label={`Remove ${name}, ${daysText(plan.days)}`}><Icon name="trash" size={20} /></button>
+              {chosen && <button class="round" onClick={() => setMade(plan)} aria-label={t`Add ${name} to a calendar`}><Icon name="calendar" size={20} /></button>}
+              <button class="round" onClick={() => remove(plan)} aria-label={t`Remove ${name}, ${daysText(plan.days)}`}><Icon name="trash" size={20} /></button>
             </li>
           );
         })}
       </ul>
-      <button class="button quiet" onClick={() => setAdding(true)}><Icon name="plus" size={20} />Plan another</button>
+      <button class="button quiet" onClick={() => setAdding(true)}><Icon name="plus" size={20} />{t`Plan another`}</button>
       <Holiday />
     </Dialog>
   );
 }
 
-const dateText = (time: number) => new Date(time).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+const dateText = (time: number) => new Date(time).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 /** "2026-01-12", which is what date boxes use. */
 const dateValue = (time: number) => {
   const d = new Date(time);
@@ -154,8 +156,8 @@ function Holiday() {
   if (pausedUntil > now.value) {
     return (
       <div class="notice stack">
-        <p>All plans are paused. They're back on {dateText(pausedUntil)}.</p>
-        <button class="button quiet" onClick={() => pause(Date.now())}>Turn them on now</button>
+        <p>{t`All plans are paused. They're back on ${dateText(pausedUntil)}.`}</p>
+        <button class="button quiet" onClick={() => pause(Date.now())}>{t`Turn them on now`}</button>
       </div>
     );
   }
@@ -163,11 +165,11 @@ function Holiday() {
   const save = (event: Event) => { event.preventDefault(); if (until !== null && until > now.value) pause(until); };
   return (
     <details>
-      <summary>Going away?</summary>
+      <summary>{t`Going away?`}</summary>
       <form class="form" onSubmit={save}>
-        <label>Pause every plan. They're back on<input type="date" required min={tomorrow} value={back} onInput={(e) => setBack(e.currentTarget.value)} /></label>
-        <button class="button quiet">Pause all plans</button>
-        <p class="muted">Reminders you've put in a calendar carry on. Pause those there.</p>
+        <label>{t`Pause every plan. They're back on`}<input type="date" required min={tomorrow} value={back} onInput={(e) => setBack(e.currentTarget.value)} /></label>
+        <button class="button quiet">{t`Pause all plans`}</button>
+        <p class="muted">{t`Reminders you've put in a calendar carry on. Pause those there.`}</p>
       </form>
     </details>
   );
@@ -175,11 +177,11 @@ function Holiday() {
 
 /** What "Start by itself" can really do here. */
 function AutoNote() {
-  if (blockerStarts.value) return <>Its websites are blocked on time, even with this page closed.</>;
-  if (isTouch()) return <>Only while this page is open and on screen. Otherwise, let your calendar remind you.</>;
-  return <>Only while this page is open. {blockerVersion.value
-    ? <><a href="#/blocker">Update your website blocker</a> and it also works with the page closed.</>
-    : <>With the <a href="#/blocker">website blocker</a>, sites are blocked on time even with it closed.</>}</>;
+  if (blockerStarts.value) return <>{t`Its websites are blocked on time, even with this page closed.`}</>;
+  if (isTouch()) return <>{t`Only while this page is open and on screen. Otherwise, let your calendar remind you.`}</>;
+  return <>{t`Only while this page is open.`}{" "}{blockerVersion.value
+    ? <>{tx`${<a href="#/blocker">Update your website blocker</a>} and it also works with the page closed.`}</>
+    : <>{tx`With the ${<a href="#/blocker">website blocker</a>}, sites are blocked on time even with it closed.`}</>}</>;
 }
 
 function CalendarButtons({ plan, chosen }: { plan: Plan; chosen: Profile }) {
@@ -187,8 +189,8 @@ function CalendarButtons({ plan, chosen }: { plan: Plan; chosen: Profile }) {
   const file = () => saveOrShare("offline-key-reminder.ics", new Blob([calendarFile(plan, chosen, appUrl(), Date.now())], { type: "text/calendar" }));
   return (
     <div class="stack">
-      <button class="button" onClick={() => void file()}>Apple, Outlook or other calendar</button>
-      <a class="button" target="_blank" rel="noopener" href={googleCalendarLink(plan, chosen, appUrl(), Date.now(), zone)}>Google Calendar</a>
+      <button class="button" onClick={() => void file()}>{t`Apple, Outlook or other calendar`}</button>
+      <a class="button" target="_blank" rel="noopener" href={googleCalendarLink(plan, chosen, appUrl(), Date.now(), zone)}>{t`Google Calendar`}</a>
     </div>
   );
 }
@@ -205,13 +207,13 @@ export function PlanPrompt() {
   };
   const start = () => {
     close();
-    if (!launch(chosen)) say(`${chosen.name} has no timer and no key to end it. Set one first.`, "bad");
+    if (!launch(chosen)) say(t`${chosen.name} has no timer and no key to end it. Set one first.`, "bad");
   };
   return (
-    <Dialog title={`Time for ${chosen.name}`} onClose={close}>
-      <p>{chosen.message || "Ready when you are."}{chosen.minutes !== null && ` ${duration(totalMinutes(chosen) * MINUTE)}.`}</p>
-      <button class="button start" onClick={start}>Start {chosen.name}</button>
-      <button class="button quiet" onClick={close}>Not now</button>
+    <Dialog title={t`Time for ${chosen.name}`} onClose={close}>
+      <p>{chosen.message || t`Ready when you are.`}{chosen.minutes !== null && ` ${duration(totalMinutes(chosen) * MINUTE)}.`}</p>
+      <button class="button start" onClick={start}>{t`Start ${chosen.name}`}</button>
+      <button class="button quiet" onClick={close}>{t`Not now`}</button>
     </Dialog>
   );
 }

@@ -6,13 +6,14 @@ import { app, update } from "../store";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 import { ProfileEditor } from "./profile-editor";
+import { t } from "../core/words";
 
-const locks = { easy: "end any time", wait: "wait to end early", key: "needs your key" };
+const locks = () => ({ easy: t`end any time`, wait: t`wait to end early`, key: t`needs your key` });
 
 function summary(p: Profile): string {
   const rounds = possibleRounds(p.rounds, p.minutes);
-  const length = p.minutes === null ? "No timer" : rounds > 1 ? `${rounds} × ${p.minutes} min` : duration(p.minutes * MINUTE);
-  return `${length}, ${locks[p.lock]}`;
+  const length = p.minutes === null ? t`No timer` : rounds > 1 ? t`${rounds} × ${p.minutes} min` : duration(p.minutes * MINUTE);
+  return `${length}, ${locks()[p.lock]}`;
 }
 
 export function ProfilePicker({ onClose }: { onClose: () => void }) {
@@ -24,7 +25,7 @@ export function ProfilePicker({ onClose }: { onClose: () => void }) {
   };
   if (editing) return <ProfileEditor key="editor" profile={editing === "new" ? null : editing} onClose={onClose} />;
   return (
-    <Dialog key="list" title="Profiles" onClose={onClose}>
+    <Dialog key="list" title={t`Profiles`} onClose={onClose}>
       <ul class="list picker">
         {profiles.map((p) => (
           <li key={p.id}>
@@ -32,11 +33,11 @@ export function ProfilePicker({ onClose }: { onClose: () => void }) {
               <Icon name={p.icon} /><span><strong>{p.name}</strong><small>{summary(p)}</small></span>
               {p.id === selectedProfileId && <Icon name="check" size={20} />}
             </button>
-            <button class="round" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}><Icon name="edit" size={20} /></button>
+            <button class="round" aria-label={t`Edit ${p.name}`} onClick={() => setEditing(p)}><Icon name="edit" size={20} /></button>
           </li>
         ))}
       </ul>
-      <button class="button quiet" onClick={() => setEditing("new")}><Icon name="plus" size={20} />New profile</button>
+      <button class="button quiet" onClick={() => setEditing("new")}><Icon name="plus" size={20} />{t`New profile`}</button>
     </Dialog>
   );
 }

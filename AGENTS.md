@@ -13,6 +13,7 @@ extension and an iOS app forked from [Foqos](https://github.com/foqos-community/
 - `extension/` reads that same saved state. It also works out sessions that start by themselves, the same way as `startPlanned` in `plans.ts`. If you change the shape of sessions or plans, update `extension/rules.js`; `web/tests/extension.test.ts` checks the two agree.
 - Never claim the web page blocks apps. Never send anything off the device.
 - If the saved data gains or changes a field, raise `dataFormat` in `web/src/core/storage.ts`. Tabs with a lower number then stop writing and reload. `web/e2e/versions.spec.ts` opens real past releases beside the current one.
+- Every sentence people see goes in t`…` or tx`…`, whole, with its translation in each file of `web/src/words/`. `npm test` fails if one is missing. See [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - New pages, dialogs and steps go in `web/e2e/access.spec.ts`, the accessibility scan.
 - Before pushing: `npm test && npm run build && npm run e2e`. Merging to `main` deploys.
 

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { Icon } from "./icons";
+import { t } from "../core/words";
 
 export function Dialog({ title, onClose, children, wide }: {
   title: string; onClose: () => void; children: ComponentChildren; wide?: boolean;
@@ -18,7 +19,7 @@ export function Dialog({ title, onClose, children, wide }: {
       <div class="dialog-body">
         <header>
           <h2>{title}</h2>
-          <button class="round" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <button class="round" onClick={onClose} aria-label={t`Close`}><Icon name="close" /></button>
         </header>
         {children}
       </div>

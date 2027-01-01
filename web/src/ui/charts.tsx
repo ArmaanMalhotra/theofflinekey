@@ -1,9 +1,10 @@
 import { duration } from "../core/format";
 import { MINUTE } from "../core/session";
 import type { DayTotal } from "../core/stats";
+import { locale, t } from "../core/words";
 
-const dayName = (d: Date) => d.toLocaleDateString(undefined, { weekday: "short" });
-const longDate = (d: Date) => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+const dayName = (d: Date) => d.toLocaleDateString(locale(), { weekday: "short" });
+const longDate = (d: Date) => d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 
 /** A round axis top: 30 or 60 minutes, or whole hours. */
 function axisTop(ms: number): number {
@@ -22,7 +23,7 @@ export function WeekChart({ days, goalMs, title }: { days: DayTotal[]; goalMs: n
       <div class="week">
         <div class="axis" aria-hidden="true"><span>{duration(top)}</span><span>{duration(top / 2)}</span><span>0</span></div>
         <div class="plot">
-          <i class="goal" style={{ bottom: `${(goalMs / top) * 100}%` }}><span>Goal {duration(goalMs)}</span></i>
+          <i class="goal" style={{ bottom: `${(goalMs / top) * 100}%` }}><span>{t`Goal ${duration(goalMs)}`}</span></i>
           <ul>
             {days.map((d) => (
               <li key={d.key} tabIndex={0} aria-label={`${longDate(d.date)}: ${duration(d.ms)}`}>
@@ -35,9 +36,9 @@ export function WeekChart({ days, goalMs, title }: { days: DayTotal[]; goalMs: n
         <div class="days" aria-hidden="true">{days.map((d) => <span key={d.key}>{dayName(d.date)}</span>)}</div>
       </div>
       <details>
-        <summary>Show as a table</summary>
+        <summary>{t`Show as a table`}</summary>
         <table>
-          <thead><tr><th>Day</th><th>Focus time</th></tr></thead>
+          <thead><tr><th>{t`Day`}</th><th>{t`Focus time`}</th></tr></thead>
           <tbody>{days.map((d) => <tr key={d.key}><td>{longDate(d.date)}</td><td>{duration(d.ms)}</td></tr>)}</tbody>
         </table>
       </details>
@@ -58,12 +59,12 @@ export function HeatMap({ days, goalMs }: { days: DayTotal[]; goalMs: number }) 
   const active = days.filter((d) => d.ms >= MINUTE).length;
   return (
     <figure class="chart">
-      <figcaption>Last 12 weeks</figcaption>
-      <div class="heat" role="img" aria-label={`Calendar of the last 12 weeks. You focused on ${active} of ${days.length} days.`}>
+      <figcaption>{t`Last 12 weeks`}</figcaption>
+      <div class="heat" role="img" aria-label={t`Calendar of the last 12 weeks. You focused on ${active} of ${days.length} days.`}>
         {Array.from({ length: lead }, (_, i) => <i key={`x${i}`} class="empty" />)}
-        {days.map((d) => <i key={d.key} class={`l${level(d.ms, goalMs)}`}><span class="tip">{d.date.toLocaleDateString(undefined, { day: "numeric", month: "short" })}: {duration(d.ms)}</span></i>)}
+        {days.map((d) => <i key={d.key} class={`l${level(d.ms, goalMs)}`}><span class="tip">{d.date.toLocaleDateString(locale(), { day: "numeric", month: "short" })}: {duration(d.ms)}</span></i>)}
       </div>
-      <div class="heat-key" aria-hidden="true">Less<i class="l0" /><i class="l1" /><i class="l2" /><i class="l3" /><i class="l4" />More</div>
+      <div class="heat-key" aria-hidden="true">{t`Less`}<i class="l0" /><i class="l1" /><i class="l2" /><i class="l3" /><i class="l4" />{t`More`}</div>
     </figure>
   );
 }

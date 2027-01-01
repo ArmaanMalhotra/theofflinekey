@@ -1,5 +1,6 @@
 import qrcode from "qrcode-generator";
 import { formatCode } from "../core/keys";
+import { t } from "../core/words";
 
 function modules(text: string): boolean[][] {
   const qr = qrcode(0, "M");
@@ -40,7 +41,7 @@ export async function keyPicture(link: string, code: string, name: string): Prom
   ctx.font = "44px ui-monospace, monospace";
   ctx.fillText(formatCode(code), 500, 1095, 900);
   ctx.font = "32px system-ui, sans-serif";
-  ctx.fillText("The Offline Key. Keep this away from your phone.", 500, 1170, 900);
+  ctx.fillText(t`The Offline Key. Keep this away from your phone.`, 500, 1170, 900);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no picture"))), "image/png"));
 }
 
@@ -49,14 +50,14 @@ export function KeySheet({ link, code, name }: { link: string; code: string; nam
   return (
     <section class="key-sheet">
       <h1>{name}</h1>
-      <p>Four copies of the same key. Cut them out and leave them somewhere you have to walk to.</p>
+      <p>{t`Four copies of the same key. Cut them out and leave them somewhere you have to walk to.`}</p>
       <div class="cards">
         {[0, 1, 2, 3].map((i) => (
           <div class="key-card" key={i}>
-            <Qr text={link} label="Key" />
+            <Qr text={link} label={t`Key`} />
             <strong>{name}</strong>
             <code>{formatCode(code)}</code>
-            <small>Point a phone camera here to start or end a session.</small>
+            <small>{t`Point a phone camera here to start or end a session.`}</small>
           </div>
         ))}
       </div>

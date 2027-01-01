@@ -28,8 +28,22 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** Fetches the app alongside the small script that picks the language, not after it. */
+function preloadApp(): Plugin {
+  return {
+    name: "preload-app",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler: (_, { bundle }) => Object.values(bundle ?? {})
+        .filter((file) => file.type === "chunk" && file.facadeModuleId?.endsWith("/src/main.tsx"))
+        .map((file) => ({ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: `./${file.fileName}` }, injectTo: "head" as const })),
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
-  plugins: [preact(), serviceWorker()],
+  plugins: [preact(), preloadApp(), serviceWorker()],
   build: { target: "es2022", assetsInlineLimit: 0 },
 });

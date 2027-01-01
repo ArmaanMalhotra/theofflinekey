@@ -1,6 +1,7 @@
 # Contributing to The Offline Key
 
-For setup help or troubleshooting, start with [SUPPORT.md](SUPPORT.md).
+For setup help or troubleshooting, start with [SUPPORT.md](SUPPORT.md). To correct or add a language, see
+[docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 ## Before opening an issue or pull request
 

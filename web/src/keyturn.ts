@@ -2,6 +2,7 @@ import { signal } from "@preact/signals";
 import { keyHashes } from "./core/keys";
 import { stopWithKey } from "./core/session";
 import { app, begin, profile, say, update } from "./store";
+import { t } from "./core/words";
 
 /** A key that was opened as a link but isn't saved on this device yet. */
 export const newKey = signal<{ raw: string } | null>(null);
@@ -29,7 +30,7 @@ export async function turnKey(raw: string): Promise<Turn> {
 
 /** "Cereal box (Kitchen) or Paper key" */
 export const keyNames = () =>
-  app.value.keys.map((k) => (k.place ? `${k.name} (${k.place})` : k.name)).join(" or ") || "a key you add beforehand";
+  app.value.keys.map((k) => (k.place ? `${k.name} (${k.place})` : k.name)).join(` ${t`or`} `) || t`a key you add beforehand`;
 
 /** Handles a key opened as a link, then takes the code out of the address bar and history. */
 export async function handleKeyLink() {
@@ -38,8 +39,8 @@ export async function handleKeyLink() {
   history.replaceState(null, "", location.pathname + location.search);
   const running = app.value.session !== null;
   const turn = await turnKey(raw);
-  if (turn === "ended") say("Unlocked with your key.", "good");
-  if (turn === "started") say("Session started. Use the same key to end it.", "good");
-  if (turn === "unknown" && running) say(`That's not one of your keys. This session opens with ${keyNames()}.`, "bad");
+  if (turn === "ended") say(t`Unlocked with your key.`, "good");
+  if (turn === "started") say(t`Session started. Use the same key to end it.`, "good");
+  if (turn === "unknown" && running) say(t`That's not one of your keys. This session opens with ${keyNames()}.`, "bad");
   if (turn === "unknown" && !running) newKey.value = { raw };
 }
