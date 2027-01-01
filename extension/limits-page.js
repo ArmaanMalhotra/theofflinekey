@@ -1,4 +1,5 @@
 import { originOf, reached, readLimit, readLimits, toDomain, usageToday, usedText } from "./limits.js";
+import { keepTranslated, t } from "./words.js";
 
 const byId = (id) => document.getElementById(id);
 const load = async () => {
@@ -14,12 +15,12 @@ async function show() {
     const allowed = await chrome.permissions.contains({ origins: [originOf(limit.site)] });
     const row = document.createElement("li");
     const text = document.createElement("span");
-    text.append(element("strong", limit.site), element("small", !allowed ? "Not counting: it needs access to this website."
-      : `${usedText(limit, usage)}${reached(limit, usage) ? ". Blocked until midnight" : " today"}`));
+    text.append(element("strong", limit.site), element("small", !allowed ? t`Not counting: it needs access to this website.`
+      : reached(limit, usage) ? t`${usedText(limit, usage)}. Blocked until midnight` : t`${usedText(limit, usage)} today`));
     row.append(text);
-    if (!allowed) row.append(element("button", "Allow", { className: "small", onclick: () => void chrome.permissions.request({ origins: [originOf(limit.site)] }).then(show) }));
-    const remove = element("button", "Remove", { className: "small", onclick: async () => save((await load()).limits.filter((l) => l.site !== limit.site)) });
-    remove.setAttribute("aria-label", `Remove the limit on ${limit.site}`);
+    if (!allowed) row.append(element("button", t`Allow`, { className: "small", onclick: () => void chrome.permissions.request({ origins: [originOf(limit.site)] }).then(show) }));
+    const remove = element("button", t`Remove`, { className: "small", onclick: async () => save((await load()).limits.filter((l) => l.site !== limit.site)) });
+    remove.setAttribute("aria-label", t`Remove the limit on ${limit.site}`);
     row.append(remove);
     return row;
   }));
@@ -32,16 +33,16 @@ byId("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const site = toDomain(byId("site").value);
   const limit = readLimit({ site, minutes: byId("minutes").value, opens: byId("opens").value });
-  if (!site) return problem("Type a website, like youtube.com.");
-  if (!limit) return problem("Set minutes, times or both, in whole numbers.");
+  if (!site) return problem(t`Type a website, like youtube.com.`);
+  if (!limit) return problem(t`Set minutes, times or both, in whole numbers.`);
   problem("");
   // Browsers only show this question straight after a click, so nothing else comes first.
   const allowed = await chrome.permissions.request({ origins: [originOf(site)] }).catch(() => false);
-  if (!allowed) return problem(`Without access to ${site}, its minutes can't be counted. Nothing else is read.`);
+  if (!allowed) return problem(t`Without access to ${site}, its minutes can't be counted. Nothing else is read.`);
   await save([...(await load()).limits.filter((l) => l.site !== site), limit]);
   byId("site").value = "";
   void show();
 });
 chrome.storage.onChanged.addListener(() => { document.activeElement?.closest?.("#list") && document.activeElement.blur(); void show(); });
 setInterval(() => void show(), 10_000);
-void show();
+await keepTranslated(() => void show());

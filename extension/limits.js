@@ -1,5 +1,6 @@
 // Daily limits for a website: pure decisions, shared by the background worker, the pages and the tests.
 import { appUrl, isOn } from "./rules.js";
+import { t } from "./words.js";
 
 const minute = 60_000;
 /** How often time is added up while a limited site is in front. Browsers don't run alarms more often. */
@@ -88,15 +89,15 @@ export function limitRules(limits, usage, tabs, blockedPage) {
   });
 }
 
-const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
-export function limitText(limit, why) {
-  return why === "time" ? `You've had your ${limit.minutes} ${limit.minutes === 1 ? "minute" : "minutes"} on ${limit.site} today.`
-    : `You've opened ${limit.site} ${times(limit.opens)} today, which is your limit.`;
+export function limitText({ site, minutes, opens }, why) {
+  if (why === "time") return minutes === 1 ? t`You've had your 1 minute on ${site} today.` : t`You've had your ${minutes} minutes on ${site} today.`;
+  return opens === 1 ? t`You've opened ${site} once today, which is your limit.`
+    : opens === 2 ? t`You've opened ${site} twice today, which is your limit.` : t`You've opened ${site} ${opens} times today, which is your limit.`;
 }
 export function usedText(limit, usage) {
   const used = usedOn(usage, limit.site);
   return [
-    limit.minutes && `${Math.min(limit.minutes, Math.floor(used.ms / minute))} of ${limit.minutes} min`,
-    limit.opens && `opened ${used.opens} of ${limit.opens} times`,
+    limit.minutes && t`${Math.min(limit.minutes, Math.floor(used.ms / minute))} of ${limit.minutes} min`,
+    limit.opens && t`opened ${used.opens} of ${limit.opens} times`,
   ].filter(Boolean).join(", ");
 }

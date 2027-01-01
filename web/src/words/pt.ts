@@ -8,7 +8,7 @@ export default {
   "30 seconds the first time you ask, longer each time after.":
     "30 segundos na primeira vez que você pedir, e mais a cada vez.",
   "<0>Choose Load unpacked</0> and pick the folder. A welcome page opens, and this one says “Connected”.":
-    "<0>Escolha “Carregar sem compactação”</0> (Load unpacked) e selecione a pasta. Uma página de boas-vindas se abre, e aqui aparece “Conectado”.",
+    "<0>Escolha “Carregar sem compactação”</0> e selecione a pasta. Uma página de boas-vindas se abre, e aqui aparece “Conectado”.",
   "<0>Download it</0>, then double-click the file to unzip it. You get a folder called offline-key-blocker. Keep it: the browser uses it from there.":
     "<0>Baixe a extensão</0> e clique duas vezes no arquivo para descompactar. Você terá uma pasta chamada offline-key-blocker. Não apague: o navegador usa a extensão a partir dela.",
   "<0>Open the extensions page.</0> Paste {1} into a new tab. Turn on <2>Developer mode</2>, at the top right in Chrome.":
@@ -341,7 +341,7 @@ export default {
   "Point the camera at your key.": "Aponte a câmera para a sua chave.",
   "Point the camera at {0}.": "Aponte a câmera para {0}.",
   "Press the key in your browser's toolbar and choose Daily limits. Set how many minutes or times a day you want a website, and after that it's blocked until midnight, with or without a session.":
-    "Clique na chave na barra de ferramentas do navegador e escolha “Daily limits” (limites diários). Defina quantos minutos ou vezes por dia você quer um site; depois disso ele fica bloqueado até a meia-noite, com ou sem sessão.",
+    "Clique na chave na barra de ferramentas do navegador e escolha Limites diários. Defina quantos minutos ou vezes por dia você quer um site; depois disso ele fica bloqueado até a meia-noite, com ou sem sessão.",
   "Print": "Imprimir",
   "Print a key card": "Imprimir um cartão-chave",
   "Print your key": "Imprima sua chave",
@@ -468,8 +468,6 @@ export default {
   "The barcode on a book or cereal box, or any QR code. Ready in seconds.":
     "O código de barras de um livro ou caixa de cereal, ou qualquer QR code. Pronto em segundos.",
   "The camera is blocked": "A câmera está bloqueada",
-  "The extension's own pages are in English for now.":
-    "Por enquanto, as páginas da própria extensão estão em inglês.",
   "The link as a QR code": "O link como QR code",
   "The timer will still end this session.": "O timer ainda vai encerrar esta sessão.",
   "There's no server in between, so you won't see whether they joined or stopped.":

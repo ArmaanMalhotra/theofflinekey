@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>Not right now</title>
+  <title data-t>Not right now</title>
   <link rel="stylesheet" href="pages.css">
 </head>
 <body class="blocked">
@@ -11,14 +11,14 @@
   <img src="icons/128.png" width="88" height="88" alt="">
   <h1 id="title"></h1>
   <p id="text"></p>
-  <a id="back" class="button" hidden>Go to the site</a>
-  <a id="open" class="button quiet">Open The Offline Key</a>
-  <a id="limits" class="link" href="limits.html" hidden>See your limits</a>
+  <a id="back" class="button" hidden data-t>Go to the site</a>
+  <a id="open" class="button quiet" data-t>Open The Offline Key</a>
+  <a id="limits" class="link" href="limits.html" hidden data-t>See your limits</a>
   <details id="open-site" hidden>
-    <summary>I need a site for a moment</summary>
+    <summary data-t>I need a site for a moment</summary>
     <form id="open-form">
-      <label id="site-row">Website <select id="site"></select></label>
-      <label>What for? <input id="reason" minlength="3" maxlength="140" required autocomplete="off"></label>
+      <label id="site-row"><span data-t>Website</span> <select id="site"></select></label>
+      <label><span data-t>What for?</span> <input id="reason" minlength="3" maxlength="140" required autocomplete="off"></label>
       <button id="open-button" class="button quiet"></button>
     </form>
   </details>
