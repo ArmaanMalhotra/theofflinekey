@@ -171,6 +171,16 @@ test("opens a site for five minutes when asked, from the reminder page or the to
     const page = await context.newPage();
     const address = `${site}watch?v=1&t=2#part`;
     await expect.poll(async () => { await page.goto(address).catch(() => {}); return page.url(); }).toContain("blocked.html#http://fun.localhost");
+    // What the page shows can be changed on the page, and is remembered.
+    await page.getByLabel("This page shows").selectOption("time");
+    await expect(page.getByRole("timer")).toHaveText(/^2[45]:\d\d$/);
+    await scan(page, "reminder with the time left");
+    await page.getByLabel("This page shows").selectOption("breath");
+    await expect(page.getByText("Breathe in slowly")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Breathe in slowly")).toBeVisible();
+    await expect(page.getByRole("timer")).toBeHidden();
+    await scan(page, "reminder with a slow breath");
     await page.getByText("I need a site for a moment").click();
     await scan(page, "reminder page");
     await page.getByLabel("What for?").fill("Lecture notes");

@@ -16,6 +16,8 @@ A planned time set to start by itself is blocked on time even if the app's page 
 
 A blocked site can be opened for five minutes with a reason, three times a session, unless the session is locked with a key. The reasons stay on the device until the next session starts.
 
+**The reminder page** shows your message and, if you like, the time left or a slow breath. Choose at the bottom of the page itself.
+
 **Daily limits:** so many minutes or visits a day for a website, with or without a session. Each limit asks for access to that one website. A page counts while it's in front. Counts are kept for today only.
 
 It makes no network requests. `rules.js` and `limits.js` hold every decision and are unit-tested from `web/tests`; `web/e2e/extension.spec.ts` runs the real extension in Chromium.

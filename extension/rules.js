@@ -165,6 +165,9 @@ export function breakEndsAt(session, now) {
   return session.focus.find((s) => s.start > now)?.start ?? null;
 }
 
+/** When the focus time happening now ends, or null if only the person can end it. */
+export const focusEndsAt = (session, now) => (session?.timed ? session.focus.find((s) => now >= s.start && now < s.end)?.end ?? null : null);
+
 const openNow = (session, now) => session.opened.filter((o) => now < o.until).map((o) => o.site);
 
 export function isBlockedUrl(session, url, now) {
