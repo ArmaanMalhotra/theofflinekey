@@ -89,6 +89,13 @@ export function limitRules(limits, usage, tabs, blockedPage) {
   });
 }
 
+/** 24:59, or 1:04:59 past an hour. Rounds up, like the app. */
+export function clock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60);
+  return `${h ? `${h}:${two(m)}` : m}:${two(total % 60)}`;
+}
+
 export function limitText({ site, minutes, opens }, why) {
   if (why === "time") return minutes === 1 ? t`You've had your 1 minute on ${site} today.` : t`You've had your ${minutes} minutes on ${site} today.`;
   return opens === 1 ? t`You've opened ${site} once today, which is your limit.`

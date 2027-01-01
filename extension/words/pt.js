@@ -3,6 +3,7 @@
 export default {
   "A page counts while it's the one in front, even if you've walked away. Limits cover this browser only, and you can always change them here.":
     "Uma página conta enquanto está na frente, mesmo que você tenha se afastado. Os limites valem só neste navegador, e você pode mudar tudo aqui quando quiser.",
+  "A slow breath": "Uma respiração lenta",
   "Allow": "Permitir",
   "Allow on all websites": "Permitir em todos os sites",
   "Allow on {0}": "Permitir em {0}",
@@ -11,11 +12,13 @@ export default {
   "Blocking until {0}": "Bloqueando até {0}",
   "Blocking works already. With access, it also covers tabs you have open, and shows a reminder instead of the browser's error page.":
     "O bloqueio já funciona. Com acesso, a extensão também cobre as abas abertas e mostra um lembrete em vez da página de erro do navegador.",
+  "Breathe in slowly. Breathe out slower.": "Inspire devagar. Expire mais devagar ainda.",
   "Daily limits": "Limites diários",
   "Daily limits: The Offline Key": "Limites diários: The Offline Key",
   "Go to the site": "Ir para o site",
   "I need a site for a moment": "Preciso de um site por um momento",
   "It opens again at midnight.": "Ele abre de novo à meia-noite.",
+  "Just the message": "Só a mensagem",
   "Make blocking clearer": "Deixe o bloqueio mais claro",
   "Minutes a day": "Minutos por dia",
   "Not counting: it needs access to this website.":
@@ -38,6 +41,7 @@ export default {
     "Inicie uma sessão no The Offline Key e os sites dela são bloqueados aqui.",
   "That's it for today": "Por hoje é só",
   "The Offline Key: website blocker": "The Offline Key: bloqueador de sites",
+  "The time left": "O tempo restante",
   "The website blocker is on": "O bloqueador de sites está ativado",
   "This extension never reads what's on a page, and asks only for the 1 website on your lists.":
     "Esta extensão nunca lê o conteúdo de uma página e pede acesso só ao site das suas listas.",
@@ -45,6 +49,7 @@ export default {
     "Esta extensão nunca lê o conteúdo de uma página e pede acesso só aos {0} sites das suas listas.",
   "This extension never reads what's on a page.":
     "Esta extensão nunca lê o conteúdo de uma página.",
+  "This page shows": "Esta página mostra",
   "This session is locked with a key, so sites stay blocked until your key ends it or the timer does.":
     "Esta sessão está trancada com uma chave, então os sites ficam bloqueados até a chave ou o timer encerrar.",
   "This site is open for a few minutes.": "Este site está aberto por alguns minutos.",
@@ -88,6 +93,7 @@ export default {
     "Sua sessão “{0}” está em andamento. Quando terminar, esta aba estará como você deixou.",
   "any": "sem limite",
   "opened {0} of {1} times": "aberto {0} de {1} vezes",
+  "until it opens again": "até abrir de novo",
   "{0} (open until {1})": "{0} (aberto até {1})",
   "{0} has no websites on its list. Edit the profile to add some.":
     "A lista de “{0}” não tem sites. Edite o perfil para adicionar alguns.",

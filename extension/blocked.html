@@ -11,6 +11,8 @@
   <img src="icons/128.png" width="88" height="88" alt="">
   <h1 id="title"></h1>
   <p id="text"></p>
+  <p id="countdown" hidden><strong id="clock" role="timer"></strong> <span data-t>until it opens again</span></p>
+  <p id="breath" hidden><i aria-hidden="true"></i><span data-t>Breathe in slowly. Breathe out slower.</span></p>
   <a id="back" class="button" hidden data-t>Go to the site</a>
   <a id="open" class="button quiet" data-t>Open The Offline Key</a>
   <a id="limits" class="link" href="limits.html" hidden data-t>See your limits</a>
@@ -23,6 +25,13 @@
     </form>
   </details>
   <p id="open-note" class="note" hidden></p>
+  <label id="look-row" class="look" hidden><span data-t>This page shows</span>
+    <select id="look">
+      <option value="message" data-t>Just the message</option>
+      <option value="time" data-t>The time left</option>
+      <option value="breath" data-t>A slow breath</option>
+    </select>
+  </label>
 </main>
   <script type="module" src="pages.js"></script>
 </body>

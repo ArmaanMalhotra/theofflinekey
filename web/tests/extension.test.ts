@@ -190,3 +190,16 @@ describe("sessions planned to start by themselves", () => {
     expect(rules.opensLeft(rules.current({ ...stored(joined), opened }, four + 2 * min))).toBe(2);
   });
 });
+
+describe("the time left on the reminder page", () => {
+  const session = (patch = {}) => rules.readSession({ id: "a", profileName: "Study", startedAt: 0, minutes: 25, rounds: 2, breakAllowanceMs: 5 * 60_000, breaks: [], currentBreak: null, sites: ["x.com"], ...patch });
+  it("counts to the next break, which is when sites open", () => {
+    expect(rules.focusEndsAt(session(), 60_000)).toBe(25 * 60_000);
+    expect(rules.focusEndsAt(session(), 31 * 60_000)).toBe(55 * 60_000);
+  });
+  it("has nothing to count on a break, without a timer or without a session", () => {
+    expect(rules.focusEndsAt(session(), 26 * 60_000)).toBeNull();
+    expect(rules.focusEndsAt(session({ minutes: null, rounds: 1 }), 60_000)).toBeNull();
+    expect(rules.focusEndsAt(null, 0)).toBeNull();
+  });
+});

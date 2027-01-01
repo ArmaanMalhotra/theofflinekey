@@ -1,6 +1,6 @@
-import { limitFor, limitText, originOf, reached, readLimits, usageToday } from "./limits.js";
+import { clock, limitFor, limitText, nextMidnight, originOf, reached, readLimits, usageToday } from "./limits.js";
 import { browserWords, keepTranslated, locale, t } from "./words.js";
-import { appUrl, breakEndsAt, current, isBlocking, isBlockedUrl, minReason, nextPlanned, openLimit, opensLeft, siteAccess, siteOf, usable } from "./rules.js";
+import { appUrl, breakEndsAt, current, focusEndsAt, isBlocking, isBlockedUrl, minReason, nextPlanned, openLimit, opensLeft, siteAccess, siteOf, usable } from "./rules.js";
 
 const byId = (id) => document.getElementById(id);
 const welcome = location.search === "?welcome";
@@ -50,6 +50,7 @@ async function show() {
     byId("text").textContent = `${limit} ${t`It opens again at midnight.`}`;
   }
   if (byId("limits")) byId("limits").hidden = !limit;
+  if (blockedPage) await showLook(limit ? nextMidnight(now) : blocking && !free ? focusEndsAt(session, now) : null, limit !== null || (blocking && !free));
   const back = byId("back");
   if (back) {
     back.hidden = !wanted || (blocking && !free) || limit !== null;
@@ -85,6 +86,20 @@ async function showAccess({ sites, allowOnly }) {
       : t`This extension never reads what's on a page, and asks only for the ${missing.length} websites on your lists.`,
   ].join(" ");
   byId("allow").textContent = all ? t`Allow on all websites` : missing.length === 1 ? t`Allow on ${missing[0]}` : t`Allow on ${missing.length} websites`;
+}
+
+let opensAt = null;
+const tick = () => { if (opensAt !== null) byId("clock").textContent = clock(opensAt - Date.now()); };
+/** What the reminder page shows under its message. Chosen on the page itself. */
+async function showLook(until, blocked) {
+  const { look } = await chrome.storage.local.get("look");
+  const chosen = ["time", "breath"].includes(look) ? look : "message";
+  opensAt = until;
+  tick();
+  byId("countdown").hidden = chosen !== "time" || until === null;
+  byId("breath").hidden = chosen !== "breath" || !blocked;
+  byId("look-row").hidden = !blocked;
+  byId("look").value = chosen;
 }
 
 /** Why a daily limit blocks this address, or null. */
@@ -141,6 +156,10 @@ async function backToApp() {
   await chrome.windows.update(tab.windowId, { focused: true });
 }
 if (welcome) byId("open").addEventListener("click", (event) => { event.preventDefault(); void chrome.tabs.query({ url: `${appUrl}*` }).then(([tab]) => (tab ? backToApp() : open(appUrl, "_blank"))); });
+if (blockedPage) {
+  byId("look").addEventListener("change", (event) => void chrome.storage.local.set({ look: event.target.value }));
+  setInterval(tick, 1000);
+}
 chrome.storage.onChanged.addListener(() => void show());
 setInterval(() => void show(), 5000);
 await keepTranslated(() => void show());
