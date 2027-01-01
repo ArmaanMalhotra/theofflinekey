@@ -28,3 +28,15 @@ form .button { width: 100%; }
 }
 .button.quiet { background: none; color: #f7f3e8; border-color: #8492b0; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.limits { max-width: 560px; }
+.limits ul { width: 100%; }
+.limits li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2c3d63; text-align: left; }
+.limits li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.limits li strong, .limits li small { display: block; }
+.limits li strong { color: #f7f3e8; font-size: 1rem; }
+.limits form { width: 100%; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.small { min-height: 44px; padding: 8px 14px; border: 1px solid #8492b0; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; }
+#problem { color: #ffb4a8; }
+a { color: #fca311; }
+.link { padding: 10px; color: #f7f3e8; text-underline-offset: 4px; }

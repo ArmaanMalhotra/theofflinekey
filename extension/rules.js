@@ -18,6 +18,7 @@ export function readState(json) {
   return {
     session: readSession(state?.session),
     plans: items(state?.plans).flatMap((plan) => readPlan(plan, items(state.profiles).find((p) => p.id === plan.profileId)) ?? []),
+    pausedUntil: Number(state?.pausedUntil) || 0,
     ends: items(state?.history).map((r) => r.endedAt).filter(Number.isFinite).sort((a, b) => b - a).slice(0, 50),
   };
 }
@@ -79,12 +80,12 @@ function startsBetween(plan, from, to) {
  * The session to act on now: the app's own, or one that a plan has started since.
  * The app makes the same planned session, with the same id, when it's next open.
  */
-export function current({ session, plans, ends = [], opened }, now) {
+export function current({ session, plans, ends = [], pausedUntil = 0, opened }, now) {
   const withOpened = (s) => s && { ...s, opened: opened?.id === s.id ? opened.list : [] };
   if (session && now < session.endsAt) return withOpened(session);
   // A time in the future means the clock was wrong then, so it says nothing.
   let busyUntil = Math.max(session?.endsAt ?? 0, ends.find((t) => t <= now) ?? 0);
-  const starts = plans.flatMap((plan) => startsBetween(plan, now - 2 * day, now).map((at) => ({ plan, at }))).sort((a, b) => a.at - b.at);
+  const starts = plans.flatMap((plan) => startsBetween(plan, Math.max(now - 2 * day, pausedUntil - 1), now).map((at) => ({ plan, at }))).sort((a, b) => a.at - b.at);
   // Where plans overlap, the first to start runs and the others are skipped.
   for (const { plan, at } of starts) {
     if ((plan.answeredAt <= now && at <= plan.answeredAt) || at < busyUntil) continue;
@@ -95,12 +96,12 @@ export function current({ session, plans, ends = [], opened }, now) {
 }
 
 /** The next session that starts by itself, or null. */
-export function nextPlanned({ plans }, now) {
-  const starts = plans.map((plan) => ({ at: nextStart(plan, now + 1), name: String(plan.session.profileName) }));
+export function nextPlanned({ plans, pausedUntil = 0 }, now) {
+  const starts = plans.map((plan) => ({ at: nextStart(plan, Math.max(now + 1, pausedUntil)), name: String(plan.session.profileName) }));
   return starts.sort((a, b) => a.at - b.at)[0] ?? null;
 }
 
-export const empty = { session: null, plans: [], ends: [], opened: null };
+export const empty = { session: null, plans: [], ends: [], pausedUntil: 0, opened: null };
 
 /** What was stored, also by version 1.1, which kept only the session. */
 export function usable({ state, session }) {
@@ -168,24 +169,31 @@ export function isBlockedUrl(session, url, now) {
   }
 }
 
+/** Which websites someone has given access to: a check for one website, and whether it's all of them. */
+export function siteAccess(origins = []) {
+  const all = origins.some((o) => o === "<all_urls>" || /^\*:\/\/\*\/\*$/.test(o));
+  const sites = origins.flatMap((o) => /^\*:\/\/\*\.([^/*]+)\/\*$/.exec(o)?.[1] ?? []);
+  return { all, to: (site) => all || sites.some((s) => isOn(site, s)) };
+}
+
 /**
  * Our own page needs access to the site. Without it, the browser shows its plain "blocked" error.
  * `blockedPage` is that page's full address; it's told which address was asked for.
  */
-export function networkRules(session, now, hasAccess, blockedPage) {
+export function networkRules(session, now, access, blockedPage) {
   if (!isBlocking(session, now)) return [];
   const open = openNow(session, now);
   const where = session.allowOnly
     ? { excludedRequestDomains: [...session.sites, appHost, ...open] }
     : { requestDomains: session.sites, ...(open.length && { excludedRequestDomains: open }) };
-  const page = {
-    id: 1, priority: 1,
-    action: hasAccess ? { type: "redirect", redirect: { regexSubstitution: `${blockedPage}#\\0` } } : { type: "block" },
-    condition: { ...where, ...(hasAccess && { regexFilter: "^https?://.+" }), resourceTypes: ["main_frame"] },
-  };
   // An allowed page keeps the frames it needs. A blocked site is blocked inside other pages too.
-  return session.allowOnly ? [page]
-    : [page, { id: 2, priority: 1, action: { type: "block" }, condition: { ...where, resourceTypes: ["sub_frame"] } }];
+  const block = { id: 1, priority: 1, action: { type: "block" }, condition: { ...where, resourceTypes: session.allowOnly ? ["main_frame"] : ["main_frame", "sub_frame"] } };
+  const ours = session.allowOnly ? (access.all ? where : null) : { ...where, requestDomains: session.sites.filter(access.to) };
+  if (!ours || ours.requestDomains?.length === 0) return [block];
+  return [block, {
+    id: 2, priority: 2, action: { type: "redirect", redirect: { regexSubstitution: `${blockedPage}#\\0` } },
+    condition: { ...ours, regexFilter: "^https?://.+", resourceTypes: ["main_frame"] },
+  }];
 }
 
 // Opening a site for five minutes

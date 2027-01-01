@@ -9,6 +9,8 @@ import type { AppState, Plan, Profile } from "../src/core/types";
 const t0 = 1_800_000_000_000;
 const min = 60_000;
 const page = "ext://blocked.html";
+const everywhere = rules.siteAccess(["*://*/*"]);
+const nowhere = rules.siteAccess([]);
 const running = (minutes: number | null = 25, sites = ["youtube.com"], patch: Partial<Profile> = {}): AppState => {
   const state = initialState();
   return startSession(state, { ...state.profiles[0]!, minutes, sites, ...patch }, { now: t0, id: "s", watch: false }).state;
@@ -64,17 +66,25 @@ describe("extension rules", () => {
   });
 
   it("treats missing or damaged data as no session", () => {
-    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, plans: [], ends: [] });
+    for (const json of ["", "{", "null", "{}", '{"session":{"startedAt":"x"}}']) expect(rules.readState(json)).toEqual({ session: null, plans: [], ends: [], pausedUntil: 0 });
     expect(rules.readState(null)).toMatchObject({ session: null });
     for (const plan of [null, 7, {}, { id: "p", profileId: "focus", auto: true, days: [9], time: "16:00" }, { id: "p", profileId: "focus", auto: true, days: [1], time: {} }]) {
       expect(stored({ ...initialState(), plans: [plan as Plan] }).plans).toEqual([]);
     }
-    expect(rules.networkRules(null, t0, true, page)).toEqual([]);
+    expect(rules.networkRules(null, t0, everywhere, page)).toEqual([]);
   });
 
-  it("uses the plain browser block without website access", () => {
-    expect(rules.networkRules(read(running()), t0, false, page)[0].action.type).toBe("block");
-    expect(rules.networkRules(read(running()), t0, true, page)[0].action.redirect.regexSubstitution).toBe("ext://blocked.html#\\0");
+  it("shows its own page where it has access, and the plain browser block elsewhere", () => {
+    const session = read(running(25, ["youtube.com", "x.com"]));
+    expect(rules.networkRules(session, t0, nowhere, page)).toHaveLength(1);
+    const [block, ours] = rules.networkRules(session, t0, rules.siteAccess(["*://*.youtube.com/*", rules.appUrl + "*"]), page);
+    expect(block).toMatchObject({ action: { type: "block" }, condition: { requestDomains: ["youtube.com", "x.com"], resourceTypes: ["main_frame", "sub_frame"] } });
+    expect(ours).toMatchObject({ priority: 2, action: { redirect: { regexSubstitution: "ext://blocked.html#\\0" } }, condition: { requestDomains: ["youtube.com"] } });
+    expect(rules.networkRules(session, t0, everywhere, page)[1].condition.requestDomains).toEqual(["youtube.com", "x.com"]);
+    // Everything but a list can't be named site by site.
+    const allow = read(running(25, [], { siteMode: "allow", allowed: ["x.com"] }));
+    expect(rules.networkRules(allow, t0, rules.siteAccess(["*://*.youtube.com/*"]), page)).toHaveLength(1);
+    expect(rules.networkRules(allow, t0, everywhere, page)).toHaveLength(2);
   });
 
   it("can allow a few sites and block the rest, but never the app", () => {
@@ -84,7 +94,7 @@ describe("extension rules", () => {
     expect(rules.isBlockedUrl(session, "https://en.wikipedia.org/wiki/Key", t0)).toBe(false);
     expect(rules.isBlockedUrl(session, "https://news.example/", t0)).toBe(true);
     expect(rules.isBlockedUrl(session, rules.appUrl, t0)).toBe(false);
-    const found = rules.networkRules(session, t0, false, page);
+    const found = rules.networkRules(session, t0, nowhere, page);
     expect(found).toHaveLength(1);
     expect(found[0].condition).toEqual({ excludedRequestDomains: ["wikipedia.org", "github.io", "armaanmalhotra.github.io"], resourceTypes: ["main_frame"] });
     // An empty list still means "nothing but the app".
@@ -101,10 +111,10 @@ describe("extension rules", () => {
     session = open("youtube.com", "lecture recording", t0);
     expect(rules.isBlockedUrl(session, "https://m.youtube.com/", t0 + 4 * min)).toBe(false);
     expect(rules.isBlockedUrl(session, "https://x.com/", t0 + 4 * min)).toBe(true);
-    expect(rules.networkRules(session, t0, false, page)[0].condition.excludedRequestDomains).toEqual(["youtube.com"]);
+    expect(rules.networkRules(session, t0, nowhere, page)[0].condition.excludedRequestDomains).toEqual(["youtube.com"]);
     expect(rules.nextChange(session, t0)).toBe(t0 + 5 * min);
     expect(rules.isBlockedUrl(session, "https://m.youtube.com/", t0 + 5 * min)).toBe(true);
-    expect(rules.networkRules(session, t0 + 5 * min, false, page)[0].condition.excludedRequestDomains).toBeUndefined();
+    expect(rules.networkRules(session, t0 + 5 * min, nowhere, page)[0].condition.excludedRequestDomains).toBeUndefined();
     session = open("x.com", "reply to Sam", t0 + 6 * min);
     session = open("x.com", "and again", t0 + 12 * min);
     expect(rules.opensLeft(session)).toBe(0);

@@ -59,10 +59,12 @@ export function Blocker() {
       {!connected && <p class="muted">It isn't in the Chrome Web Store yet, which is why you add it by hand.</p>}
       <h2>At a planned time</h2>
       <p>Under More on the Focus page, choose Plan a time and turn on “Start by itself”. The websites are blocked at that time while this browser is running, even with this page closed. Open this page during the session to count it in Insights, or to end it early.</p>
+      <h2>Daily limits</h2>
+      <p>Press the key in your browser's toolbar and choose Daily limits. Set how many minutes or times a day you want a website, and after that it's blocked until midnight, with or without a session.</p>
       <h2>When you need a site after all</h2>
       <p>Say what for, and the extension opens it for five minutes, up to three times a session. A session locked with a key doesn't offer this.</p>
       <h2>What it can see</h2>
-      <p>It reads your current session and planned times from this page. It has no server and never records which sites you visit. What you type when opening a site stays on this computer until your next session. If you allow it access to websites, it can also show a reminder page and cover tabs that are already open.</p>
+      <p>It reads your current session and planned times from this page. It has no server and keeps no record of where you go. For websites with a daily limit, it counts today's minutes and visits, in this browser only. What you type when opening a site stays on this computer until your next session. If you allow it access to websites, it can also show a reminder page and cover tabs that are already open.</p>
       <h2>What it can't do</h2>
       <p>It covers this browser only. Another browser, a private window (unless you allow it there) or removing the extension gets around it.</p>
     </main>

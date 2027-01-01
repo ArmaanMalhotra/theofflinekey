@@ -9,6 +9,7 @@ import { chromium, expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 import { editProfile, more } from "./ui";
 
+declare const chrome: { storage: { local: { set(items: object): Promise<void> } } };
 const liveUrl = "https://armaanmalhotra.github.io/theofflinekey/";
 const localUrl = "http://127.0.0.1:4719/";
 let server: Server;
@@ -29,12 +30,12 @@ test.beforeAll(async () => {
 test.afterAll(() => void server.close());
 
 /** A copy of the real extension, pointed at the local app. `access` stands in for the permission prompt. */
-function localCopy(access: boolean): string {
+function localCopy(access: boolean | string): string {
   const folder = mkdtempSync(join(tmpdir(), "offline-key-"));
   cpSync("../extension", folder, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
   manifest.content_scripts[0].matches = ["http://127.0.0.1/*"];
-  manifest.host_permissions = access ? manifest.optional_host_permissions : ["http://127.0.0.1/*"];
+  manifest.host_permissions = access === true ? manifest.optional_host_permissions : ["http://127.0.0.1/*", ...(access ? [access] : [])];
   delete manifest.optional_host_permissions;
   writeFileSync(join(folder, "manifest.json"), JSON.stringify(manifest));
   const rules = readFileSync(join(folder, "rules.js"), "utf8");
@@ -42,7 +43,7 @@ function localCopy(access: boolean): string {
   return folder;
 }
 
-async function open(access: boolean, use: (context: BrowserContext, app: Page) => Promise<void>) {
+async function open(access: boolean | string, use: (context: BrowserContext, app: Page) => Promise<void>) {
   const folder = localCopy(access);
   const context = await chromium.launchPersistentContext("", {
     channel: "chromium", serviceWorkers: "allow", args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`],
@@ -182,6 +183,65 @@ test("opens a site for five minutes when asked, from the reminder page or the to
     await expect(panel.getByText(/fun\.localhost \(open until/)).toBeVisible();
     await expect(panel.getByText("I need a site for a moment")).toBeHidden();
     await scan(panel, "toolbar panel");
+  });
+});
+
+const extensionPage = async (context: BrowserContext, name: string) => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${new URL(context.serviceWorkers()[0]!.url()).host}/${name}`);
+  return page;
+};
+
+test("a website can be opened so many times a day", async () => {
+  await open("*://*.fun.localhost/*", async (context) => {
+    const limits = await extensionPage(context, "limits.html");
+    await limits.getByLabel("Website").fill("nonsense");
+    await limits.getByRole("button", { name: "Set the limit" }).click();
+    await expect(limits.getByText("Type a website, like youtube.com.")).toBeVisible();
+    await limits.getByLabel("Website").fill("https://fun.localhost/feed");
+    await limits.getByLabel("Minutes a day").fill("");
+    await limits.getByLabel("Times a day").fill("2");
+    await limits.getByRole("button", { name: "Set the limit" }).click();
+    await expect(limits.getByText("opened 0 of 2 times today")).toBeVisible();
+    await scan(limits, "daily limits");
+    const first = await context.newPage();
+    expect(await reach(first)).toBe("Fun site");
+    await first.reload();
+    await expect(limits.getByText("opened 1 of 2 times today")).toBeVisible();
+    const second = await context.newPage();
+    expect(await reach(second)).toBe("Fun site");
+    await expect(limits.getByText("opened 2 of 2 times. Blocked until midnight")).toBeVisible();
+    // Arriving by a link from a website the extension can't see still gives our own page.
+    const third = await context.newPage();
+    await third.goto(site.replace("fun.", "other."));
+    await third.evaluate((href) => { const a = document.createElement("a"); a.href = href; a.textContent = "link"; document.body.append(a); }, site);
+    await third.getByRole("link", { name: "link" }).click();
+    await expect(third.getByRole("heading", { name: "That's it for today" })).toBeVisible();
+    await expect(third.getByText("You've opened fun.localhost twice today")).toBeVisible();
+    await scan(third, "limit reached");
+    // Whoever is already there can finish what they're doing.
+    expect(await reach(first)).toBe("Fun site");
+    await limits.bringToFront();
+    await limits.getByRole("button", { name: "Remove the limit on fun.localhost" }).click();
+    await expect.poll(() => reach(third)).toBe("Fun site");
+  });
+});
+
+test("a website is covered once its minutes are used", async () => {
+  await open("*://*.fun.localhost/*", async (context) => {
+    const limits = await extensionPage(context, "limits.html");
+    await limits.getByLabel("Website").fill("fun.localhost");
+    await limits.getByLabel("Minutes a day").fill("1");
+    await limits.getByRole("button", { name: "Set the limit" }).click();
+    await expect(limits.getByText("0 of 1 min today")).toBeVisible();
+    // Most of the minute has gone already.
+    await limits.evaluate(() => chrome.storage.local.set({ usage: { day: new Date().toLocaleDateString("sv"), sites: { "fun.localhost": { ms: 55_000, opens: 0 } } } }));
+    const page = await context.newPage();
+    expect(await reach(page)).toBe("Fun site");
+    await expect(page.locator("#offline-key-cover")).toHaveCount(0);
+    await expect(page.locator("#offline-key-cover")).toBeAttached({ timeout: 20_000 });
+    await expect.poll(() => reach(page)).toBe("That's it for today");
+    await expect(limits.getByText("1 of 1 min. Blocked until midnight")).toBeVisible();
   });
 });
 

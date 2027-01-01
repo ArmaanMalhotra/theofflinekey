@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { duration } from "../core/format";
-import { answerPlan, calendarFile, duePlan, googleCalendarLink, nextStart, overlaps, startsItself, totalMinutes } from "../core/plans";
+import { answerPlan, calendarFile, dayStart, duePlan, googleCalendarLink, nextStart, overlaps, startsItself, totalMinutes } from "../core/plans";
 import { MINUTE } from "../core/session";
 import type { Plan, Profile } from "../core/types";
 import { launch } from "../launch";
@@ -133,7 +133,43 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
         })}
       </ul>
       <button class="button quiet" onClick={() => setAdding(true)}><Icon name="plus" size={20} />Plan another</button>
+      <Holiday />
     </Dialog>
+  );
+}
+
+const dateText = (time: number) => new Date(time).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+/** "2026-01-12", which is what date boxes use. */
+const dateValue = (time: number) => {
+  const d = new Date(time);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** Turns every plan off until a day, so nobody has to delete them and set them up again. */
+function Holiday() {
+  const { pausedUntil } = app.value;
+  const tomorrow = dateValue(now.value + 24 * 60 * MINUTE);
+  const [back, setBack] = useState(() => dateValue(Date.now() + 8 * 24 * 60 * MINUTE));
+  const pause = (until: number) => update((state) => ({ ...state, pausedUntil: until }));
+  if (pausedUntil > now.value) {
+    return (
+      <div class="notice stack">
+        <p>All plans are paused. They're back on {dateText(pausedUntil)}.</p>
+        <button class="button quiet" onClick={() => pause(Date.now())}>Turn them on now</button>
+      </div>
+    );
+  }
+  const until = dayStart(back);
+  const save = (event: Event) => { event.preventDefault(); if (until !== null && until > now.value) pause(until); };
+  return (
+    <details>
+      <summary>Going away?</summary>
+      <form class="form" onSubmit={save}>
+        <label>Pause every plan. They're back on<input type="date" required min={tomorrow} value={back} onInput={(e) => setBack(e.currentTarget.value)} /></label>
+        <button class="button quiet">Pause all plans</button>
+        <p class="muted">Reminders you've put in a calendar carry on. Pause those there.</p>
+      </form>
+    </details>
   );
 }
 

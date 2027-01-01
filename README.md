@@ -16,14 +16,14 @@
 - **Three strengths.** End any time, end after a wait that grows each time you ask, or end only with your key. A small puzzle fills the wait, and your summary counts the times you stayed.
 - **A way out.** Three emergency unlocks every four weeks, each after a one-minute wait.
 - **Rounds and breaks.** Run 4 × 25 minutes with breaks that start by themselves, or take one break allowance whenever you like.
-- **Planned times.** Pick days and a time, and your own calendar reminds you with a link straight to Start. On a computer with the website blocker, a session can start by itself, even with the page closed.
+- **Planned times.** Pick days and a time, and your own calendar reminds you with a link straight to Start. On a computer with the website blocker, a session can start by itself, even with the page closed. Going away? Pause every plan until you're back.
 - **It notices when you leave** on a phone, and asks whether you stayed focused.
 - **Profiles** for study, deep work or putting the phone down, each with its own length, strength and message.
 - **Start together.** Send a friend a link and both timers start on the same second. No accounts and no server, so neither of you sees the other's progress.
 - **Share a profile** as a link. The other person sees everything in it before adding it, and nothing of theirs changes.
 - **Insights:** streaks, milestones, a daily goal, week-by-week reviews and a 12-week calendar. Make a picture to share, export your history or back it up.
 - **Background sounds** made on your device: a low hum, rain or waves.
-- **Website blocking on a computer** with the [companion extension](extension/). Block a list or allow only a list, and open a site for five minutes if you can say why.
+- **Website blocking on a computer** with the [companion extension](extension/). Block a list or allow only a list, and open a site for five minutes if you can say why. Set daily limits, by minutes or by visits.
 - **Accessibility** is scanned automatically across the pages and steps, in light and dark, before each release.
 
 ## What it can't do

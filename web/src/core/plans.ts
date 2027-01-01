@@ -45,7 +45,7 @@ function autoDue(state: AppState, now: number, blocker: boolean): Due | null {
   const ended = lastEnded(state, now);
   const starts = state.plans.flatMap((plan): Due[] => {
     const profile = state.profiles.find((p) => p.id === plan.profileId);
-    return profile && startsItself(plan, profile) ? startsBetween(plan, now - longestMs, now).map((at) => ({ plan, profile, at })) : [];
+    return profile && startsItself(plan, profile) ? startsBetween(plan, Math.max(now - longestMs, state.pausedUntil - 1), now).map((at) => ({ plan, profile, at })) : [];
   }).sort((a, b) => a.at - b.at);
   let busyUntil = ended;
   for (const start of starts) {
@@ -67,7 +67,7 @@ export function duePlan(state: AppState, now: number, blocker = false): Due | nu
   const ended = lastEnded(state, now);
   for (const plan of state.plans) {
     const profile = state.profiles.find((p) => p.id === plan.profileId);
-    const at = startsBetween(plan, now - planWindowMs, now).at(-1);
+    const at = startsBetween(plan, Math.max(now - planWindowMs, state.pausedUntil - 1), now).at(-1);
     if (!profile || at === undefined || answered(plan, at, now) || at < ended) continue;
     if (startsItself(plan, profile) && (blocker || now - at < autoLateMs)) continue;
     return { plan, profile, at };
@@ -98,6 +98,13 @@ export function startPlanned(state: AppState, now: number, watch: boolean, block
   return reconcile(answerPlan({ ...then, session }, plan.id, at), now);
 }
 
+/** Midnight at the start of a day written as "2026-01-12", or null. */
+export function dayStart(date: string): number | null {
+  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  const start = new Date(year, month - 1, day).getTime();
+  return /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(start) ? start : null;
+}
+
 /** A plan whose sessions would run into this one's, when both start by themselves. */
 export function overlaps(state: AppState, plan: Plan): Plan | null {
   const week = 7 * 1440;
@@ -120,7 +127,7 @@ export const answerPlan = (state: AppState, id: string, at: number): AppState =>
 export function upcoming(state: AppState, now: number): { profile: Profile; at: Date } | null {
   const starts = state.plans.flatMap((plan) => {
     const profile = state.profiles.find((p) => p.id === plan.profileId);
-    return profile ? [{ profile, at: nextStart(plan, now) }] : [];
+    return profile ? [{ profile, at: nextStart(plan, Math.max(now, state.pausedUntil)) }] : [];
   });
   return starts.sort((a, b) => a.at.getTime() - b.at.getTime())[0] ?? null;
 }

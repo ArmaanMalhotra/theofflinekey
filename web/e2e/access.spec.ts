@@ -39,6 +39,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check(page, "add to a calendar");
     await button(page, "Done").click();
     await button(page, /^Next: Focus/).click();
+    await page.getByText("Going away?").click();
     await check(page, "planned times");
     await button(page, "Close").click();
     await page.goto("/#start=study");
