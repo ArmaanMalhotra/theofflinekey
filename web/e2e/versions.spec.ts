@@ -52,7 +52,13 @@ for (const [name, commit] of Object.entries(releases)) {
     await context.clock.runFor("05:00");
     await expect(now.getByText("Round 2 of 4")).toBeVisible();
     // Here nothing can reload the old tab, so the person is asked to. The saved copy is whole again after that.
-    if (name === "first") await expect(now.getByText("Please close that tab")).toBeVisible();
+    // It takes two of the old tab's writes to know. They reach this tab in their own time, whatever the clock here says.
+    if (name === "first") {
+      await expect(async () => {
+        await context.clock.runFor("00:06");
+        await expect(now.getByText("Please close that tab")).toBeVisible({ timeout: 300 });
+      }).toPass({ timeout: 12_000 });
+    }
     await old.close();
     await context.clock.runFor("00:15");
     await expect.poll(async () => (await saved(now)).session?.rounds).toBe(4);
