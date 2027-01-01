@@ -517,6 +517,9 @@ export default {
   "Use": "Usar",
   "Use an emergency unlock: tap <0>Unlock with key</0>, then <1>I can't get to my key</1>. Afterwards, open the lost key here, remove it, and make a new one.":
     "Usa un desbloqueo de emergencia: toca <0>Desbloquear con llave</0> y luego <1>No puedo llegar a mi llave</1>. Después, abre aquí la llave perdida, quítala y crea una nueva.",
+  "Version {0}": "Versión {0}",
+  "Version {0} is out, and you have {1}. To update, download it, replace the files in your folder with it, then press the reload arrow on the extension's card.":
+    "Ya salió la versión {0} y tienes la {1}. Para actualizar, descárgala, reemplaza con ella los archivos de tu carpeta y pulsa la flecha de recargar en la tarjeta de la extensión.",
   "Wait to end early": "Esperar para terminar antes",
   "Want real app blocking on iPhone?": "¿Quieres bloquear apps de verdad en el iPhone?",
   "Waves": "Olas",

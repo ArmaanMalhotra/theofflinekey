@@ -455,3 +455,17 @@ test("nothing overflows and every control has a name", async ({ page }) => {
     expect(unnamed).toEqual([]);
   }
 });
+
+test("says which version this is, and when the blocker is older", async ({ page }) => {
+  const { version } = JSON.parse(readFileSync("../extension/manifest.json", "utf8"));
+  await page.goto("/#/about");
+  await expect(page.getByRole("link", { name: `Version ${version}` })).toBeVisible();
+  await page.goto("/#/blocker");
+  const connect = (v: string) => page.evaluate((v) => { document.documentElement.dataset.offlineKeyBlocker = v; }, v);
+  await connect(version);
+  await expect(page.getByText("Connected. Start a session")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download" })).toBeHidden();
+  await connect("1.4.0");
+  await expect(page.getByText(`Version ${version} is out, and you have 1.4.0.`)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
+});

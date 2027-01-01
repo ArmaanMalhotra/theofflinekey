@@ -79,6 +79,10 @@ export async function notify(title: string, body: string) {
 
 // Website blocker extension
 
+declare const __VERSION__: string;
+/** This version of the app and of the extension that comes with it, from extension/manifest.json. */
+export const version = __VERSION__;
+
 /** The extension marks the page with its version when it's running. */
 export const blockerVersion = signal<string | null>(document.documentElement.dataset.offlineKeyBlocker ?? null);
 /** The first version that understands rounds and allowed-only lists. */
@@ -88,6 +92,8 @@ const blockerOlderThan = ([needMajor, needMinor]: number[]) => {
   return major < needMajor! || (major === needMajor && minor < needMinor!);
 };
 export const blockerOutdated = computed(() => blockerVersion.value !== null && blockerOlderThan(neededBlocker));
+/** It works, but a newer one comes with this version of the app. */
+export const blockerBehind = computed(() => blockerVersion.value !== null && blockerOlderThan(version.split(".").map(Number)));
 /** Whether it blocks at a planned time with this page closed. Added in 1.2. */
 export const blockerStarts = computed(() => blockerVersion.value !== null && !blockerOlderThan([1, 2]));
 /** "<session id> <time>": when the extension began blocking for a planned session. */

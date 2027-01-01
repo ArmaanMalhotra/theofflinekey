@@ -12,6 +12,7 @@ extension and an iOS app forked from [Foqos](https://github.com/foqos-community/
 - State lives in `localStorage` under `offlinekey.state`. People have real data there: extend `parseState` in `storage.ts` so old data still loads, and never drop it. Other sites share this origin, so touch only keys and caches that start with `offlinekey` or `offline-key`.
 - `extension/` reads that same saved state. It also works out sessions that start by themselves, the same way as `startPlanned` in `plans.ts`. If you change the shape of sessions or plans, update `extension/rules.js`; `web/tests/extension.test.ts` checks the two agree.
 - Never claim the web page blocks apps. Never send anything off the device.
+- `extension/manifest.json` holds the one version number. If anything in `extension/` changes after a release, raise it and add plain-English notes to `CHANGELOG.md`. CI checks this, and merging then publishes the release with the same zip the app offers.
 - If the saved data gains or changes a field, raise `dataFormat` in `web/src/core/storage.ts`. Tabs with a lower number then stop writing and reload. `web/e2e/versions.spec.ts` opens real past releases beside the current one.
 - Every sentence people see goes in t`…` or tx`…`, whole, with its translation in each file of `web/src/words/`. `npm test` fails if one is missing. See [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - New pages, dialogs and steps go in `web/e2e/access.spec.ts`, the accessibility scan.

@@ -1,12 +1,11 @@
 {
   "name": "theofflinekey-web",
   "private": true,
-  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && cd ../extension && zip -qrX ../web/dist/offline-key-blocker.zip . -x '.*'",
+    "build": "tsc --noEmit && vite build && node scripts/zip-extension.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4719 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -42,7 +42,11 @@ function preloadApp(): Plugin {
   };
 }
 
+/** The app, the extension and the release share one version number. */
+const { version } = JSON.parse(readFileSync("../extension/manifest.json", "utf8")) as { version: string };
+
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(version) },
   base: "./",
   plugins: [preact(), preloadApp(), serviceWorker()],
   build: { target: "es2022", assetsInlineLimit: 0 },
